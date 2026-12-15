@@ -116,14 +116,27 @@ def majority(a, b, c):
     return addup.normal("".join(out))
 
 
+def needs_third(a, b):
+    """A cell goes to the third model when the readers conflict, or when one of them read a digit the other could not."""
+    v, conflict = merge(a, b)
+    if conflict:
+        return True
+    if v is not None and not isinstance(v, str):
+        return False
+    return any(x is not None and str(x).strip("?") != "" and str(x) != str(v) for x in (a, b))
+
+
 def decide_cells(A, B, C=None):
-    """Combine two blind readings (and optionally a blind arbiter reading of the disputed cells)."""
+    """Combine two blind readings and, for the cells sent to it, a blind third reading: 2-of-3 agreement per digit, never a guess."""
     final, disputed = {}, []
     for k in A:
         v, conflict = merge(A[k], B.get(k))
         if conflict:
             disputed.append(k)
             final[k] = majority(A[k], B.get(k), (C or {}).get(k)) if C is not None else None
+        elif C is not None and k in C and (v is None or isinstance(v, str)):
+            m = majority(A[k], B.get(k), C[k])
+            final[k] = m if m is not None else v
         else:
             final[k] = v
     return final, disputed
@@ -145,9 +158,9 @@ def run(image, mime, task, cfg, env=None, table_checks=True):
     A, rawA, pA = read_cells(r1, image, mime, task)
     B, rawB, _ = read_cells(r2, image, mime, task)
     C = rawC = None
-    disputed = [k for k in A if merge(A[k], B[k])[1]]
-    if disputed and arb:
-        C, rawC, _ = read_cells(arb, image, mime, task, keys=disputed, prompt=ARBITER.format(keys=", ".join(disputed), title=task["title"]))
+    third = [k for k in A if needs_third(A[k], B[k])]
+    if third and arb:
+        C, rawC, _ = read_cells(arb, image, mime, task, keys=third, prompt=ARBITER.format(keys=", ".join(third), title=task["title"]))
     final, disputed = decide_cells(A, B, C)
     values = {r: {c: final[r + "|" + c] for c in task["cols"]} for r in task["rows"]}
     checks = addup.check_table({"rows": task["rows"], "cols": task["cols"], "total": task["total"], "values": values}) if table_checks else None
@@ -156,7 +169,8 @@ def run(image, mime, task, cfg, env=None, table_checks=True):
             "arbiter": {"provider": arb.name, "model": arb.model, "cells": disputed, "values": C, "raw": rawC} if C is not None else None,
             "prompt_sha256": hashlib.sha256(pA.encode()).hexdigest(), "image_sha256": hashlib.sha256(image).hexdigest(),
             "values": values, "disputed": disputed, "cells": len(final), "not_fully_read": unread, "addup": checks,
-            "method": "two independent models read blind; a third model read only disputed cells; 2-of-3 agreement per digit; unreadable never guessed"}
+            "third_read": third if C is not None else [],
+            "method": "two independent models read blind; a third model read the cells where they conflict or where only one read a digit; 2-of-3 agreement per digit; unreadable never guessed"}
 
 
 class AIVault(Vault):

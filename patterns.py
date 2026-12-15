@@ -30,21 +30,21 @@ def chi2_sf(x, k):
 
 
 def unit_figures(db, election):
-    out, src = {}, "INEC figures as loaded"
+    """Unit figures from INEC: the figures loaded from INEC where held (exact), else INEC's uploaded form as machine-read, using only rows read in full.
+    Returns (code -> figures, code -> source)."""
+    out, src = {}, {}
+    for (el, code), r in XC.latest_inec(db).items():
+        if el == election:
+            out[code] = XC.inec_values(r, r["parties"]); src[code] = "inec_figures"
     try:
         import tabulate as TB
         db.executescript(TB.TSCHEMA)
         for r in TB.tally(db, election):
-            if all(isinstance(v, int) or v is None for v in r["values"].values()):
-                out[r["pu_code"]] = r["values"]
-        if out:
-            src = "INEC's uploaded forms, machine-read"
+            if r["pu_code"] not in out:
+                out[r["pu_code"]] = {k: v for k, v in r["values"].items() if isinstance(v, int)}
+                src[r["pu_code"]] = "machine_read"
     except Exception:
         pass
-    if not out:
-        for (el, code), r in XC.latest_inec(db).items():
-            if el == election:
-                out[code] = XC.inec_values(r, r["parties"])
     return out, src
 
 
@@ -54,16 +54,19 @@ def patterns(d, db, env):
     elections = sorted({r[0] for r in db.execute("SELECT DISTINCT election FROM submissions")} | set(A.config(d).get("capture", {}).get("elections", {}) or {}) | {"pres2027"})
     n = {"published": 0, "held_until_gate": 0}
     for el in elections:
-        figs, src = unit_figures(db, el)
+        figs, srcs = unit_figures(db, el)
         if len(figs) < 2:
             continue
-        machine = src.startswith("INEC's uploaded")
+        label = {"inec_figures": "figures CivicLens holds from INEC", "machine_read": "INEC's uploaded forms, machine-read"}
+        src = " and ".join(sorted({label[x] for x in srcs.values()}))
         areas = COL.unit_areas(db, el)
         pset = sorted({k for v in figs.values() for k in v if k not in XC.MAP and (not parties or k in parties)})
         # repeated blocks
         blocks = {}
         for code, v in figs.items():
-            vec = tuple(v.get(p) or 0 for p in pset)
+            if any(not isinstance(v.get(p), int) for p in pset):
+                continue                                  # a row not read in full cannot be called identical
+            vec = tuple(v.get(p) for p in pset)
             if sum(1 for x in vec if x) >= 3 and sum(vec) >= 50:
                 blocks.setdefault(vec, []).append(code)
         rep = [sorted(c) for c in blocks.values() if len(c) >= 2]
@@ -72,7 +75,8 @@ def patterns(d, db, env):
             v = figs[codes[0]]
             findings.append(("rep:%s:%s" % (el, "|".join(codes)), "repeated_figures",
                              "%s: %d polling units report identical figures for every party (%s): %s. Source: %s. Identical rows across units are rare by chance alone, "
-                             "but can happen; %s." % (el, len(codes), ", ".join("%s %s" % (p, A.fmt(v.get(p) or 0)) for p in pset if v.get(p)), ", ".join(codes[:20]), src, A.NOT_CAUSE)))
+                             "but can happen; %s." % (el, len(codes), ", ".join("%s %s" % (p, A.fmt(v.get(p) or 0)) for p in pset if v.get(p)), ", ".join(codes[:20]),
+                                                     " and ".join(sorted({label[srcs[c]] for c in codes})), A.NOT_CAUSE), any(srcs[c] == "machine_read" for c in codes)))
         cap = []
         for code, v in figs.items():
             reg = areas.get(code, (None,) * 4)[3]
@@ -81,8 +85,8 @@ def patterns(d, db, env):
                 cap.append(code)
                 findings.append(("cap:%s:%s:%d" % (el, code, used), "over_capacity",
                                  "Polling unit %s (%s): %s ballots used against %s registered voters in INEC's polling unit list. Source: %s; %s."
-                                 % (code, el, A.fmt(used), A.fmt(reg), src, A.NOT_CAUSE)))
-        for key, kind, text in findings:
+                                 % (code, el, A.fmt(used), A.fmt(reg), label[srcs[code]], A.NOT_CAUSE), srcs[code] == "machine_read"))
+        for key, kind, text, machine in findings:
             if gate or not machine:
                 n["published"] += A.publish(db, d, "patterns", key, kind, text)
             else:

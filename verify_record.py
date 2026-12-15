@@ -214,9 +214,10 @@ def check(root):
                 if a in x and b in x:
                     ctc[code] = [x[a][0], x[b][1], x[a][2] if x[a][2] is not None else x[b][2]]
         mism = 0
+        unconf = set(j.get("photo_evidence_not_confirmed") or [])
         for dr in j["draws"]:
             exp = ctc.get(dr["code"])
-            if exp is None and dr["code"] in readings.get(j["election"], {}):
+            if exp is None and dr["code"] in readings.get(j["election"], {}) and dr["code"] not in unconf:
                 vals = []
                 for v in readings[j["election"]][dr["code"]]:
                     va, vb, vu = v.get(a), v.get(b), v.get("TOTAL USED")

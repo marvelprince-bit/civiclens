@@ -285,9 +285,13 @@ def claims(d, db, env):
                 cmp_ = []
                 for w in witness:
                     ds, tot = XC.diffs(vals, w["values"])
+                    if ds and gate:
+                        ds, _ = XC.confirm_diffs(d, db, env, ds, [(sha, 0), (w["sha"], 1)]); tot = len(ds)
                     cmp_.append(("the witness photo %s" % w["sha"][:16], ds, tot))
                 if inec:
                     ds, tot = XC.diffs(vals, XC.inec_values(inec, inec["parties"]))
+                    if ds and gate:
+                        ds, _ = XC.confirm_diffs(d, db, env, ds, [(sha, 0)]); tot = len(ds)
                     cmp_.append(("INEC's published form for the unit (version %d)" % inec["version"], ds, tot))
                 if not cmp_:
                     verdict = "nothing_to_compare"

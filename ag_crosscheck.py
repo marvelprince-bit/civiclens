@@ -179,6 +179,20 @@ def diffs(va, vb, limit=10):
     return out[:limit], len(out)
 
 
+def confirm_diffs(d, db, env, ds, sides):
+    """Keeps only the differences the third model confirms on every machine-read side. sides: [(image sha, 0 for the left value or 1 for the right)]."""
+    keep, why = [], []
+    for k, x, y in ds:
+        ok = True
+        for sha, i in sides:
+            g, w = A.confirm(d, db, env, sha, {k: (x, y)[i]})
+            if not g:
+                ok = False; why.append(w)
+        if ok:
+            keep.append((k, x, y))
+    return keep, "; ".join(why)
+
+
 def _models(r):
     return ", ".join(r["models"])
 
@@ -207,6 +221,12 @@ def crosscheck(d, db, env):
                 ds, total = diffs(a["values"], b["values"])
                 if not ds:
                     continue
+                if gate:
+                    ds, why = confirm_diffs(d, db, env, ds, [(a["sha"], 0), (b["sha"], 1)])
+                    if not ds:
+                        A.hold(db, "crosscheck", "ww:%d:%d" % (a["submission_id"], b["submission_id"]), "witness_photos_differ", "two witness photos of %s differ as read" % pu, "not confirmed: " + why)
+                        continue
+                    total = len(ds)
                 n["witness_pairs_differ"] += 1
                 key = "ww:%d:%d" % (a["submission_id"], b["submission_id"])
                 text = ("Polling unit %s (%s): two witnesses' photos of the result form (fingerprints %s and %s) show different figures in %d place(s): %s. "
@@ -223,6 +243,12 @@ def crosscheck(d, db, env):
                 ds, total = diffs(a["values"], up["values"])
                 if not ds:
                     continue
+                if gate:
+                    ds, why = confirm_diffs(d, db, env, ds, [(a["sha"], 0), (up["sha"], 1)])
+                    if not ds:
+                        A.hold(db, "crosscheck", "wu:%d:%s:%s" % (a["submission_id"], el, up["sha"][:16]), "posted_form_differs_from_upload", "posted and uploaded forms of %s differ as read" % pu, "not confirmed: " + why)
+                        continue
+                    total = len(ds)
                 n["witness_vs_uploaded_differ"] = n.get("witness_vs_uploaded_differ", 0) + 1
                 key = "wu:%d:%s:%s" % (a["submission_id"], el, up["sha"][:16])
                 text = ("Polling unit %s (%s): the witness's photo of the result form posted at the unit (fingerprint %s) and the form INEC uploaded for the unit "
@@ -242,6 +268,12 @@ def crosscheck(d, db, env):
             ds, total = diffs(a["values"], iv)
             if not ds:
                 continue
+            if gate:
+                ds, why = confirm_diffs(d, db, env, ds, [(a["sha"], 0)])
+                if not ds:
+                    A.hold(db, "crosscheck", "wi:%d:%s:%d" % (a["submission_id"], el, row["version"]), "photo_differs_from_inec_form", "photo of %s differs from INEC's figures as read" % pu, "not confirmed: " + why)
+                    continue
+                total = len(ds)
             n["witness_vs_inec_differ"] += 1
             key = "wi:%d:%s:%d" % (a["submission_id"], el, row["version"])
             text = ("Polling unit %s (%s): the witness's photo of the result form posted at the unit (fingerprint %s) and the figures CivicLens holds from INEC's published form "

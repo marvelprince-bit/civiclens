@@ -106,7 +106,7 @@ def start(d, db, election, alpha):
     return made
 
 
-def evidence(d, db, election, a, b):
+def evidence(d, db, election, a, b, only=None, env=None):
     """code -> (a_low, b_high, used_low or None). Certified copies first; then witness photos, only once the AI accuracy gate is passed.
     Two photos of one unit that give different values count as no evidence (the worst case)."""
     ctc = {}
@@ -118,23 +118,30 @@ def evidence(d, db, election, a, b):
         for code, x in rows.items():
             if a in x and b in x:
                 ctc[code] = (x[a][0], x[b][1], x[a][2] if x[a][2] is not None else x[b][2])
-    photo = {}
+    photo, unconfirmed = {}, set()
     if A.gate_ok(d):
         for r in A.readings(db, election):
+            code = r["pu_code"]
+            if only is not None and code not in only:
+                continue
             va, vb, vu = r["values"].get(a), r["values"].get(b), r["values"].get("TOTAL USED")
             if va is None or vb is None:
                 continue
             cur = (addup.parse(va)[0], addup.parse(vb)[1], addup.parse(vu)[0] if vu is not None else None)
             if cur[1] is None:
                 continue
-            code = r["pu_code"]
+            if code not in ctc:
+                ok, _ = A.confirm(d, db, env if env is not None else os.environ, r["sha"], {a: va, b: vb, "TOTAL USED": vu})
+                if not ok:
+                    unconfirmed.add(code); photo[code] = None; continue
             photo[code] = cur if code not in photo or photo[code] == cur else None
     out = {k: v for k, v in photo.items() if v is not None}
     out.update(ctc)
+    evidence.unconfirmed = sorted(unconfirmed - set(ctc))
     return out
 
 
-def run_audit(d, db, row):
+def run_audit(d, db, row, env=None):
     units_path = [f for f in os.listdir(_dir(d)) if f.startswith("units_%s_%s" % (row["election"], row["units_sha256"][:12]))][0]
     data = open(os.path.join(_dir(d), units_path), "rb").read()
     require_sha = hashlib.sha256(data).hexdigest()
@@ -142,10 +149,12 @@ def run_audit(d, db, row):
         raise ValueError("frozen unit file changed on disk")
     rd = list(csv.DictReader(io.StringIO(data.decode())))
     lst = [{"code": r["code"], "N": int(r["N"]), "rep_a": int(r[row["top"]]), "rep_b": int(r[row["other"]])} for r in rd]
-    ev = evidence(d, db, row["election"], row["top"], row["other"])
     cfg = A.acfg(d, "audit")
     n = int(cfg.get("draws") or min(int(cfg.get("max_draws", 2000)), 3 * (RC.expected_draws(row["v"], row["alpha"]) or 2000)))
+    drawn = set(RC.pps_draws(row["seed"], [(u["code"], u["N"]) for u in lst], n))
+    ev = evidence(d, db, row["election"], row["top"], row["other"], only=drawn, env=env)
     res = RC.audit(lst, ev, row["seed"], n, row["alpha"])
+    res["photo_evidence_not_confirmed"] = evidence.unconfirmed
     res.update({"id": row["id"], "election": row["election"], "party_with_most_reported_votes": row["top"], "other_party": row["other"],
                 "units_file": units_path, "units_sha256": row["units_sha256"], "checkpoint_root": row["checkpoint_root"], "started_at": row["started_at"],
                 "limits": "Order in the sum of INEC's unit figures only; not collation, not the spread requirement; a result not yet confirmed is not evidence the order is wrong; not a statement about cause."})
@@ -167,7 +176,7 @@ def audit(d, db, env):
             started += start(d, db, el, alpha)
     n = {"started": len(started), "audits": 0, "confirmed": 0}
     for row in db.execute("SELECT * FROM rla_audits ORDER BY id").fetchall():
-        res = run_audit(d, db, row)
+        res = run_audit(d, db, row, env)
         if "error" in res:
             continue
         n["audits"] += 1

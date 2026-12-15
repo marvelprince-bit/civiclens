@@ -9,6 +9,7 @@ total, the bound, the number of units and how the bound was built. Units whose w
 Findings are published only after the AI accuracy gate is passed. Every area's bounds are written to public/agents/collation_bounds.json, findings or not.
 """
 import json
+import os
 
 import addup
 import agents as A
@@ -89,10 +90,48 @@ def collation(d, db, env):
     byel = {}
     for r in A.readings(db):
         byel.setdefault(r["election"], {}).setdefault(r["pu_code"], []).append(r)
-    return check_totals(d, db, aggs, byel, WITNESS)
+    return check_totals(d, db, aggs, byel, WITNESS, env)
 
 
-def check_totals(d, db, aggs, byel, src):
+def confirm_area(d, db, env, units, members, row, cap):
+    """Re-reads, with models other than the readers, every machine reading this bound uses for the row. Returns (set of units whose reading could not be
+    confirmed, or None if there are too many readings to re-read, explanation)."""
+    rs = [r for p in members if p in units for r in units[p] if r.get("sha") and r["values"].get(row) is not None]
+    if len(rs) > cap:
+        return None, "%d readings would have to be re-read to confirm this total (limit %d); see the confirmed findings for smaller areas" % (len(rs), cap)
+    out = set()
+    for r in rs:
+        ok, _ = A.confirm(d, db, env, r["sha"], {row: r["values"][row]})
+        if not ok:
+            out.add(r["pu_code"])
+    return out, "%d unit reading(s) not confirmed were treated as units without a form" % len(out)
+
+
+def bounds(members, units, areas, row, skip=()):
+    lo, hi, used, sids, conflict = 0, 0, 0, [], 0
+    for p in members:
+        if p in units and p not in skip:
+            rg = unit_ranges(units[p], row)
+            if rg is None:
+                conflict += 1
+                reg = areas[p][3]
+                hi = None if (hi is None or reg is None) else hi + reg
+                continue
+            lo += rg[0]
+            used += 1
+            sids += [r["submission_id"] for r in units[p] if r.get("submission_id") is not None]
+            cap, reg = rg[1], areas[p][3]
+            if reg is not None:
+                cap = reg if cap is None else (cap if row == "REGISTERED" else min(cap, reg))
+            hi = None if (hi is None or cap is None) else hi + cap
+        else:
+            reg = areas[p][3]
+            hi = None if (hi is None or reg is None) else hi + reg
+    return lo, hi, used, sids, conflict
+
+
+def check_totals(d, db, aggs, byel, src, env=None):
+    env = env if env is not None else os.environ
     """Bounds for every collated total from one source of unit readings (witness photos, or INEC's uploaded forms as read)."""
     gate = A.gate_ok(d)
     n = {"totals_checked": 0, "contradictions": 0, "published": 0, "held_until_gate": 0}
@@ -125,25 +164,7 @@ def check_totals(d, db, aggs, byel, src):
         cols = [(m, METRICS[m], g[m]) for m in METRICS if g[m] is not None] + [("votes for " + p, p.upper(), v) for p, v in parties.items() if v is not None]
         for label, row, total in cols:
             n["totals_checked"] += 1
-            lo, hi, used, sids, conflict = 0, 0, 0, [], 0
-            for p in members:
-                if p in units:
-                    rg = unit_ranges(units[p], row)
-                    if rg is None:
-                        conflict += 1
-                        reg = areas[p][3]
-                        hi = None if (hi is None or reg is None) else hi + reg
-                        continue
-                    lo += rg[0]
-                    used += 1
-                    sids += [r["submission_id"] for r in units[p] if r.get("submission_id") is not None]
-                    cap, reg = rg[1], areas[p][3]
-                    if reg is not None:
-                        cap = reg if cap is None else (cap if row == "REGISTERED" else min(cap, reg))
-                    hi = None if (hi is None or cap is None) else hi + cap
-                else:
-                    reg = areas[p][3]
-                    hi = None if (hi is None or reg is None) else hi + reg
+            lo, hi, used, sids, conflict = bounds(members, units, areas, row)
             area = {"national": "Nigeria", "state": g["state"], "lga": "%s, %s" % (g["lga"], g["state"]), "ward": "%s ward, %s, %s" % (g["ward"], g["lga"], g["state"])}.get(level, level)
             report.append({"election": el, "level": level, "area": area, "metric": label, "total": total, "lower_bound": lo, "upper_bound": hi,
                            "units_in_area": len(members), "units_with_forms_used": used, "units_left_out_readings_disagree": conflict, "version": g["version"]})
@@ -156,6 +177,27 @@ def check_totals(d, db, aggs, byel, src):
                        "taken from INEC's polling unit list" % (A.fmt(hi), used, src["forms"], len(members) - used))
             if not why:
                 continue
+            if gate:
+                skip, cwhy = confirm_area(d, db, env, units, members, row, int(A.acfg(d, "collation").get("confirm_limit", 400)))
+                hkey = "%s:%s:%s:%s:%s:%s:%s:%d" % (src["key"], el, level, g["state"], g["lga"], g["ward"], label, g["version"])
+                if skip is None:
+                    A.hold(db, src["agent"], hkey, src["kind"], "collated %s total %s, %s, does not reconcile as read" % (level, area, label), "not confirmed: " + cwhy)
+                    n["held_unconfirmed"] = n.get("held_unconfirmed", 0) + 1
+                    continue
+                if skip:
+                    lo, hi, used, sids, conflict = bounds(members, units, areas, row, skip)
+                    why = None
+                    if total < lo:
+                        why = ("is lower than %s, the least that the %d %s in this area add up to on their own (votes are never negative, so the other %d unit(s) can only add; "
+                               "%s)" % (A.fmt(lo), used, src["forms"], len(members) - used, cwhy))
+                    elif hi is not None and total > hi:
+                        why = ("is higher than %s, the most this area could hold: the largest possible readings of the %d %s plus the registered voters of the %d unit(s) without one, "
+                               "taken from INEC's polling unit list (%s)" % (A.fmt(hi), used, src["forms"], len(members) - used, cwhy))
+                    if not why:
+                        A.hold(db, src["agent"], hkey, src["kind"], "collated %s total %s, %s, does not reconcile as read" % (level, area, label),
+                               "not confirmed: without the readings that could not be confirmed, the total is within the bounds")
+                        n["held_unconfirmed"] = n.get("held_unconfirmed", 0) + 1
+                        continue
             n["contradictions"] += 1
             key = "%s:%s:%s:%s:%s:%s:%s:%d" % (src["key"], el, level, g["state"], g["lga"], g["ward"], label, g["version"])
             text = ("Collated %s total, %s (%s), %s: %s, as CivicLens holds it from INEC (version %d). It %s. The total cannot be reconciled with those forms as read: either the total "

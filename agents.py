@@ -65,7 +65,10 @@ CREATE TABLE IF NOT EXISTS agent_claims(id INTEGER PRIMARY KEY AUTOINCREMENT, re
 CREATE TABLE IF NOT EXISTS agent_claim_results(claim_id INTEGER PRIMARY KEY, at TEXT, verdict TEXT, detail TEXT);
 CREATE TABLE IF NOT EXISTS agent_corrections(id INTEGER PRIMARY KEY AUTOINCREMENT, submission_id INTEGER, file_sha256 TEXT, cell TEXT, old TEXT, new TEXT, at TEXT, record TEXT);
 """
-WRITE_ONCE = ("agent_runs", "agent_published", "agent_held", "agent_quarantine", "agent_corrections", "agent_challenges", "agent_challenge_results", "agent_claims", "agent_claim_results")
+SCHEMA += """
+CREATE TABLE IF NOT EXISTS confirm_reads(file_sha256 TEXT, row TEXT, model TEXT, value TEXT, at TEXT, PRIMARY KEY(file_sha256, row, model));
+"""
+WRITE_ONCE = ("agent_runs", "agent_published", "agent_held", "agent_quarantine", "agent_corrections", "agent_challenges", "agent_challenge_results", "agent_claims", "agent_claim_results", "confirm_reads")
 HALT = "agents_halt.json"
 
 
@@ -173,6 +176,80 @@ def readings(db, election=None, include_quarantined=False):
                     "values": vals, "models": models, "checks": chk, "published": r["published"],
                     "words": (rec.get("form") or {}).get("words") or {}, "parties_printed": (rec.get("form") or {}).get("parties_printed") or []})
     return out
+
+
+def image_of(d, sha):
+    """(bytes, mime) of a kept photo or form copy; PDFs as their first page."""
+    od = os.path.join(d, "archive", "objects")
+    for ext, mime in ((".jpg", "image/jpeg"), (".jpeg", "image/jpeg"), (".png", "image/png"), (".webp", "image/webp"), (".pdf", None)):
+        p = os.path.join(od, sha + ext)
+        if os.path.exists(p):
+            data = open(p, "rb").read()
+            if mime is None:
+                import ai_reader as AI
+                return AI.pdf_first_page_png(data), "image/png"
+            return data, mime
+    return None, None
+
+
+def _confirm_read(d, db, env, prov, sha, rows, parties):
+    """One confirming model's blind reading of some rows of one image, cached write-once."""
+    import ai_reader as AI
+    have = {r[0]: json.loads(r[1]) for r in db.execute("SELECT row, value FROM confirm_reads WHERE file_sha256=? AND model=?", (sha, prov.model))}
+    miss = sorted(r for r in rows if r not in have)
+    if miss:
+        img, mime = image_of(d, sha)
+        if img is None:
+            raise ValueError("the image is not available")
+        task = AR.task_for(parties)
+        task = dict(task, rows=sorted(set(task["rows"]) | set(miss)))
+        vals, _, _ = AI.read_cells(prov, img, mime, task, keys=[r + "|FIGURE" for r in miss])
+        for r in miss:
+            have[r] = vals.get(r + "|FIGURE")
+            db.execute("INSERT OR IGNORE INTO confirm_reads VALUES(?,?,?,?,?)", (sha, r, prov.model, json.dumps(have[r]), inv.now()))
+    return have
+
+
+def confirm(d, db, env, sha, cells):
+    """No AI reading becomes a finding unconfirmed (after Testigo Digital's rule). A model that was not one of the two readers re-reads, blind, every cell the
+    finding relies on. A cell is confirmed if that model reads the same value; if it does not (a different digit, or unclear), two further models are asked
+    and both must read the same value. Values with an unclear digit need a consistent reading. Returns (ok, explanation); readings are cached write-once."""
+    cfg = config(d).get("ai_reader") or {}
+    cells = {r: v for r, v in cells.items() if v is not None}
+    if not cells:
+        return True, "nothing to confirm"
+    if cfg.get("confirm_findings", True) is False:
+        return True, "confirmation switched off by the operator"
+    import providers as PV
+    import ag_crosscheck as XC
+    readers = {x.get("model") for x in cfg.get("readers") or []}
+    chain, seen = [], set()
+    for c in ([cfg["arbiter"]] if cfg.get("arbiter") else []) + list(cfg.get("rereaders") or []):
+        if c.get("model") not in readers and c.get("model") not in seen:
+            chain.append(PV.Provider(c, env)); seen.add(c.get("model"))
+    if not chain:
+        return False, "no model other than the two readers is configured to confirm it"
+    parties = cfg.get("parties") or AR.DEFAULT_PARTIES
+    def agrees(got, want):
+        return got is not None and (got == want if isinstance(want, int) else not XC.apart(got, want) and got != "?")
+    bad = []
+    for r, want in sorted(cells.items()):
+        try:
+            got = _confirm_read(d, db, env, chain[0], sha, [r], parties).get(r)
+        except Exception as e:
+            return False, "the confirming model could not read it (%s)" % str(e)[:100]
+        if agrees(got, want):
+            continue
+        more = []
+        for prov in chain[1:3]:
+            try:
+                more.append(_confirm_read(d, db, env, prov, sha, [r], parties).get(r))
+            except Exception:
+                more.append(None)
+        if len(more) == 2 and all(agrees(x, want) for x in more):
+            continue
+        bad.append("%s reads %s to %s%s, against %s" % (r, fmt(got), chain[0].model, (" and %s to the next two" % " / ".join(fmt(x) for x in more)) if more else "", fmt(want)))
+    return (not bad), ("; ".join(bad) if bad else "confirmed by models other than the readers")
 
 
 def fmt(v):

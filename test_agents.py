@@ -554,6 +554,19 @@ class Writing(Base):
         self.assertEqual(self.run_agent("broadcast")["posted"], 0)
 
 
+class Confirmation(Base):
+    def test_a_finding_the_third_model_does_not_confirm_is_held_not_published(self):
+        self.gate()
+        bad = form(); bad["TOTAL VALID VOTES"] = 1
+        self.cap("13/02/03/001", png(1), bad)
+        IMG["model-c"] = lambda keys, sha_: {k: str(form().get(k.split("|")[0], "?")) for k in keys}     # the third model sees the true sheet
+        self.read()
+        self.assertEqual(self.published("ai-reader"), [])
+        held = [r[0] for r in self.db().execute("SELECT why FROM agent_held WHERE agent='ai-reader'")]
+        self.assertTrue(held and all(w.startswith("not confirmed") for w in held), held)
+        self.assertTrue(any("TOTAL VALID VOTES reads 240 to model-c" in w for w in held), held)
+
+
 class EndToEnd(Base):
     def test_run_all_agents_cases_endpoints_and_public_wording(self):
         self.gate()

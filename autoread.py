@@ -94,6 +94,28 @@ def checks(values, parties, form=None, claimed_pu=None):
     return out
 
 
+def check_rows(name, parties):
+    """The form rows a check relies on (what must be confirmed before it is published)."""
+    if name.startswith("figure and words agree for "):
+        return [name[len("figure and words agree for "):]]
+    return {"party votes add up to total valid votes": list(parties) + ["TOTAL VALID VOTES"],
+            "total valid + rejected = total used": ["TOTAL VALID VOTES", "REJECTED", "TOTAL USED"],
+            "total used is not more than accredited": ["TOTAL USED", "ACCREDITED"],
+            "accredited is not more than registered": ["ACCREDITED", "REGISTERED"],
+            "ballots issued = unused + spoiled + used": ["BALLOTS ISSUED", "UNUSED", "SPOILED", "TOTAL USED"]}.get(name, [])
+
+
+def confirmed_failures(d, db, env, sha, values, failed, parties):
+    """Splits failing checks into confirmed and not confirmed by the third model."""
+    import agents as AG
+    vals = {k: (v.get("FIGURE") if isinstance(v, dict) else v) for k, v in values.items()}
+    ok, held = [], []
+    for c in failed:
+        good, why = AG.confirm(d, db, env, sha, {r: vals.get(r) for r in check_rows(c["check"], parties)})
+        (ok if good else held).append((c, why))
+    return ok, held
+
+
 def identity_mismatch(chks):
     return any(c["check"] == IDENTITY and c["status"] == "fails" for c in chks)
 
@@ -160,6 +182,11 @@ def once(d, env=None):
             failed = [c for c in ch if c["status"] == "fails" and c["check"] != IDENTITY]
             XC.register(db, d, cap["submission_id"], cap["election"], cap["pu_code"], f["sha256"], path, max_bits, {k: v.get("FIGURE") for k, v in rec["values"].items()})
             reused = cap["submission_id"] in AG.quarantined(db)
+            good, held = confirmed_failures(d, db, env, f["sha256"], rec["values"], failed, parties) if (cleared and failed and not reused and not mismatch) else ([], [])
+            for c, why in held:
+                AG.hold(db, "ai-reader", "fc:%d:%s:%s" % (cap["submission_id"], f["sha256"][:16], c["check"]), "form_check",
+                        "Polling unit %s (%s), witness photo %s: check '%s' fails as read" % (cap["pu_code"], cap["election"], f["sha256"][:16], c["check"]), "not confirmed: " + why)
+            failed = [c for c, _ in good]
             pub = 1 if (cleared and failed and not reused and not mismatch and not AG.halted(d)) else 0
             db.execute("INSERT INTO ai_form_reads(submission_id,file_sha256,election,pu_code,read_at,status,record,checks,cleared,published) VALUES(?,?,?,?,?,?,?,?,?,?)",
                        (cap["submission_id"], f["sha256"], cap["election"], cap["pu_code"], inv.now(), "read", json.dumps(rec), json.dumps(ch), int(cleared), pub))

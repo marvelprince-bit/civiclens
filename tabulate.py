@@ -120,9 +120,13 @@ def tabulate(d, db, env):
         if AR.identity_mismatch(ch):
             continue
         models = ", ".join(x["model"] for x in rec["readers"])
-        for c in ch:
-            if c["status"] != "fails" or c["check"] == AR.IDENTITY:
-                continue
+        failing = [c for c in ch if c["status"] == "fails" and c["check"] != AR.IDENTITY]
+        good, held = AR.confirmed_failures(d, db, env, item["form_sha256"], rec["values"], failing, parties) if (gate and failing) else (failing, [])
+        for c, why in held:
+            A.hold(db, "tabulate", "tf:%s:%s" % (item["form_sha256"][:16], c["check"]), "uploaded_form_check",
+                   "Polling unit %s (%s), uploaded form %s: check '%s' fails as read" % (item["pu_code"], item["election"], item["form_sha256"][:16], c["check"]), "not confirmed: " + why)
+            n["held_unconfirmed"] = n.get("held_unconfirmed", 0) + 1
+        for c in (x for x, *_ in good) if gate and failing else failing:
             det = c.get("detail") or {}
             what = ("the figure reads %s and the words read %s" % tuple(c["values"]) if c["check"].startswith("figure and words") else
                     "parts %s, total %s, difference %+d" % (det.get("sum"), det.get("total"), det.get("gap", 0)) if "gap" in det else
@@ -166,7 +170,7 @@ def tabulate(d, db, env):
     aggs = COL.latest_aggs(db)
     if aggs:
         db.executescript(COL.CSCHEMA)
-        res = COL.check_totals(d, db, aggs, byel, SRC)
+        res = COL.check_totals(d, db, aggs, byel, SRC, env)
         n["published"] += res["published"]; n["held_until_gate"] += res["held_until_gate"]; n["totals_contradicted"] = res["contradictions"]
     if gate:
         for el in byel:
