@@ -20,7 +20,7 @@ case "$ID" in ubuntu|debian) ;; *) echo "Ubuntu or Debian only."; exit 1;; esac
 echo "== packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-apt-get install -y -q python3 python3-venv python3-pip git curl ufw ca-certificates debian-keyring debian-archive-keyring apt-transport-https gnupg openssl
+apt-get install -y -q python3 python3-venv python3-pip git curl ufw ca-certificates debian-keyring debian-archive-keyring apt-transport-https gnupg openssl poppler-utils
 if ! command -v caddy >/dev/null; then
   if ! apt-get install -y -q caddy 2>/dev/null; then
     curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --batch --yes --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
@@ -115,6 +115,29 @@ $DOMAIN {
 }
 CADDY
 
+cat > /etc/systemd/system/civiclens-autoread.service <<UNIT
+[Unit]
+Description=CivicLens election mode: AI reads every captured result form
+After=civiclens-capture.service
+
+[Service]
+User=civiclens
+Group=civiclens
+EnvironmentFile=$ETC/civiclens.env
+WorkingDirectory=$APP/src
+ExecStart=$APP/venv/bin/python $APP/src/autoread.py run $DATA --every 20
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=$DATA
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
 install -m 755 "$APP/src/deploy/civiclens-update" /usr/local/bin/civiclens-update
 install -m 755 "$APP/src/deploy/civiclens-status" /usr/local/bin/civiclens-status
 install -m 755 "$APP/src/deploy/civiclens-backup" /usr/local/bin/civiclens-backup
@@ -143,10 +166,10 @@ ufw --force enable >/dev/null
 
 echo "== checks before start"
 echo "selfcheck: $(sudo -u civiclens "$APP/venv/bin/python" "$APP/src/investigator.py" selfcheck | grep -c MISSING) files missing"
-( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal 2>&1 | tail -1 )
+( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader 2>&1 | tail -1 )
 
 systemctl daemon-reload
-systemctl enable --now civiclens-capture civiclens-backup.timer
+systemctl enable --now civiclens-capture civiclens-autoread civiclens-backup.timer
 systemctl restart caddy
 sleep 3
 systemctl is-active --quiet civiclens-capture && echo "capture server: running" || { echo "capture server failed:"; journalctl -u civiclens-capture -n 30 --no-pager; exit 1; }

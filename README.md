@@ -362,3 +362,5 @@ See [V19_RELEASE.md](V19_RELEASE.md) for the shared electoral/financial evidence
 **Live test.** `py live_test.py start TESTDIR` runs the capture page with its own test keys and a test election ("livetest"); `cloudflared tunnel --url http://localhost:8090` gives phones an HTTPS address; `py live_test.py report TESTDIR` shows what arrived and builds and checks tribunal packs. Test keys stay in the test folder and are never for real use.
 
 **Deploy.** See deploy/README_DEPLOY.md: one command on an Ubuntu server installs CivicLens from GitHub behind HTTPS with keys, firewall and daily backups; `sudo civiclens-update` applies each improvement after the tests pass and rolls back if they fail.
+
+**V25: AI-run election mode.** See V25_AI_RUN.md. Two different AI models read every form blind, a third settles only disputed digits (2 of 3 per digit, never a guess), checks run with digit ranges, and failed checks are published automatically once a measured accuracy gate on INEC's certified forms has been passed.

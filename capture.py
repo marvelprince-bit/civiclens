@@ -507,7 +507,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif path == "/api/config":
             c = cfg(self.server.d)
             self.send(200, {"elections": c["elections"], "how_seen": HOW_SEEN, "max_photos": c["max_photos"], "max_photo_mb": c["max_photo_mb"], "max_video_mb": c["max_video_mb"],
-                            "witness_optin": bool(WT.public_key(self.server.env)), "witness_roles": WT.ROLES})
+                            "witness_optin": bool(WT.public_key(self.server.env)), "witness_roles": WT.ROLES,
+                            "ai_reads_photos": ((inv.load_config(self.server.d).get("ai_reader") or {}).get("send_capture_photos_to_ai") is True)})
             return
         elif path == "/healthz":
             self.send(200, b"ok", "text/plain")

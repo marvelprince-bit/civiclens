@@ -1,0 +1,233 @@
+{
+ "note": "REFERENCE FROM SECONDARY SOURCES, not read from the certified form: state figures from the nigeria2 community CSV with three single-source slips corrected (Ondo LP 47,350; Ebonyi NNPP 1,661; Kwara NNPP 3,141); TOTAL row from INEC's 2023 report Annexure 2. A mismatch can be a reference error as easily as a model error; every mismatch is listed for a person to look at the form.",
+ "values": {
+  "ABIA": {
+   "APC": 8914,
+   "LP": 327095,
+   "PDP": 22676,
+   "NNPP": 1239
+  },
+  "ADAMAWA": {
+   "APC": 182881,
+   "LP": 105648,
+   "PDP": 417611,
+   "NNPP": 8006
+  },
+  "AKWA IBOM": {
+   "APC": 160620,
+   "LP": 132683,
+   "PDP": 214012,
+   "NNPP": 7796
+  },
+  "ANAMBRA": {
+   "APC": 5111,
+   "LP": 584621,
+   "PDP": 9036,
+   "NNPP": 1967
+  },
+  "BAUCHI": {
+   "APC": 316694,
+   "LP": 27373,
+   "PDP": 426607,
+   "NNPP": 72103
+  },
+  "BAYELSA": {
+   "APC": 42572,
+   "LP": 49975,
+   "PDP": 68818,
+   "NNPP": 540
+  },
+  "BENUE": {
+   "APC": 310468,
+   "LP": 308372,
+   "PDP": 130081,
+   "NNPP": 4740
+  },
+  "BORNO": {
+   "APC": 252282,
+   "LP": 7205,
+   "PDP": 190921,
+   "NNPP": 4626
+  },
+  "CROSS RIVER": {
+   "APC": 130520,
+   "LP": 179917,
+   "PDP": 95425,
+   "NNPP": 1644
+  },
+  "DELTA": {
+   "APC": 90183,
+   "LP": 341866,
+   "PDP": 161600,
+   "NNPP": 3122
+  },
+  "EBONYI": {
+   "APC": 42402,
+   "LP": 259738,
+   "PDP": 13503,
+   "NNPP": 1661
+  },
+  "EDO": {
+   "APC": 144471,
+   "LP": 331163,
+   "PDP": 89585,
+   "NNPP": 2743
+  },
+  "EKITI": {
+   "APC": 201494,
+   "LP": 11397,
+   "PDP": 89554,
+   "NNPP": 264
+  },
+  "ENUGU": {
+   "APC": 4772,
+   "LP": 428640,
+   "PDP": 15749,
+   "NNPP": 1808
+  },
+  "GOMBE": {
+   "APC": 146977,
+   "LP": 26160,
+   "PDP": 319123,
+   "NNPP": 10520
+  },
+  "IMO": {
+   "APC": 66406,
+   "LP": 360495,
+   "PDP": 30234,
+   "NNPP": 1552
+  },
+  "JIGAWA": {
+   "APC": 421390,
+   "LP": 1889,
+   "PDP": 386587,
+   "NNPP": 98234
+  },
+  "KADUNA": {
+   "APC": 399293,
+   "LP": 294494,
+   "PDP": 554360,
+   "NNPP": 92969
+  },
+  "KANO": {
+   "APC": 517341,
+   "LP": 28513,
+   "PDP": 131716,
+   "NNPP": 997279
+  },
+  "KATSINA": {
+   "APC": 482283,
+   "LP": 6376,
+   "PDP": 489045,
+   "NNPP": 69386
+  },
+  "KEBBI": {
+   "APC": 248088,
+   "LP": 10682,
+   "PDP": 285175,
+   "NNPP": 5038
+  },
+  "KOGI": {
+   "APC": 240751,
+   "LP": 56217,
+   "PDP": 145104,
+   "NNPP": 4238
+  },
+  "KWARA": {
+   "APC": 263572,
+   "LP": 31166,
+   "PDP": 136909,
+   "NNPP": 3141
+  },
+  "LAGOS": {
+   "APC": 572606,
+   "LP": 582454,
+   "PDP": 75750,
+   "NNPP": 8442
+  },
+  "NASARAWA": {
+   "APC": 172922,
+   "LP": 191361,
+   "PDP": 147093,
+   "NNPP": 12715
+  },
+  "NIGER": {
+   "APC": 375183,
+   "LP": 80452,
+   "PDP": 284898,
+   "NNPP": 21836
+  },
+  "OGUN": {
+   "APC": 341554,
+   "LP": 85829,
+   "PDP": 123831,
+   "NNPP": 2200
+  },
+  "ONDO": {
+   "APC": 369924,
+   "LP": 47350,
+   "PDP": 115463,
+   "NNPP": 930
+  },
+  "OSUN": {
+   "APC": 343945,
+   "LP": 23283,
+   "PDP": 354366,
+   "NNPP": 713
+  },
+  "OYO": {
+   "APC": 449884,
+   "LP": 99110,
+   "PDP": 182977,
+   "NNPP": 4095
+  },
+  "PLATEAU": {
+   "APC": 307195,
+   "LP": 466272,
+   "PDP": 243808,
+   "NNPP": 8869
+  },
+  "RIVERS": {
+   "APC": 231591,
+   "LP": 175071,
+   "PDP": 88468,
+   "NNPP": 1322
+  },
+  "SOKOTO": {
+   "APC": 285444,
+   "LP": 6568,
+   "PDP": 288679,
+   "NNPP": 1300
+  },
+  "TARABA": {
+   "APC": 135165,
+   "LP": 146315,
+   "PDP": 189017,
+   "NNPP": 12818
+  },
+  "YOBE": {
+   "APC": 151459,
+   "LP": 2406,
+   "PDP": 198567,
+   "NNPP": 18270
+  },
+  "ZAMFARA": {
+   "APC": 298396,
+   "LP": 1660,
+   "PDP": 193978,
+   "NNPP": 4044
+  },
+  "FCT": {
+   "APC": 90902,
+   "LP": 281717,
+   "PDP": 74194,
+   "NNPP": 4517
+  },
+  "TOTAL": {
+   "APC": 8794726,
+   "LP": 6101533,
+   "NNPP": 1496687,
+   "PDP": 6984520
+  }
+ }
+}

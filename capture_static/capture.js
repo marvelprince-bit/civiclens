@@ -196,6 +196,7 @@
       .then(function () {
         var s = $('#election'); s.textContent = '';
         Object.keys(conf.elections).forEach(function (k) { s.appendChild(el('option', { value: k }, conf.elections[k])); });
+        if (conf.ai_reads_photos) { var nt = document.querySelector('.notice'); nt.appendChild(el('p', { style: 'margin:8px 0 0' }, 'Photos of the form (not other photos or videos) are read automatically by AI services to check the figures.')); }
         if (conf.witness_optin) {
           $('#witnessBox').hidden = false; var wr = $('#wrole'); wr.textContent = '';
           Object.keys(conf.witness_roles || {}).forEach(function (k) { wr.appendChild(el('option', { value: k }, conf.witness_roles[k])); });

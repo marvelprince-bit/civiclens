@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+"""AI-run reading of result forms: two independent models read every cell, a third breaks ties digit by digit, nothing is guessed.
+
+    py ai_reader.py VAULT read-task TASK --page-image PAGE.png      run the AI readers on a vault transcription task (transcribe.py) and decide it
+    py ai_reader.py VAULT benchmark TASK --page-image PAGE.png --reference REF.json [--workspace DIR]
+                                                                       measure accuracy against reference figures; writes the gate that switches auto-publishing on
+
+Configuration in the vault's sources.json-style file passed with --config, or the workspace sources.json, under "ai_reader":
+    "readers":  [provider, provider]      two providers with DIFFERENT models (see providers.py for the provider fields); required
+    "arbiter":  provider                  a third model for disputed digits; optional (without it, disputed digits stay "?")
+    "gate":     {"min_cell_accuracy": 0.995, "max_wrong_cell_rate": 0.002, "min_cells": 100}
+Provider keys live only in environment variables named by key_env. Images are sent only to providers marked accept_images.
+
+How a cell is decided:
+  1. Each reader returns the cell as written: digits, with ? for any digit it cannot read, or ? for the whole cell. Readers never see each other's answer.
+  2. Digits both readers agree on are kept. A digit either one marked ? stays ?.
+  3. Digits they read differently go to the arbiter, which reads those cells blind. A digit is kept only where two of the three readings agree on it;
+     otherwise it becomes ?. Lengths that disagree and cannot be settled the same way leave the whole cell unreadable.
+  4. The add-up checks (addup.py) run on the result with ranges, so a column is called "does not add up" only where no value of the unreadable digits could fix it.
+Every raw model answer, the prompt fingerprint and the model names are kept (encrypted) in the vault.
+The accuracy gate: until a benchmark against reference figures meets the configured thresholds, results are recorded but marked not cleared for publication.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+
+import addup
+import providers as PV
+from transcribe import Vault, merge
+from evidence_workflow import require, text
+
+PROMPT = """You are reading a photographed or scanned official result form. Read ONLY the table cells listed below, exactly as written on the form.
+
+Rules:
+- Write each number as digits only (no commas, no spaces).
+- If you cannot read one digit with certainty, write ? in its place and keep the other digits (for example 31?468).
+- If you cannot read the number at all, write ?.
+- Never guess. Never correct the form's arithmetic. Never fill a cell from other cells or totals.
+- If a cell is empty or shows a dash, write ?.
+
+Table: {title}
+Rows (in order): {rows}
+Columns: {cols}
+The row called {total} is the form's own total row.
+
+Answer with JSON only, no other text, in exactly this shape:
+{{"cells": {{"ROW|COLUMN": "digits or ?", ...}}}}
+It must contain every one of these {n} keys: {keys}
+"""
+
+ARBITER = """You are reading a photographed or scanned official result form. Read ONLY these cells, exactly as written:
+{keys}
+(Each key is ROW|COLUMN of the table "{title}".)
+
+Rules: digits only; ? for any digit you cannot read with certainty (keep the others, e.g. 31?468); ? for a number you cannot read at all. Never guess.
+Answer with JSON only: {{"cells": {{"ROW|COLUMN": "digits or ?", ...}}}}
+"""
+
+
+def _keys(task):
+    return [r + "|" + c for r in task["rows"] for c in task["cols"]]
+
+
+def _json(text_):
+    t = text_.strip()
+    m = re.search(r"\{.*\}", t, re.S)
+    require(m is not None, "no JSON in the model's answer")
+    j = json.loads(m.group(0))
+    require(isinstance(j, dict) and isinstance(j.get("cells"), dict), "answer has no cells object")
+    return j["cells"]
+
+
+def _norm(v):
+    if v is None:
+        return None
+    s = str(v).strip().replace(",", "").replace(" ", "")
+    if s in ("", "?", "-", "null", "None"):
+        return None
+    require(re.fullmatch(r"[0-9?]{1,13}", s) is not None, "bad cell value %r" % (v,))
+    return addup.normal(s)
+
+
+def read_cells(provider, image, mime, task, keys=None, prompt=None):
+    """One provider reads the listed cells. Returns (values {key: normalized}, raw_text, prompt)."""
+    keys = keys or _keys(task)
+    prompt = prompt or PROMPT.format(title=task["title"], rows=", ".join(task["rows"]), cols=", ".join(task["cols"]), total=task["total"], n=len(keys), keys=", ".join(keys))
+    why = provider.usable(0)
+    require(not why, "provider %s cannot be used: %s" % (provider.name, why))
+    raw, _, _ = provider.call(image, mime, prompt, max_tokens=8000)
+    cells = _json(raw)
+    missing = [k for k in keys if k not in cells]
+    require(not missing, "the model left out cells: " + ", ".join(missing[:5]))
+    return {k: _norm(cells[k]) for k in keys}, raw, prompt
+
+
+def majority(a, b, c):
+    """Digit-by-digit 2-of-3 agreement among three readings of one cell. Unreadable where no two agree."""
+    vals = [str(x) for x in (a, b, c) if x is not None]
+    if len(vals) < 2:
+        return None
+    lengths = {}
+    for v in vals:
+        lengths[len(v)] = lengths.get(len(v), 0) + 1
+    n, cnt = max(lengths.items(), key=lambda kv: kv[1])
+    if cnt < 2:
+        return None
+    same = [v for v in vals if len(v) == n]
+    out = []
+    for i in range(n):
+        ds = [v[i] for v in same if v[i] != "?"]
+        best = max(set(ds), key=ds.count) if ds else "?"
+        out.append(best if ds.count(best) >= 2 else "?")
+    return addup.normal("".join(out))
+
+
+def decide_cells(A, B, C=None):
+    """Combine two blind readings (and optionally a blind arbiter reading of the disputed cells)."""
+    final, disputed = {}, []
+    for k in A:
+        v, conflict = merge(A[k], B.get(k))
+        if conflict:
+            disputed.append(k)
+            final[k] = majority(A[k], B.get(k), (C or {}).get(k)) if C is not None else None
+        else:
+            final[k] = v
+    return final, disputed
+
+
+def providers_from(cfg, env=None):
+    rs = [PV.Provider(c, env) for c in (cfg.get("readers") or [])]
+    require(len(rs) == 2, "configure exactly two readers")
+    require((rs[0].name, rs[0].model) != (rs[1].name, rs[1].model) and rs[0].model != rs[1].model, "the two readers must be different models")
+    arb = PV.Provider(cfg["arbiter"], env) if cfg.get("arbiter") else None
+    if arb:
+        require(arb.model not in (rs[0].model, rs[1].model), "the arbiter must be a third model")
+    return rs, arb
+
+
+def run(image, mime, task, cfg, env=None, table_checks=True):
+    """Full AI-run reading of one table. Returns a record with every reading, the decision and the add-up checks."""
+    (r1, r2), arb = providers_from(cfg, env)
+    A, rawA, pA = read_cells(r1, image, mime, task)
+    B, rawB, _ = read_cells(r2, image, mime, task)
+    C = rawC = None
+    disputed = [k for k in A if merge(A[k], B[k])[1]]
+    if disputed and arb:
+        C, rawC, _ = read_cells(arb, image, mime, task, keys=disputed, prompt=ARBITER.format(keys=", ".join(disputed), title=task["title"]))
+    final, disputed = decide_cells(A, B, C)
+    values = {r: {c: final[r + "|" + c] for c in task["cols"]} for r in task["rows"]}
+    checks = addup.check_table({"rows": task["rows"], "cols": task["cols"], "total": task["total"], "values": values}) if table_checks else None
+    unread = sum(1 for v in final.values() if v is None or isinstance(v, str))
+    return {"readers": [{"provider": r1.name, "model": r1.model, "values": A, "raw": rawA}, {"provider": r2.name, "model": r2.model, "values": B, "raw": rawB}],
+            "arbiter": {"provider": arb.name, "model": arb.model, "cells": disputed, "values": C, "raw": rawC} if C is not None else None,
+            "prompt_sha256": hashlib.sha256(pA.encode()).hexdigest(), "image_sha256": hashlib.sha256(image).hexdigest(),
+            "values": values, "disputed": disputed, "cells": len(final), "not_fully_read": unread, "addup": checks,
+            "method": "two independent models read blind; a third model read only disputed cells; 2-of-3 agreement per digit; unreadable never guessed"}
+
+
+class AIVault(Vault):
+    def ai_decide(self, task, record, cleared):
+        """Records an AI-run decision for a vault task. Never overwrites a decision unless it was challenged."""
+        with self.tx():
+            a = self.auth("extractor", "admin")
+            s, t = self._tstate()
+            require(task in t["tasks"], "unknown task")
+            k = t["tasks"][task]
+            require(set(record["values"]) == set(k["rows"]), "rows do not match the task")
+            old = t["decisions"].get(task)
+            require(old is None or any(c["data"]["decision"] == old["id"] for c in t["challenges"].get(task, [])), "existing decision not challenged")
+            e = self._add(a, "tdecision", {"task": task, "values": record["values"], "settled": {}, "machine": True, "cleared_for_publication": bool(cleared),
+                                           "note": record["method"], "readings": [], "ai": record, "supersedes": old["id"] if old else None, "addup": record["addup"]})
+            return e["id"]
+
+
+def page_image(path):
+    b = open(path, "rb").read()
+    mime = "image/png" if b.startswith(b"\x89PNG") else "image/jpeg" if b[:3] == b"\xff\xd8\xff" else None
+    require(mime is not None, "page image must be PNG or JPEG")
+    return b, mime
+
+
+def benchmark(record, reference, total_label="TOTAL"):
+    """Compares AI-decided values with reference figures. A cell left unreadable is an abstention, not an error; a wrong digit is an error."""
+    right = wrong = abstain = 0
+    errors = []
+    for r, cols in reference.items():
+        for c, ref in cols.items():
+            if ref is None:
+                continue
+            got = record["values"].get(r, {}).get(c)
+            if got is None or isinstance(got, str):
+                abstain += 1
+                if isinstance(got, str):
+                    lo, hi = addup.parse(got)
+                    if not lo <= int(ref) <= hi:
+                        wrong += 1; abstain -= 1; errors.append({"cell": r + "|" + c, "ai": got, "reference": ref})
+            elif got == int(ref):
+                right += 1
+            else:
+                wrong += 1
+                errors.append({"cell": r + "|" + c, "ai": got, "reference": ref})
+    n = right + wrong + abstain
+    decided = right + wrong
+    return {"cells": n, "right": right, "wrong": wrong, "abstained": abstain,
+            "accuracy_when_decided": round(right / decided, 5) if decided else None, "wrong_rate": round(wrong / n, 5) if n else None,
+            "coverage": round(decided / n, 5) if n else None, "errors": errors}
+
+
+def gate(result, cfg):
+    g = {"min_cell_accuracy": 0.995, "max_wrong_cell_rate": 0.002, "min_cells": 100}
+    g.update(cfg.get("gate") or {})
+    ok = (result["cells"] >= g["min_cells"] and result["accuracy_when_decided"] is not None
+          and result["accuracy_when_decided"] >= g["min_cell_accuracy"] and result["wrong_rate"] <= g["max_wrong_cell_rate"])
+    return {"passed": ok, "thresholds": g, "measured": {k: result[k] for k in ("cells", "right", "wrong", "abstained", "accuracy_when_decided", "wrong_rate", "coverage")}}
+
+
+def gate_status(d):
+    p = os.path.join(d, "ai_gate.json")
+    return json.load(open(p)) if os.path.exists(p) else {"passed": False, "reason": "no benchmark has been run"}
+
+
+def _record_gate(workspace, out, res, g):
+    json.dump(out, open(os.path.join(workspace, "ai_gate.json"), "w"), indent=1)
+    import investigator as inv
+    db = inv.open_db(workspace)
+    try:
+        inv.event(db, "ai_benchmark", "AI reading benchmark on %d reference cells: %s right, %s wrong, %s left unreadable; accuracy when decided %s; gate %s. Models: %s." % (
+            res["cells"], res["right"], res["wrong"], res["abstained"], res["accuracy_when_decided"], "passed" if g["passed"] else "not passed", ", ".join(out["models"])))
+        db.commit()
+        inv.publish(db, workspace, "election", inv.load_config(workspace).get("publisher", "operator"))
+    finally:
+        db.close()
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__ + """
+    py ai_reader.py - benchmark-file TASK.json --page-image PAGE.png --reference REF.json --config sources.json [--workspace DIR]
+                                                                       the same benchmark without a vault (for example on the EC8D(A) page of Evidence 001)
+""", formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("vault"); ap.add_argument("action", choices=["read-task", "benchmark", "benchmark-file"]); ap.add_argument("task")
+    ap.add_argument("--page-image", required=True); ap.add_argument("--config", required=True); ap.add_argument("--reference"); ap.add_argument("--workspace")
+    a = ap.parse_args(argv)
+    cfg = json.load(open(a.config)).get("ai_reader") or {}
+    img, mime = page_image(a.page_image)
+    if a.action == "benchmark-file":
+        task = json.load(open(a.task))
+        require(a.reference, "--reference required")
+        ref = json.load(open(a.reference)); ref = ref.get("values", ref)
+        rec = run(img, mime, task, cfg)
+        res = benchmark(rec, ref)
+        g = gate(res, cfg)
+        out = {"task": task.get("task", a.task), "benchmark": res, "gate": g, "models": [x["model"] for x in rec["readers"]] + ([rec["arbiter"]["model"]] if rec["arbiter"] else []),
+               "disputed_cells": len(rec["disputed"]), "addup": rec["addup"]}
+        if a.workspace:
+            _record_gate(a.workspace, out, res, g)
+        print(json.dumps(out, indent=1, default=str))
+        return 0
+    key = os.environ.get("CIVICLENS_PILOT_KEY", "").encode()
+    require(key, "set CIVICLENS_PILOT_KEY")
+    w = AIVault(a.vault, key, os.environ.get("CIVICLENS_PILOT_TOKEN"))
+    try:
+        _, t = w._tstate()
+        require(a.task in t["tasks"], "unknown task")
+        task = t["tasks"][a.task]
+        rec = run(img, mime, task, cfg)
+        if a.action == "benchmark":
+            require(a.reference, "--reference required")
+            ref = json.load(open(a.reference)); ref = ref.get("values", ref)
+            res = benchmark(rec, ref)
+            g = gate(res, cfg)
+            out = {"task": a.task, "benchmark": res, "gate": g, "models": [x["model"] for x in rec["readers"]] + ([rec["arbiter"]["model"]] if rec["arbiter"] else [])}
+            if a.workspace:
+                _record_gate(a.workspace, out, res, g)
+            print(json.dumps(out, indent=1, default=str))
+        else:
+            eid = w.ai_decide(a.task, rec, gate_status(a.workspace)["passed"] if a.workspace else False)
+            print(json.dumps({"decision": eid, "disputed": len(rec["disputed"]), "not_fully_read": rec["not_fully_read"], "addup": rec["addup"]}, indent=1, default=str))
+    finally:
+        w.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
