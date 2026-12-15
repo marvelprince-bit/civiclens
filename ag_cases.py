@@ -32,13 +32,15 @@ def reasons_by_submission(db):
         for c in json.loads(r[1] or "[]"):
             if c["status"] == "fails":
                 why.setdefault(r[0], set()).add("check fails: " + c["check"])
-    for k, kind in db.execute("SELECT key, kind FROM agent_published WHERE key LIKE 'ww:%' OR key LIKE 'wi:%' OR key LIKE 'col:%'"):
+    for k, kind in db.execute("SELECT key, kind FROM agent_published WHERE key LIKE 'ww:%' OR key LIKE 'wi:%' OR key LIKE 'wu:%' OR key LIKE 'col:%'"):
         p = k.split(":")
         if p[0] == "ww":
             for s in p[1:3]:
                 why.setdefault(int(s), set()).add("two witness photos differ")
         elif p[0] == "wi":
             why.setdefault(int(p[1]), set()).add("photo differs from INEC's form")
+        elif p[0] == "wu":
+            why.setdefault(int(p[1]), set()).add("posted form differs from the form INEC uploaded")
         else:
             try:
                 sids = json.loads(db.execute("SELECT submissions FROM collation_findings WHERE key=?", (k,)).fetchone()[0])
@@ -101,7 +103,11 @@ def cases(d, db, env):
     rows = db.execute("SELECT k.submission_id, s.election, s.pu_code, k.path, k.reasons, k.at FROM agent_cases k JOIN submissions s ON s.id=k.submission_id ORDER BY s.election, s.pu_code").fetchall()
     with open(os.path.join(base, "INDEX.csv"), "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["submission", "election", "pu_code", "pack_folder", "findings_it_supports", "kept_out_as_reused_photo", "built_at", "what_a_person_must_do"])
+        w.writerow(["submission", "election", "pu_code", "pack_folder", "findings_it_supports", "forensic_leads", "kept_out_as_reused_photo", "built_at", "what_a_person_must_do"])
         for r in rows:
-            w.writerow([r[0], r[1], r[2], r[3], "; ".join(json.loads(r[4])), "yes" if r[0] in q else "", r[5], PEOPLE])
+            try:
+                leads = [l["kind"] for (lj,) in db.execute("SELECT leads FROM forensic_exams WHERE source='witness' AND ref=?", (str(r[0]),)) for l in json.loads(lj)]
+            except Exception:
+                leads = []
+            w.writerow([r[0], r[1], r[2], r[3], "; ".join(json.loads(r[4])), "; ".join(sorted(set(leads))), "yes" if r[0] in q else "", r[5], PEOPLE])
     return n

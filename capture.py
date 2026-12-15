@@ -567,6 +567,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if not self._allow("submit", 1, int(c["max_submissions_per_ip_per_day"])):
                     self.send(429, {"error": "too many submissions from this connection today"})
                     return
+                if isinstance(m, dict) and isinstance(m.get("client"), dict):
+                    m["client"].pop("connection", None)
+                if isinstance(m, dict):
+                    m.setdefault("client", {})
+                    if isinstance(m["client"], dict):
+                        m["client"]["connection"] = self._key()[:24]     # salted per server run: groups one connection's sends, never its address
                 rec = receive(self.server.d, m, self.server.env, self.server.lock)
                 self.send(200, {"receipt": rec})
             elif path == "/api/status":

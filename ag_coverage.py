@@ -78,6 +78,7 @@ def coverage(d, db, env):
         if not db.execute("SELECT 1 FROM coverage_sample WHERE election=?", (el,)).fetchone():
             seed = c.get("seed") or "civiclens|%s|%s" % (el, inv.now()[:10])
             pick = draw(units, int(c.get("sample_size", 1500)), seed)
+            A.write_public(d, "sample_frame_%s.csv" % el, "code,state\n" + "".join("%s,%s\n" % (code, a[0]) for code, a in sorted(units.items())))
             at = inv.now()
             db.executemany("INSERT INTO coverage_sample VALUES(?,?,?,?,?)", [(el, code, s, seed, at) for code, s in pick])
             A.publish(db, d, "coverage", "sample:%s" % el, "sample_drawn",

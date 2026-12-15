@@ -127,24 +127,34 @@ def once(d, env=None):
     max_bits = int(AG.acfg(d, "reuse").get("max_distance_bits", 12))
     n = {"read": 0, "failed": 0, "published": 0, "cleared": cleared}
     try:
-        for cap, f in list(_pending(db)):
+        detail_rows = list(parties) + ["TOTAL VALID VOTES", "REJECTED", "TOTAL USED", "ACCREDITED", "REGISTERED"]
+
+        def work(item):
+            cap_, f_ = item
+            mime_, path_ = _mime(f_["ext"]), os.path.join(d, "archive", "objects", f_["sha256"] + f_["ext"])
+            if not mime_ or not os.path.exists(path_):
+                return None
+            data_ = open(path_, "rb").read()
+            rec_ = AI.run(data_, mime_, task, cfg, env, table_checks=False)
+            if cfg.get("read_form_details", True):
+                try:
+                    rec_["form"] = AI.form_details(cfg, env, data_, mime_, detail_rows)
+                except Exception as e_:
+                    rec_["form"] = {"error": str(e_)[:300]}
+            return rec_
+
+        pend = list(_pending(db))[: int(cfg.get("max_per_round", 500))]
+        for (cap, f), rec, err in AI.parallel(pend, work, int(cfg.get("workers", 8))):
             mime = _mime(f["ext"])
             path = os.path.join(d, "archive", "objects", f["sha256"] + f["ext"])
-            if not mime or not os.path.exists(path):
+            if err is None and rec is None:
                 db.execute("INSERT INTO ai_form_reads(submission_id,file_sha256,election,pu_code,read_at,status,error,cleared,published) VALUES(?,?,?,?,?,?,?,?,0)",
                            (cap["submission_id"], f["sha256"], cap["election"], cap["pu_code"], inv.now(), "skipped", "format not readable by the AI services (%s)" % f["ext"], int(cleared)))
                 db.commit(); continue
-            try:
-                rec = AI.run(open(path, "rb").read(), mime, task, cfg, env, table_checks=False)
-            except Exception as e:
+            if err is not None:
                 db.execute("INSERT INTO ai_form_reads(submission_id,file_sha256,election,pu_code,read_at,status,error,cleared,published) VALUES(?,?,?,?,?,?,?,?,0)",
-                           (cap["submission_id"], f["sha256"], cap["election"], cap["pu_code"], inv.now(), "failed", str(e)[:300], int(cleared)))
+                           (cap["submission_id"], f["sha256"], cap["election"], cap["pu_code"], inv.now(), "failed", str(err)[:300], int(cleared)))
                 db.commit(); n["failed"] += 1; continue
-            if cfg.get("read_form_details", True):
-                try:
-                    rec["form"] = AI.form_details(cfg, env, open(path, "rb").read(), mime, list(parties) + ["TOTAL VALID VOTES", "REJECTED", "TOTAL USED", "ACCREDITED", "REGISTERED"])
-                except Exception as e:
-                    rec["form"] = {"error": str(e)[:300]}
             ch = checks(rec["values"], parties, rec.get("form"), cap["pu_code"])
             mismatch = identity_mismatch(ch)
             failed = [c for c in ch if c["status"] == "fails" and c["check"] != IDENTITY]

@@ -187,11 +187,18 @@ def crosscheck(d, db, env):
     gate = A.gate_ok(d)
     R = A.readings(db)
     inec = latest_inec(db)
+    try:
+        import tabulate as TB
+        db.executescript(TB.TSCHEMA)
+        uploaded = {(r["election"], r["pu_code"]): r for r in TB.tally(db)}
+    except Exception:
+        uploaded = {}
     by = {}
     for r in R:
         by.setdefault((r["election"], r["pu_code"]), []).append(r)
     n = {"units": len(by), "witness_pairs_differ": 0, "witness_vs_inec_differ": 0, "published": 0, "held_until_gate": 0}
     for (el, pu), rs in sorted(by.items()):
+        rs = sorted(rs, key=lambda r: (r["submission_id"], r["sha"]))
         for i in range(len(rs)):
             for j in range(i + 1, len(rs)):
                 a, b = rs[i], rs[j]
@@ -210,6 +217,23 @@ def crosscheck(d, db, env):
                     n["published"] += A.publish(db, d, "crosscheck", key, "witness_photos_differ", text)
                 else:
                     A.hold(db, "crosscheck", key, "witness_photos_differ", text, "accuracy gate not passed"); n["held_until_gate"] += 1
+        up = uploaded.get((el, pu))
+        if up:
+            for a in rs:
+                ds, total = diffs(a["values"], up["values"])
+                if not ds:
+                    continue
+                n["witness_vs_uploaded_differ"] = n.get("witness_vs_uploaded_differ", 0) + 1
+                key = "wu:%d:%s:%s" % (a["submission_id"], el, up["sha"][:16])
+                text = ("Polling unit %s (%s): the witness's photo of the result form posted at the unit (fingerprint %s) and the form INEC uploaded for the unit "
+                        "(version %d, fingerprint %s) differ in %d place(s): %s (posted form against uploaded form). Each difference holds for every possible value of any unclear digit. "
+                        "Both machine-read by independent AI models (%s; %s). The certified true copy of the EC8A settles what the form says; %s."
+                        % (pu, el, a["sha"][:16], up["version"], up["sha"][:16], total, "; ".join("%s %s against %s" % (k, A.fmt(x), A.fmt(y)) for k, x, y in ds),
+                           _models(a), ", ".join(up["models"]), A.NOT_CAUSE))
+                if gate:
+                    n["published"] += A.publish(db, d, "crosscheck", key, "posted_form_differs_from_upload", text)
+                else:
+                    A.hold(db, "crosscheck", key, "posted_form_differs_from_upload", text, "accuracy gate not passed"); n["held_until_gate"] += 1
         row = inec.get((el, pu))
         if not row:
             continue

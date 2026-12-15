@@ -332,3 +332,28 @@ def form_details(cfg, env, image, mime, rows):
     return {"pu_code": "/".join(str(x) for x in a["pu_code"]) if a["pu_code"] and a["pu_code"] == b["pu_code"] else None,
             "parties_printed": sorted(set(a["parties"]) | set(b["parties"])), "words": words, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
             "readers": [{"model": x["model"], "raw": x["raw"]} for x in got]}
+
+
+def parallel(items, fn, workers=8):
+    """Runs fn over items on a pool of threads (AI calls wait on the network, so threads give real concurrency); yields (item, result, error) as each finishes.
+    Database writes stay with the caller, in one thread."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    with ThreadPoolExecutor(max_workers=max(1, int(workers))) as ex:
+        futs = {ex.submit(fn, it): it for it in items}
+        for fu in as_completed(futs):
+            try:
+                yield futs[fu], fu.result(), None
+            except Exception as e:
+                yield futs[fu], None, e
+
+
+def pdf_first_page_png(data, dpi=200):
+    """INEC's portal often serves PDFs: the first page as PNG (poppler's pdftoppm), for the AI readers."""
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as t:
+        p = os.path.join(t, "f.pdf")
+        open(p, "wb").write(data)
+        subprocess.run(["pdftoppm", "-r", str(dpi), "-f", "1", "-l", "1", "-png", p, os.path.join(t, "page")], check=True, timeout=120, capture_output=True)
+        out = [x for x in os.listdir(t) if x.startswith("page") and x.endswith(".png")]
+        require(out, "the PDF has no page")
+        return open(os.path.join(t, out[0]), "rb").read()

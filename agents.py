@@ -9,6 +9,13 @@ The agents (each in its own file, each tested):
   integrity   checks the signed public history and its checkpoints every round; if anything does not verify, all publishing stops (the halt switch)
   reuse       finds the same photo, or a near copy, sent for different polling units, and keeps those photos out of every published finding
   crosscheck  compares, cell by cell, two witnesses' photos of one unit, and a witness photo with the figures CivicLens holds from INEC's own form
+  tabulate    reads every form INEC uploads (all versions), in parallel: forms that do not add up, replaced uploads whose figures changed, and an independent
+              count of every collated total, see tabulate.py
+  audit       risk-limiting audit of the reported order of parties (SHANGRLA assertions, betting test, public seed), see rla.py
+  patterns    identical rows across units and ballots above the register (published); digit and distribution tests (file only), see patterns.py
+  forensics   metadata, editing software, compression, repeated regions, two-model visual description and field checks, kept as private leads
+  record      keeps the files an independent verifier needs (unit list, collated totals, readings, sample); record.py export builds the signed record
+  gaps        what cannot be checked: no comparator, open gaps, grades A to E per area, see gaps.py
   collation   proves where a collated total cannot be right: it is below the sum of the unit forms photographed in that area, or above the most those units could hold
   challenges  re-reads a cell with different AI models when anyone challenges a reading, and publishes the correction or the confirmation
   claims      checks a circulating result-sheet image sent in by the public against the witness photos and INEC's figures for that unit
@@ -42,9 +49,9 @@ import capture as CP
 import investigator as inv
 from evidence_workflow import require
 
-ORDER = ["integrity", "reuse", "challenges", "claims", "crosscheck", "collation", "news", "coverage", "cases", "bulletin", "broadcast"]
+ORDER = ["integrity", "reuse", "challenges", "claims", "tabulate", "crosscheck", "collation", "audit", "patterns", "forensics", "gaps", "news", "coverage", "record", "cases", "bulletin", "broadcast"]
 MODULES = {"integrity": "agents", "reuse": "ag_crosscheck", "crosscheck": "ag_crosscheck", "collation": "ag_collation", "challenges": "ag_claims",
-           "claims": "ag_claims", "news": "ag_news", "coverage": "ag_coverage", "cases": "ag_cases", "bulletin": "ag_bulletin", "broadcast": "ag_broadcast"}
+           "claims": "ag_claims", "tabulate": "tabulate", "audit": "rla", "patterns": "patterns", "forensics": "docforensics", "gaps": "gaps", "record": "record", "news": "ag_news", "coverage": "ag_coverage", "cases": "ag_cases", "bulletin": "ag_bulletin", "broadcast": "ag_broadcast"}
 BANNED = ("winner", "winning", "won ", "declared", "leading", "ahead", "fraud", "rigged", "rigging", "manipulat", "stole", "stolen", "cheat", "criminal", "guilty", "illegal")
 NOT_CAUSE = "not a statement about cause"
 SCHEMA = """
@@ -224,6 +231,14 @@ def run_once(d, env=None, only=None):
     env = env if env is not None else os.environ
     names = [n for n in enabled(d) if not only or n in only]
     out = {}
+    db0 = open_db(d)
+    try:
+        import method
+        method.record(d, db0); db0.commit()
+    except Exception as e:
+        out["method"] = {"error": str(e)[:300]}
+    finally:
+        db0.close()
     for n in names:
         db = open_db(d)
         started = inv.now()

@@ -69,28 +69,53 @@ def unit_ranges(readings_for_unit, row):
     return lo, hi
 
 
-def collation(d, db, env):
-    db.executescript(CSCHEMA)
-    gate = A.gate_ok(d)
+def latest_aggs(db):
     try:
-        aggs = db.execute("SELECT * FROM agg_totals a WHERE version=(SELECT MAX(version) FROM agg_totals x WHERE x.election=a.election AND x.level=a.level "
+        return db.execute("SELECT * FROM agg_totals a WHERE version=(SELECT MAX(version) FROM agg_totals x WHERE x.election=a.election AND x.level=a.level "
                           "AND x.state=a.state AND x.lga=a.lga AND x.ward=a.ward)").fetchall()
     except Exception:
+        return None
+
+
+WITNESS = {"agent": "collation", "kind": "collation_bound", "key": "col", "forms": "witness-photographed result form(s)", "read": "Photos machine-read by independent AI models",
+           "file": "collation_bounds.json"}
+
+
+def collation(d, db, env):
+    db.executescript(CSCHEMA)
+    aggs = latest_aggs(db)
+    if aggs is None:
         return {"skipped": "no collated totals loaded"}
-    R = A.readings(db)
     byel = {}
-    for r in R:
+    for r in A.readings(db):
         byel.setdefault(r["election"], {}).setdefault(r["pu_code"], []).append(r)
+    return check_totals(d, db, aggs, byel, WITNESS)
+
+
+def check_totals(d, db, aggs, byel, src):
+    """Bounds for every collated total from one source of unit readings (witness photos, or INEC's uploaded forms as read)."""
+    gate = A.gate_ok(d)
     n = {"totals_checked": 0, "contradictions": 0, "published": 0, "held_until_gate": 0}
     report = []
-    areas_cache = {}
+    areas_cache, index_cache = {}, {}
     for g in aggs:
         el, level = g["election"], g["level"]
         units = byel.get(el, {})
+        if not units:
+            continue
         if el not in areas_cache:
             areas_cache[el] = unit_areas(db, el)
         areas = areas_cache[el]
-        members = [p for p, a in areas.items() if in_area(a, level, g["state"], g["lga"], g["ward"])]
+        if el not in index_cache:
+            ix = {}
+            for p_, a_ in areas.items():
+                st, lg, wd = _norm(a_[0]), _norm(a_[1]), _norm(a_[2])
+                for k_ in (("national",), ("state", st), ("lga", st, lg), ("ward", st, lg, wd)):
+                    ix.setdefault(k_, []).append(p_)
+            index_cache[el] = ix
+        key_ = {"national": ("national",), "state": ("state", _norm(g["state"])), "lga": ("lga", _norm(g["state"]), _norm(g["lga"])),
+                "ward": ("ward", _norm(g["state"]), _norm(g["lga"]), _norm(g["ward"]))}.get(level)
+        members = index_cache[el].get(key_, []) if key_ else []
         if not members:
             continue
         photographed = [p for p in members if p in units]
@@ -111,7 +136,7 @@ def collation(d, db, env):
                         continue
                     lo += rg[0]
                     used += 1
-                    sids += [r["submission_id"] for r in units[p]]
+                    sids += [r["submission_id"] for r in units[p] if r.get("submission_id") is not None]
                     cap, reg = rg[1], areas[p][3]
                     if reg is not None:
                         cap = reg if cap is None else (cap if row == "REGISTERED" else min(cap, reg))
@@ -121,25 +146,25 @@ def collation(d, db, env):
                     hi = None if (hi is None or reg is None) else hi + reg
             area = {"national": "Nigeria", "state": g["state"], "lga": "%s, %s" % (g["lga"], g["state"]), "ward": "%s ward, %s, %s" % (g["ward"], g["lga"], g["state"])}.get(level, level)
             report.append({"election": el, "level": level, "area": area, "metric": label, "total": total, "lower_bound": lo, "upper_bound": hi,
-                           "units_in_area": len(members), "units_photographed_used": used, "units_left_out_photos_disagree": conflict, "version": g["version"]})
+                           "units_in_area": len(members), "units_with_forms_used": used, "units_left_out_readings_disagree": conflict, "version": g["version"]})
             why = None
             if total < lo:
-                why = ("is lower than %s, the least that the %d witness-photographed result form(s) in this area add up to on their own (votes are never negative, so the other %d unit(s) can only add)"
-                       % (A.fmt(lo), used, len(members) - used))
+                why = ("is lower than %s, the least that the %d %s in this area add up to on their own (votes are never negative, so the other %d unit(s) can only add)"
+                       % (A.fmt(lo), used, src["forms"], len(members) - used))
             elif hi is not None and total > hi:
-                why = ("is higher than %s, the most this area could hold: the largest possible readings of the %d photographed form(s) plus the registered voters of the %d unit(s) without a photo, "
-                       "taken from INEC's polling unit list" % (A.fmt(hi), used, len(members) - used))
+                why = ("is higher than %s, the most this area could hold: the largest possible readings of the %d %s plus the registered voters of the %d unit(s) without one, "
+                       "taken from INEC's polling unit list" % (A.fmt(hi), used, src["forms"], len(members) - used))
             if not why:
                 continue
             n["contradictions"] += 1
-            key = "col:%s:%s:%s:%s:%s:%s:%d" % (el, level, g["state"], g["lga"], g["ward"], label, g["version"])
+            key = "%s:%s:%s:%s:%s:%s:%s:%d" % (src["key"], el, level, g["state"], g["lga"], g["ward"], label, g["version"])
             text = ("Collated %s total, %s (%s), %s: %s, as CivicLens holds it from INEC (version %d). It %s. The total cannot be reconciled with those forms as read: either the total "
-                    "or some of the forms differ from what was recorded. Photos machine-read by independent AI models; %s."
-                    % (level, area, el, label, A.fmt(total), g["version"], why, A.NOT_CAUSE))
+                    "or some of the forms differ from what was recorded. %s; %s."
+                    % (level, area, el, label, A.fmt(total), g["version"], why, src["read"], A.NOT_CAUSE))
             db.execute("INSERT OR IGNORE INTO collation_findings VALUES(?,?,?)", (key, json.dumps(sorted(set(sids))), inv.now()))
             if gate:
-                n["published"] += A.publish(db, d, "collation", key, "collation_bound", text)
+                n["published"] += A.publish(db, d, src["agent"], key, src["kind"], text)
             else:
-                A.hold(db, "collation", key, "collation_bound", text, "accuracy gate not passed"); n["held_until_gate"] += 1
-    A.write_public(d, "collation_bounds.json", {"generated_at": inv.now(), "method": __doc__.strip(), "accuracy_gate_passed": gate, "areas": report})
+                A.hold(db, src["agent"], key, src["kind"], text, "accuracy gate not passed"); n["held_until_gate"] += 1
+    A.write_public(d, src["file"], {"generated_at": inv.now(), "method": __doc__.strip(), "source": src["forms"], "accuracy_gate_passed": gate, "areas": report})
     return n

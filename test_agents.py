@@ -19,6 +19,7 @@ import triage
 IMG = {}       # model -> fn(keys, sha) -> cells           (image reads)
 TXT = {}       # model -> fn(prompt) -> text                (text-only calls)
 FORM = {}      # model -> fn(image sha) -> form-details answer
+VIS = {}       # model -> fn(image sha) -> visual-condition answer
 POSTS = []     # (auth header, body) received on the fake X endpoint
 XKEYS = {"api_key": "ck", "api_secret": "cs", "token": "tk", "token_secret": "ts"}
 PARTIES = ["APC", "LP", "PDP"]
@@ -56,6 +57,11 @@ class Fake(http.server.BaseHTTPRequestHandler):
                     content = TXT[model](txt)
                 else:
                     sha = hashlib.sha256(base64.b64decode(imgs[0].split(",", 1)[1])).hexdigest()
+                    if "physical condition" in txt:
+                        content = json.dumps(VIS.get(model, lambda s: {})(sha))
+                        out = json.dumps({"choices": [{"message": {"content": content}}], "usage": {"prompt_tokens": 1, "completion_tokens": 1}}).encode()
+                        self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
+                        return
                     if "parties_printed" in txt:
                         content = json.dumps(FORM.get(model, lambda s: {"pu_code": "", "parties_printed": [], "words": {}})(sha))
                         out = json.dumps({"choices": [{"message": {"content": content}}], "usage": {"prompt_tokens": 1, "completion_tokens": 1}}).encode()
@@ -101,7 +107,7 @@ class Base(unittest.TestCase):
         return {"name": name, "kind": "openai", "model": model, "url": self.url, "accept_images": True}
 
     def setUp(self):
-        IMG.clear(); TXT.clear(); POSTS.clear(); FORM.clear()
+        IMG.clear(); TXT.clear(); POSTS.clear(); FORM.clear(); VIS.clear()
         os.environ["CIVICLENS_FAST"] = "1"
         self.d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, self.d, True)
         self.env = {CP.KEY_ENV: "5a" * 32, M.ENV: "6b" * 32}
