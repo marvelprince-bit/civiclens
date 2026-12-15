@@ -490,7 +490,7 @@ class Coverage(Base):
         self.assertEqual(pick, COV.draw(units, 30, "seed-1"))
         self.assertEqual(sum(1 for _, s in pick if s == "Benue"), 20)
         self.assertNotEqual(pick, COV.draw(units, 30, "seed-2"))
-        self.cfg["agents"] = {"coverage": {"sample_size": 6, "min_sample_reads": 2, "seed": "fixed"}}; self.save()
+        self.cfg["agents"] = {"coverage": {"sample_size": 6, "min_sample_reads": 2, "min_response": 0.3, "seed": "fixed"}}; self.save()
         self.gate()
         self.run_agent("coverage")
         sample = [r[0] for r in self.db().execute("SELECT pu_code FROM coverage_sample")]

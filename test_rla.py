@@ -77,7 +77,7 @@ class Agent(TA.Base):
 
     def test_audit_agent_freezes_figures_publishes_seed_and_uses_certified_copies(self):
         truth = self.load()
-        self.cfg["agents"] = {"audit": {"min_units": 10}}; self.save()
+        self.cfg["agents"] = {"audit": {"min_units": 10, "randomness": "checkpoint", "settle_hours": 0}}; self.save()
         r = self.run_agent("audit")
         self.assertEqual(r["started"], 1); self.assertEqual(r["confirmed"], 0)
         kinds = [p["kind"] for p in self.published("audit")]
@@ -103,3 +103,51 @@ class Agent(TA.Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Safeguards(Agent):
+    def test_gate_refuses_a_reader_that_mostly_abstains(self):
+        import ai_reader as AI
+        res = {"cells": 152, "right": 2, "wrong": 0, "abstained": 150, "accuracy_when_decided": 1.0, "wrong_rate": 0.0, "coverage": 2 / 152}
+        self.assertFalse(AI.gate(res, {})["passed"])
+        res.update(right=150, abstained=2, coverage=150 / 152)
+        self.assertTrue(AI.gate(res, {})["passed"])
+
+    def test_audit_waits_for_complete_settled_figures(self):
+        self.load(n=50)
+        db = self.db(); db.executescript(__import__("pulist").SCHEMA)
+        db.execute("INSERT INTO pu_snapshots VALUES('s1','pres2027','list','t','t','',NULL,100)")
+        for i in range(100):
+            db.execute("INSERT INTO pu_list VALUES('s1',?,?,?,?,?,?)", ("13/02/03/%03d" % i, "Benue", "L", "W", "u", 900))
+        db.commit()
+        self.cfg["agents"] = {"audit": {"min_units": 10, "randomness": "checkpoint", "settle_hours": 0}}; self.save()
+        self.assertEqual(self.run_agent("audit")["started"], 0)          # 50 of 100 listed units: not complete
+        self.cfg["agents"]["audit"]["min_list_coverage"] = 0.5; self.cfg["agents"]["audit"]["settle_hours"] = 6; self.save()
+        self.assertEqual(self.run_agent("audit")["started"], 0)          # complete enough, but seen_at cannot show the figures have settled
+
+    def test_drand_commitment_comes_before_the_seed(self):
+        import http.server, threading, time as T
+        state = {"round": 0}
+        class B(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+            def do_GET(self):
+                if self.path == "/info":
+                    body = {"period": 30, "genesis_time": int(T.time()) - 30 * 100}
+                elif self.path.startswith("/public/"):
+                    r = int(self.path.rsplit("/", 1)[1]) if self.path[-1].isdigit() else 101
+                    if r > state["round"]:
+                        self.send_response(404); self.end_headers(); return
+                    body = {"round": r, "randomness": "ab" * 32}
+                out = json.dumps(body).encode(); self.send_response(200); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), B); threading.Thread(target=srv.serve_forever, daemon=True).start(); self.addCleanup(srv.shutdown)
+        self.load()
+        self.cfg["agents"] = {"audit": {"min_units": 10, "settle_hours": 0, "drand_urls": ["http://127.0.0.1:%d" % srv.server_address[1]], "rounds_ahead": 5}}; self.save()
+        state["round"] = 101
+        self.assertEqual(self.run_agent("audit")["started"], 0)
+        com = self.db().execute("SELECT source, round FROM rla_commitments").fetchone()
+        self.assertEqual(tuple(com), ("drand", 106))
+        self.assertIn("audit_commitment", [p["kind"] for p in self.published("audit")])
+        state["round"] = 106
+        self.assertEqual(self.run_agent("audit")["started"], 1)
+        seed_src = self.db().execute("SELECT checkpoint_root FROM rla_audits").fetchone()[0]
+        self.assertEqual(seed_src, "drand:106:" + "ab" * 32)

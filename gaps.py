@@ -80,12 +80,15 @@ def gaps(d, db, env):
                 g["units"] += 1
                 g["uploaded"] += has["uploaded_form_read"] or has["inec_figures"]
                 g["witnessed"] += has["posted_form_read"] or has["certified_copy"]
+        U = lambda x: (x or "").upper()
+        tot_keys = {(t[1], U(t[2]), U(t[3]), U(t[4])) for t in totals if t[0] == el}
+        has_nat = any(t[0] == el and t[1] == "national" for t in totals)
+        con_keys = {(c[1], U(c[2]), U(c[3]), U(c[4])) for c in contradicted if c[0] == el}
         areas = []
         for (lvl, st, lga, ward), g in sorted(groups.items()):
-            agg_key = (el, lvl, st if lvl != "national" else "", lga, ward)
-            con = any(c[0] == el and c[1] == lvl and c[2] == agg_key[2] and c[3] == lga and c[4] == ward for c in contradicted)
-            has_total = any(t[0] == el and t[1] == lvl and t[2].upper() == (agg_key[2] or "").upper() and t[3].upper() == lga.upper() and t[4].upper() == ward.upper()
-                            for t in totals) if lvl != "national" else any(t[0] == el and t[1] == "national" for t in totals)
+            k = (lvl, U(st if lvl != "national" else ""), U(lga), U(ward))
+            con = k in con_keys
+            has_total = (k in tot_keys) if lvl != "national" else has_nat
             areas.append({"level": lvl, "state": st, "lga": lga, "ward": ward, **g, "collated_total_loaded": has_total, "collated_total_contradicted": con,
                           "grade": grade(g["units"], g["uploaded"], g["witnessed"], con, has_total)})
         nat = [a for a in areas if a["level"] == "national"]

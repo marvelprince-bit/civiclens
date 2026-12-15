@@ -14,25 +14,40 @@ Methods were adopted from published papers and specifications. No code was copie
 
 ## Measured results
 
-**Synthetic election, 2,000 polling units, 60 planted problems.** Each simulated AI reader independently misread a digit in 2% of cells and could not read one in 3%.
+**Synthetic election, 2,000 polling units, 60 planted problems, final code.** Each simulated AI reader independently misread a digit in 2% of cells and left 3% unread.
+- 58 of 60 planted problems found (96.7%). The 2 not published were held because they could not be confirmed, not missed silently.
+- 0 false findings about units or areas, and 0 reused photos turned into findings.
+- Reading accuracy where a digit was given: 99.994%.
+- All 3 risk-limiting audits confirmed at a 5% risk limit, after 84 to 329 draws.
+- The exported record passed the independent verifier.
 
-| Run | Problems found | False findings | Reused-photo leaks | Accuracy of readings | Risk-limiting audits | Independent verifier |
-|---|---|---|---|---|---|---|
-| Before confirmation was added | 57 of 60 | 6 about units, 1 about an area | 0 | | | |
-| After the first confirmation step | 58 of 60 | 2 about units, 2 about areas | 0 | 99.994% where read | All 3 party pairs confirmed at 5% risk (84 to 329 draws) | Passed |
-| 300 units, final code | 20 of 20 | 0 | 0 | | | Passed |
+Earlier runs, before confirmation by models outside the reading, produced 7 and then 4 false findings. Every one came from readers repeating the same mistake.
 
-Every false finding traced to two causes, both now fixed:
-- two readers making the same mistake;
-- the tie-breaking model later "confirming" its own reading.
+**National scale, every check after reading, 176,846 units and 206,632 collated totals:**
 
-The confirmation rule now excludes every model that took part in a reading. The 2,000-unit run has not yet been repeated on the final code.
+| Step | Time |
+|---|---|
+| Read the tally | 2.4 s |
+| Bounds for every total | 15.1 s |
+| Patterns | 6.7 s |
+| Gap register | 7.9 s |
+| Audit (2,000 draws) | 0.15 s |
+
+All 178 planted wrong ward totals were found. The gap register was quadratic and took over 14 minutes before this was fixed.
+
+**Reading speed, simulated:**
+- 64 parallel readers at 0.5 s per AI call: 640 forms in 34.8 s, or 18.4 forms a second, with 4 AI calls per form. That projects to 2.7 hours for 176,846 units.
+- 256 readers at 4 s per call: about 3.1 hours.
+- Provider rate limits, not CivicLens, set the real figure.
 
 **Risk calibration, simulated.** In 400 elections where the reported order was wrong, none were confirmed; the limit was 5%. In 40 elections where it was right, all 40 were confirmed, needing a median of 227 draws at a 55/45 split.
 
 **Real 2023 figures.** INEC's national APC total is 10,929 below the sum of its state rows. LP, NNPP and PDP match to the vote.
 
-**Not yet measured:**
-- reading speed at national scale (`py bench_integrated.py throughput OUT`, and `scale OUT` for the checks without AI);
-- any real AI model reading real forms (the accuracy gate);
-- the 2,000-unit run on the final code.
+## Not proven
+
+- **Real AI models on real forms.** The accuracy gate is the test. Its current reference is a state collation sheet (EC8D(A)), not polling-unit EC8A forms, so a reference set of EC8A forms with known figures is still needed.
+- **Live election use.**
+- **Tribunal acceptance.** No lawyer has reviewed the packs.
+- **The audit's scope.** It checks the order of parties in the sum of INEC's unit figures. It does not establish the constitutional outcome: the presidential spread requirement is not audited.
+- **Collecting INEC's results without a person.** Saving the portal's ward listings still needs a person with a browser, by design: CivicLens does not reuse the portal's internal keys.

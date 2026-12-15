@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Independent check of a CivicLens public record. Standard library only (plus the two small files shipped beside it: rlacore.py, ed25519.py).
 
-    python verify_record.py RECORD.zip            (or the unzipped folder)
+    python verify_record.py RECORD.zip [--key FINGERPRINT] [--online]      (or the unzipped folder)
+      --key     the signing key fingerprint published by CivicLens's operators somewhere else; without it, the record proves only that it is internally consistent
+      --online  also fetch the drand round used by each audit from the beacon
 
 It trusts nothing CivicLens says about itself. It recomputes, from the published files alone:
   1  every file's SHA-256 against MANIFEST.json, and the manifest's Ed25519 signature against the key in the signed checkpoints
@@ -142,6 +144,12 @@ def check(root):
             good = ed25519.verify(bytes.fromhex(sig["public_key"]), body, bytes.fromhex(sig["ed25519"]))
             same = not cps or cps[-1]["public_key"] == sig["public_key"]
             (R.ok if good and same else R.bad)("manifest signature %s%s" % ("verifies" if good else "does NOT verify", "" if same else " but the key differs from the checkpoints' key"))
+            fp = hashlib.sha256(bytes.fromhex(sig["public_key"])).hexdigest()[:32]
+            if PINNED:
+                (R.ok if PINNED in (sig["public_key"], fp) else R.bad)("signing key %s the key you supplied (--key)" % ("matches" if PINNED in (sig["public_key"], fp) else "does NOT match"))
+            else:
+                R.note("signing key fingerprint %s: compare it with the fingerprint CivicLens's operators published elsewhere (repository, social media, tribunal packs), "
+                       "or run with --key FINGERPRINT. A signature alone cannot tell you whose key it is." % fp)
         else:
             R.note("manifest is not signed")
     else:
@@ -196,10 +204,27 @@ def check(root):
         data = open(up, "rb").read()
         if hashlib.sha256(data).hexdigest() != j["units_sha256"]:
             R.bad("%s: frozen unit file does not match its fingerprint" % name); continue
-        if j["checkpoint_root"] not in roots and j["checkpoint_root"] != "no-checkpoint-yet":
+        cr = j["checkpoint_root"]
+        if cr.startswith(("drand:", "dice:")):
+            commit_line = next((i for i, raw in enumerate(text.splitlines()) if raw.strip() and json.loads(raw).get("kind") == "audit_commitment" and j["units_sha256"] in raw), None)
+            start_line = next((i for i, raw in enumerate(text.splitlines()) if raw.strip() and json.loads(raw).get("kind") == "audit_started" and j["units_sha256"][:12] in raw), None)
+            if commit_line is None or (start_line is not None and start_line < commit_line):
+                R.bad("%s: no commitment to the random value was published before the audit started" % name); continue
+            if cr.startswith("drand:"):
+                R.note("%s: random value from drand round %s; check it independently at https://api.drand.sh/public/%s (or run with --online)" % (name, cr.split(":")[1], cr.split(":")[1]))
+                if ONLINE:
+                    try:
+                        import urllib.request
+                        got = json.loads(urllib.request.urlopen("https://api.drand.sh/public/%s" % cr.split(":")[1], timeout=20).read())
+                        (R.ok if got.get("randomness") == cr.split(":")[2] else R.bad)("%s: drand round %s %s" % (name, cr.split(":")[1], "matches the beacon" if got.get("randomness") == cr.split(":")[2] else "does NOT match the beacon"))
+                    except Exception as e:
+                        R.note("%s: could not reach drand (%s)" % (name, str(e)[:80]))
+        elif cr not in roots and cr != "no-checkpoint-yet":
             R.bad("%s: the seed uses a checkpoint root that is not in this record" % name); continue
+        else:
+            R.note("%s: seed from a signed checkpoint (test mode; the operator could influence it)" % name)
         a, b = j["party_with_most_reported_votes"], j["other_party"]
-        seed = hashlib.sha256(("%s|%s|%s|%s" % (j["units_sha256"], j["checkpoint_root"], a, b)).encode()).hexdigest()
+        seed = hashlib.sha256(("%s|%s|%s|%s" % (j["units_sha256"], cr, a, b)).encode()).hexdigest()
         if seed != j["seed"]:
             R.bad("%s: seed does not follow from the unit file and the checkpoint" % name); continue
         rows = list(csv.DictReader(io.StringIO(data.decode())))
@@ -312,8 +337,16 @@ def _in_area(u, level, area):
     return "%s WARD, %s, %s" % (ward, lga, st) == norm(area)
 
 
+PINNED, ONLINE = None, False
+
+
 def main(argv=None):
-    argv = argv if argv is not None else sys.argv[1:]
+    global PINNED, ONLINE
+    argv = list(argv if argv is not None else sys.argv[1:])
+    if "--online" in argv:
+        argv.remove("--online"); ONLINE = True
+    if "--key" in argv:
+        i = argv.index("--key"); PINNED = argv[i + 1].lower(); del argv[i:i + 2]
     if not argv:
         print(__doc__); return 2
     src = argv[0]

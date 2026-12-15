@@ -224,10 +224,12 @@ def benchmark(record, reference, total_label="TOTAL"):
 
 
 def gate(result, cfg):
-    g = {"min_cell_accuracy": 0.995, "max_wrong_cell_rate": 0.002, "min_cells": 100}
+    g = {"min_cell_accuracy": 0.995, "max_wrong_cell_rate": 0.002, "min_cells": 100, "min_coverage": 0.90, "min_decided_cells": 100}
     g.update(cfg.get("gate") or {})
-    ok = (result["cells"] >= g["min_cells"] and result["accuracy_when_decided"] is not None
-          and result["accuracy_when_decided"] >= g["min_cell_accuracy"] and result["wrong_rate"] <= g["max_wrong_cell_rate"])
+    decided = result["right"] + result["wrong"]
+    # abstaining is safe for one cell, but a reader that abstains on most cells is not a reader: coverage and the decided count are gated too
+    ok = (result["cells"] >= g["min_cells"] and decided >= g["min_decided_cells"] and (result["coverage"] or 0) >= g["min_coverage"]
+          and result["accuracy_when_decided"] is not None and result["accuracy_when_decided"] >= g["min_cell_accuracy"] and result["wrong_rate"] <= g["max_wrong_cell_rate"])
     return {"passed": ok, "thresholds": g, "measured": {k: result[k] for k in ("cells", "right", "wrong", "abstained", "accuracy_when_decided", "wrong_rate", "coverage")}}
 
 

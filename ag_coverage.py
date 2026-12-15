@@ -97,6 +97,10 @@ def coverage(d, db, env):
         o_read = [u for u in reads if u not in sample and u in units]
         o_fail = [u for u in o_read if failed_unit(u)]
         lo, hi = wilson(len(s_fail), len(s_read))
+        size = len(sample)
+        response = len(s_read) / size if size else 0.0
+        worst_lo = len(s_fail) / size if size else None                       # every sampled unit without a reading passes
+        worst_hi = (len(s_fail) + size - len(s_read)) / size if size else None  # every sampled unit without a reading fails
         states = {}
         for code, a in units.items():
             s = states.setdefault(a[0], {"units": 0, "photographed": 0, "registered": 0, "registered_photographed": 0, "sample": 0, "sample_photographed": 0})
@@ -108,7 +112,10 @@ def coverage(d, db, env):
         res = {"election": el, "generated_at": inv.now(), "units_in_list": len(units), "units_photographed": len(photographed & set(units)),
                "sample": {"size": len(sample), "seed": seed, "method": "stratified by state, proportional to unit counts (largest remainder); within a state, units ordered by SHA-256(seed + '|' + unit code)",
                           "photographed": len([u for u in sample if u in photographed]), "machine_read": len(s_read), "with_a_failed_check": len(s_fail),
-                          "rate": (len(s_fail) / len(s_read)) if s_read else None, "rate_95_range": [lo, hi]},
+                          "rate": (len(s_fail) / len(s_read)) if s_read else None, "rate_95_range": [lo, hi],
+                          "response_rate": round(response, 4), "worst_case_bounds_whatever_the_missing_units_show": [worst_lo, worst_hi],
+                          "nonresponse_note": "The 95% range assumes the sampled units without a reading are like those with one. Photos may be missing for reasons linked to "
+                                              "the result (insecurity, intimidation), so the worst-case bounds, which make no assumption, are always given beside it."},
                "outside_sample_not_random": {"machine_read": len(o_read), "with_a_failed_check": len(o_fail)},
                "accuracy_gate_passed": gate, "by_state": states,
                "note": "Counts of arithmetic checks on result forms; not an estimate of votes, and not a statement about cause."}
@@ -119,11 +126,12 @@ def coverage(d, db, env):
             if code not in photographed:
                 a = units.get(code, ("", "", "", None)); w.writerow([a[0], a[1], a[2], code])
         A.write_public(d, "needed_%s.csv" % el, out.getvalue())
-        if gate and len(s_read) >= int(c.get("min_sample_reads", 30)):
+        if gate and len(s_read) >= int(c.get("min_sample_reads", 30)) and response >= float(c.get("min_response", 0.8)):
             A.publish(db, d, "coverage", "rate:%s:%s" % (el, inv.now()[:10]), "sample_rate",
-                      "%s, random sample: of %d sampled polling units with a machine-read witness photo, %d (%.1f%%) have at least one arithmetic check on the form that fails; "
-                      "95%% range %.1f%% to %.1f%%. Because the units were drawn at random, this rate describes the units in INEC's list as a whole, within that range. "
-                      "Counts of checks, not of votes; %s." % (el, len(s_read), len(s_fail), 100.0 * len(s_fail) / len(s_read), 100 * lo, 100 * hi, A.NOT_CAUSE))
+                      "%s, random sample of %d polling units, %d (%.0f%%) with a machine-read witness photo: %d of them (%.1f%%) have at least one arithmetic check on the form that fails; "
+                      "95%% range %.1f%% to %.1f%% if the units without a photo are like those with one. With no assumption about the %d units without a photo, the rate for the "
+                      "whole sample lies between %.1f%% and %.1f%%. Counts of checks, not of votes; %s."
+                      % (el, size, len(s_read), 100 * response, len(s_fail), 100.0 * len(s_fail) / len(s_read), 100 * lo, 100 * hi, size - len(s_read), 100 * worst_lo, 100 * worst_hi, A.NOT_CAUSE))
         summary[el] = {"units": len(units), "photographed": res["units_photographed"], "sample_read": len(s_read), "sample_failed": len(s_fail)}
     import contests
     contests.write(d)

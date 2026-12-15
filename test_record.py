@@ -34,7 +34,7 @@ class Record(TA.Base):
             w = csv.writer(fh); w.writerow(["code", "party", "low", "high", "used"])
             for code, (a, b, used, reg) in list(truth.items())[3:]:
                 w.writerow([code, "APC", a, a, used]); w.writerow([code, "LP", b, b, used])
-        self.cfg["agents"] = {"audit": {"min_units": 10}, "coverage": {"sample_size": 12, "seed": "s"}}; self.save()
+        self.cfg["agents"] = {"audit": {"min_units": 10, "randomness": "checkpoint", "settle_hours": 0}, "coverage": {"sample_size": 12, "seed": "s"}}; self.save()
         self.changelog(); M.checkpoint(self.d, self.env)
         A.run_once(self.d, self.env)
         A.run_once(self.d, self.env)
@@ -55,6 +55,9 @@ class Record(TA.Base):
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         for want in ("manifest signature verifies", "hash chain intact", "checkpoints:", "audit pres2027:APC:LP", "coverage sample pres2027: redrawn", "collation bounds:", "wording: no automatic"):
             self.assertIn(want, p.stdout)
+        import verify_record as VR2
+        self.assertEqual(VR2.main([r["file"], "--key", "00" * 16]), 1)                     # a key nobody published is refused
+        VR2.PINNED = None
         def tampered(fn):
             t = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, t, True)
             zipfile.ZipFile(r["file"]).extractall(t)

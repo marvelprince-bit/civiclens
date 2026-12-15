@@ -136,7 +136,7 @@ def config(url, extra=None):
          "ai_reader": {"readers": [p("a", "model-a"), p("b", "model-b")], "arbiter": p("c", "model-c"), "rereaders": [p("d", "model-d"), p("e", "model-e")],
                        "parties": PARTIES, "send_capture_photos_to_ai": True, "workers": 32, "max_per_round": 100000},
          "agents": {"tabulate": {"workers": 32, "max_per_round": 100000}, "forensics": {"ai_visual": False, "max_per_round": 100000},
-                    "audit": {"min_units": 10, "max_draws": 3000}, "coverage": {"sample_size": 300, "seed": "benchmark"}, "claims": {"send_to_ai": True},
+                    "audit": {"min_units": 10, "max_draws": 3000, "randomness": "checkpoint", "settle_hours": 0}, "coverage": {"sample_size": 300, "seed": "benchmark"}, "claims": {"send_to_ai": True},
                     "disabled": ["broadcast", "news"]}}
     c.update(extra or {})
     return c

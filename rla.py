@@ -10,8 +10,14 @@ is satisfied only when every assertion's measured risk is at or below the risk l
 Evidence for a drawn unit, in order: certified true copy figures entered in public/agents/rla/ctc_<election>.csv (code, party, low, high, used),
 then witness photos of the posted form (machine-read, only after the AI accuracy gate). A drawn unit with no evidence counts as the worst case.
 
-How a draw cannot be steered: the list of units and their reported figures is frozen and fingerprinted first; the seed is SHA-256 of that fingerprint and of
-the latest signed checkpoint of the public history, which did not exist when the figures were reported. Both are published before any unit is drawn.
+When it starts: only once INEC's reported unit figures are complete and settled: at least `min_list_coverage` (default 98%) of the units in INEC's polling unit
+list, at least `min_units` units (default 1,000), and no new unit reported for `settle_hours` (default 6). An audit of a partial list would only speak for that part.
+How a draw cannot be steered: two steps. First the list of units and their reported figures is frozen, fingerprinted and a commitment is published: which
+public random number will be used. Only after that number exists is the seed computed: SHA-256 of the file fingerprint, that number and the party pair.
+  randomness "drand" (default): a future round of the drand public randomness beacon (League of Entropy; many independent operators; every round signed),
+                                read from several relays; nobody at CivicLens can know or influence it when the commitment is published.
+  randomness "dice": digits from a public dice ceremony, entered in agents.audit.dice after the commitment is published (the SHANGRLA practice).
+  randomness "checkpoint": the latest signed checkpoint; for offline tests only, because the operator could create checkpoints until one gives a seed he likes.
 Limits (stated in every report): it checks the order in the sum of unit figures, not collation (the collation agent does that), not Nigeria's spread
 requirement for the presidency, and it says nothing about cause. A result that is not yet confirmed is not evidence that the order is wrong.
 """
@@ -32,6 +38,8 @@ import merkle
 import rlacore as RC
 
 ASCHEMA = """
+CREATE TABLE IF NOT EXISTS rla_commitments(election TEXT, units_sha256 TEXT, source TEXT, round INTEGER, committed_at TEXT, PRIMARY KEY(election, units_sha256));
+CREATE TRIGGER IF NOT EXISTS rla_commitments_no_update BEFORE UPDATE ON rla_commitments BEGIN SELECT RAISE(ABORT,'a commitment is fixed'); END;
 CREATE TABLE IF NOT EXISTS rla_audits(id TEXT PRIMARY KEY, election TEXT, top TEXT, other TEXT, started_at TEXT, units_sha256 TEXT, checkpoint_root TEXT, seed TEXT,
   alpha REAL, v REAL, units INTEGER);
 CREATE TRIGGER IF NOT EXISTS rla_audits_no_update BEFORE UPDATE ON rla_audits BEGIN SELECT RAISE(ABORT,'an audit is fixed once started'); END;
@@ -61,21 +69,59 @@ def reported_units(db, election):
     return out
 
 
-def start(d, db, election, alpha):
+DRAND = ["https://api.drand.sh", "https://drand.cloudflare.com", "https://api2.drand.sh"]
+
+
+def _get_json(url, timeout=20):
+    import urllib.request
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "CivicLens audit"}), timeout=timeout) as r:
+        return json.loads(r.read(100000))
+
+
+def beacon(urls, rnd=None):
+    """drand: (chain info, round value) agreed by every relay that answers; None if not available yet or if relays disagree."""
+    got = []
+    for u in urls:
+        try:
+            info = _get_json(u.rstrip("/") + "/info")
+            val = _get_json(u.rstrip("/") + "/public/" + ("latest" if rnd is None else str(rnd))) if (rnd is None or rnd > 0) else None
+            got.append((info, val))
+        except Exception:
+            continue
+    if not got:
+        return None
+    vals = {json.dumps(v, sort_keys=True) for _, v in got if v}
+    if len(vals) > 1:
+        raise ValueError("drand relays disagree")
+    return got[0]
+
+
+def _ready(d, db, election, cfg):
     units = reported_units(db, election)
-    if not units:
-        return []
+    listed = len(COL.unit_areas(db, election))
+    if len(units) < int(cfg.get("min_units", 1000)):
+        return None, "fewer than min_units units reported"
+    if listed and len(units) / listed < float(cfg.get("min_list_coverage", 0.98)):
+        return None, "only %d of %d listed units reported" % (len(units), listed)
+    settle = float(cfg.get("settle_hours", 6))
+    if settle > 0:
+        import datetime
+        try:
+            last = max(r[0] for r in db.execute("SELECT seen_at FROM pu_results WHERE election=?", (election,)))
+            t = datetime.datetime.strptime(last[:19], "%Y-%m-%dT%H:%M:%S")
+        except Exception:
+            return None, "cannot tell when the last unit was reported"
+        if (datetime.datetime.utcnow() - t).total_seconds() < settle * 3600:
+            return None, "units still arriving (settle_hours)"
+    return units, "ready"
+
+
+def freeze(d, units, election):
     tot = {}
     for u in units.values():
         for p, v in u["parties"].items():
             tot[p] = tot.get(p, 0) + v
     ranked = sorted(tot.items(), key=lambda x: (-x[1], x[0]))
-    if len(ranked) < 2 or ranked[0][1] == ranked[1][1]:
-        return []
-    top = ranked[0][0]
-    cps = merkle.checkpoints(d)
-    root = cps[-1]["root"] if cps else "no-checkpoint-yet"
-    made = []
     order = sorted(units)
     buf = io.StringIO(); w = csv.writer(buf)
     w.writerow(["code", "N", "version"] + [p for p, _ in ranked])
@@ -86,23 +132,72 @@ def start(d, db, election, alpha):
     path = os.path.join(_dir(d), "units_%s_%s.csv" % (election, usha[:12]))
     if not os.path.exists(path):
         open(path, "wb").write(data)
-    for other, ov in ranked[1:]:
-        if ov <= 0:
+    return usha, path, ranked, len(order)
+
+
+def start(d, db, election, alpha):
+    """Step 1 (commit) when the reported figures are complete; step 2 (seed and audits) once the committed random number exists."""
+    cfg = A.acfg(d, "audit")
+    source = cfg.get("randomness", "drand")
+    com = db.execute("SELECT * FROM rla_commitments WHERE election=? ORDER BY committed_at DESC LIMIT 1", (election,)).fetchone()
+    if not com:
+        units, why = _ready(d, db, election, cfg)
+        if units is None:
+            return []
+        usha, path, ranked, n = freeze(d, units, election)
+        rnd = None
+        if source == "drand":
+            b = beacon(cfg.get("drand_urls") or DRAND)
+            if not b:
+                return []
+            info = b[0]
+            now_round = int((__import__("time").time() - info["genesis_time"]) // info["period"]) + 1
+            rnd = now_round + int(cfg.get("rounds_ahead", 20))
+        db.execute("INSERT INTO rla_commitments VALUES(?,?,?,?,?)", (election, usha, source, rnd, inv.now()))
+        what = {"drand": "drand beacon round %s, which does not exist yet" % rnd, "dice": "digits from a public dice ceremony to be held after this line is published",
+                "checkpoint": "the latest signed checkpoint (test mode: the operator could influence it)"}[source]
+        A.publish(db, d, "audit", "rla-commit:%s:%s" % (election, usha[:12]), "audit_commitment",
+                  "Risk-limiting audit commitment for %s: INEC's figures for %d polling units frozen in %s (SHA-256 %s). The random seed will be SHA-256 of that fingerprint, "
+                  "%s, and each party pair. %s." % (election, n, os.path.basename(path), usha, what, A.NOT_CAUSE.capitalize()))
+        com = db.execute("SELECT * FROM rla_commitments WHERE election=? AND units_sha256=?", (election, usha)).fetchone()
+    usha = com["units_sha256"]
+    rand = None
+    if com["source"] == "drand":
+        b = beacon(cfg.get("drand_urls") or DRAND, com["round"])
+        if b and b[1] and int(b[1].get("round", -1)) == com["round"]:
+            rand = "drand:%d:%s" % (com["round"], b[1]["randomness"])
+    elif com["source"] == "dice":
+        dice = str(cfg.get("dice") or "").strip()
+        if dice and dice.isdigit() and len(dice) >= 20:
+            rand = "dice:" + dice
+    else:
+        cps = merkle.checkpoints(d)
+        rand = cps[-1]["root"] if cps else "no-checkpoint-yet"
+    if rand is None:
+        return []
+    fname = "units_%s_%s.csv" % (election, usha[:12])
+    rows = list(csv.DictReader(open(os.path.join(_dir(d), fname), encoding="utf-8")))
+    ranked = [h for h in rows[0].keys() if h not in ("code", "N", "version")] if rows else []
+    if len(ranked) < 2:
+        return []
+    top = ranked[0]
+    made = []
+    for other in ranked[1:]:
+        lst = [{"code": r["code"], "N": int(r["N"]), "rep_a": int(r[top]), "rep_b": int(r[other])} for r in rows]
+        if sum(x["rep_b"] for x in lst) <= 0:
             continue
         aid = "%s:%s:%s:%s" % (election, top, other, usha[:12])
         if db.execute("SELECT 1 FROM rla_audits WHERE id=?", (aid,)).fetchone():
             continue
-        seed = hashlib.sha256(("%s|%s|%s|%s" % (usha, root, top, other)).encode()).hexdigest()
-        lst = [{"code": c, "N": units[c]["N"], "rep_a": units[c]["parties"].get(top, 0), "rep_b": units[c]["parties"].get(other, 0)} for c in order]
+        seed = hashlib.sha256(("%s|%s|%s|%s" % (usha, rand, top, other)).encode()).hexdigest()
         v, N = RC.margin(lst)
-        db.execute("INSERT INTO rla_audits VALUES(?,?,?,?,?,?,?,?,?,?,?)", (aid, election, top, other, inv.now(), usha, root, seed, alpha, v, len(order)))
+        db.execute("INSERT INTO rla_audits VALUES(?,?,?,?,?,?,?,?,?,?,?)", (aid, election, top, other, inv.now(), usha, rand, seed, alpha, v, len(lst)))
         made.append(aid)
     if made:
         A.publish(db, d, "audit", "rla-start:%s:%s" % (election, usha[:12]), "audit_started",
                   "Risk-limiting audit started for %s: the order of %d party pair(s) in the sum of INEC's figures for %d polling units, each pair being %s and another party. "
-                  "Reported figures frozen in %s (SHA-256 %s); random seed from that fingerprint and the signed checkpoint %s. Risk limit %g%%. Method: SHANGRLA assertions "
-                  "with a betting test (Stark; Waudby-Smith and Ramdas). %s." % (election, len(made), len(order), top, os.path.basename(path), usha, root[:16], 100 * alpha,
-                                                                          A.NOT_CAUSE.capitalize()))
+                  "Random value used: %s. Risk limit %g%%. Method: SHANGRLA assertions with a betting test (Stark; Waudby-Smith and Ramdas). %s."
+                  % (election, len(made), len(rows), top, rand[:80], 100 * alpha, A.NOT_CAUSE.capitalize()))
     return made
 
 
@@ -170,9 +265,8 @@ def audit(d, db, env):
     alpha = float(cfg.get("risk_limit", 0.05))
     elections = cfg.get("elections") or sorted({r[0] for r in db.execute("SELECT DISTINCT election FROM pu_results")} if _has(db, "pu_results") else set())
     started = []
-    min_units = int(cfg.get("min_units", 30))
     for el in elections:
-        if not db.execute("SELECT 1 FROM rla_audits WHERE election=?", (el,)).fetchone() and len(reported_units(db, el)) >= min_units:
+        if not db.execute("SELECT 1 FROM rla_audits WHERE election=?", (el,)).fetchone():
             started += start(d, db, el, alpha)
     n = {"started": len(started), "audits": 0, "confirmed": 0}
     for row in db.execute("SELECT * FROM rla_audits ORDER BY id").fetchall():
