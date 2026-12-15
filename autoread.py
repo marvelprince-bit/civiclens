@@ -105,13 +105,17 @@ def check_rows(name, parties):
             "ballots issued = unused + spoiled + used": ["BALLOTS ISSUED", "UNUSED", "SPOILED", "TOTAL USED"]}.get(name, [])
 
 
-def confirmed_failures(d, db, env, sha, values, failed, parties):
-    """Splits failing checks into confirmed and not confirmed by the third model."""
+def models_of(rec):
+    return [x["model"] for x in rec.get("readers") or []] + ([rec["arbiter"]["model"]] if rec.get("arbiter") else [])
+
+
+def confirmed_failures(d, db, env, sha, values, failed, parties, exclude=()):
+    """Splits failing checks into confirmed and not confirmed by models that took no part in the reading."""
     import agents as AG
     vals = {k: (v.get("FIGURE") if isinstance(v, dict) else v) for k, v in values.items()}
     ok, held = [], []
     for c in failed:
-        good, why = AG.confirm(d, db, env, sha, {r: vals.get(r) for r in check_rows(c["check"], parties)})
+        good, why = AG.confirm(d, db, env, sha, {r: vals.get(r) for r in check_rows(c["check"], parties)}, exclude)
         (ok if good else held).append((c, why))
     return ok, held
 
@@ -182,7 +186,7 @@ def once(d, env=None):
             failed = [c for c in ch if c["status"] == "fails" and c["check"] != IDENTITY]
             XC.register(db, d, cap["submission_id"], cap["election"], cap["pu_code"], f["sha256"], path, max_bits, {k: v.get("FIGURE") for k, v in rec["values"].items()})
             reused = cap["submission_id"] in AG.quarantined(db)
-            good, held = confirmed_failures(d, db, env, f["sha256"], rec["values"], failed, parties) if (cleared and failed and not reused and not mismatch) else ([], [])
+            good, held = confirmed_failures(d, db, env, f["sha256"], rec["values"], failed, parties, models_of(rec)) if (cleared and failed and not reused and not mismatch) else ([], [])
             for c, why in held:
                 AG.hold(db, "ai-reader", "fc:%d:%s:%s" % (cap["submission_id"], f["sha256"][:16], c["check"]), "form_check",
                         "Polling unit %s (%s), witness photo %s: check '%s' fails as read" % (cap["pu_code"], cap["election"], f["sha256"][:16], c["check"]), "not confirmed: " + why)

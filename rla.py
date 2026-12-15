@@ -131,7 +131,7 @@ def evidence(d, db, election, a, b, only=None, env=None):
             if cur[1] is None:
                 continue
             if code not in ctc:
-                ok, _ = A.confirm(d, db, env if env is not None else os.environ, r["sha"], {a: va, b: vb, "TOTAL USED": vu})
+                ok, _ = A.confirm(d, db, env if env is not None else os.environ, r["sha"], {a: va, b: vb, "TOTAL USED": vu}, r["models"])
                 if not ok:
                     unconfirmed.add(code); photo[code] = None; continue
             photo[code] = cur if code not in photo or photo[code] == cur else None

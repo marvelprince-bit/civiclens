@@ -280,18 +280,18 @@ def claims(d, db, env):
             try:
                 rec = AI.run(data, MIME[ext], AR.task_for(parties), acfg, env, table_checks=False)
                 vals = {k: v.get("FIGURE") for k, v in rec["values"].items()}
-                detail["reading"] = vals; detail["models"] = [x["model"] for x in rec["readers"]]
+                detail["reading"] = vals; detail["models"] = AR.models_of(rec)
                 ai_based = True
                 cmp_ = []
                 for w in witness:
                     ds, tot = XC.diffs(vals, w["values"])
                     if ds and gate:
-                        ds, _ = XC.confirm_diffs(d, db, env, ds, [(sha, 0), (w["sha"], 1)]); tot = len(ds)
+                        ds, _ = XC.confirm_diffs(d, db, env, ds, [(sha, 0, detail["models"]), (w["sha"], 1, w["models"])]); tot = len(ds)
                     cmp_.append(("the witness photo %s" % w["sha"][:16], ds, tot))
                 if inec:
                     ds, tot = XC.diffs(vals, XC.inec_values(inec, inec["parties"]))
                     if ds and gate:
-                        ds, _ = XC.confirm_diffs(d, db, env, ds, [(sha, 0)]); tot = len(ds)
+                        ds, _ = XC.confirm_diffs(d, db, env, ds, [(sha, 0, detail["models"])]); tot = len(ds)
                     cmp_.append(("INEC's published form for the unit (version %d)" % inec["version"], ds, tot))
                 if not cmp_:
                     verdict = "nothing_to_compare"

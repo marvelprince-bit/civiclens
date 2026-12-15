@@ -121,7 +121,7 @@ def tabulate(d, db, env):
             continue
         models = ", ".join(x["model"] for x in rec["readers"])
         failing = [c for c in ch if c["status"] == "fails" and c["check"] != AR.IDENTITY]
-        good, held = AR.confirmed_failures(d, db, env, item["form_sha256"], rec["values"], failing, parties) if (gate and failing) else (failing, [])
+        good, held = AR.confirmed_failures(d, db, env, item["form_sha256"], rec["values"], failing, parties, AR.models_of(rec)) if (gate and failing) else (failing, [])
         for c, why in held:
             A.hold(db, "tabulate", "tf:%s:%s" % (item["form_sha256"][:16], c["check"]), "uploaded_form_check",
                    "Polling unit %s (%s), uploaded form %s: check '%s' fails as read" % (item["pu_code"], item["election"], item["form_sha256"][:16], c["check"]), "not confirmed: " + why)

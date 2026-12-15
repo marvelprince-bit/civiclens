@@ -101,7 +101,7 @@ def confirm_area(d, db, env, units, members, row, cap):
         return None, "%d readings would have to be re-read to confirm this total (limit %d); see the confirmed findings for smaller areas" % (len(rs), cap)
     out = set()
     for r in rs:
-        ok, _ = A.confirm(d, db, env, r["sha"], {row: r["values"][row]})
+        ok, _ = A.confirm(d, db, env, r["sha"], {row: r["values"][row]}, r.get("models") or ())
         if not ok:
             out.add(r["pu_code"])
     return out, "%d unit reading(s) not confirmed were treated as units without a form" % len(out)

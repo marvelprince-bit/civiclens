@@ -117,7 +117,7 @@ class Base(unittest.TestCase):
                                   "rereaders": [self.p("d", "model-d"), self.p("e", "model-e")], "parties": PARTIES, "send_capture_photos_to_ai": True},
                     "agents": {}}
         self.save()
-        for m in ("model-a", "model-b", "model-c"):
+        for m in ("model-a", "model-b", "model-c", "model-d", "model-e"):
             IMG[m] = lambda keys, sha: {k: str(self.figs[sha].get(k.split("|")[0], "?")) for k in keys}
         n = 0
 
@@ -559,7 +559,8 @@ class Confirmation(Base):
         self.gate()
         bad = form(); bad["TOTAL VALID VOTES"] = 1
         self.cap("13/02/03/001", png(1), bad)
-        IMG["model-c"] = lambda keys, sha_: {k: str(form().get(k.split("|")[0], "?")) for k in keys}     # the third model sees the true sheet
+        for m in ("model-c", "model-d"):                                                                   # models outside the reading see the true sheet
+            IMG[m] = lambda keys, sha_: {k: str(form().get(k.split("|")[0], "?")) for k in keys}
         self.read()
         self.assertEqual(self.published("ai-reader"), [])
         held = [r[0] for r in self.db().execute("SELECT why FROM agent_held WHERE agent='ai-reader'")]

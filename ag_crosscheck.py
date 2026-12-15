@@ -180,12 +180,13 @@ def diffs(va, vb, limit=10):
 
 
 def confirm_diffs(d, db, env, ds, sides):
-    """Keeps only the differences the third model confirms on every machine-read side. sides: [(image sha, 0 for the left value or 1 for the right)]."""
+    """Keeps only the differences confirmed on every machine-read side by models that took no part in that side's reading.
+    sides: [(image sha, 0 for the left value or 1 for the right, models that read it)]."""
     keep, why = [], []
     for k, x, y in ds:
         ok = True
-        for sha, i in sides:
-            g, w = A.confirm(d, db, env, sha, {k: (x, y)[i]})
+        for sha, i, models in sides:
+            g, w = A.confirm(d, db, env, sha, {k: (x, y)[i]}, models)
             if not g:
                 ok = False; why.append(w)
         if ok:
@@ -222,7 +223,7 @@ def crosscheck(d, db, env):
                 if not ds:
                     continue
                 if gate:
-                    ds, why = confirm_diffs(d, db, env, ds, [(a["sha"], 0), (b["sha"], 1)])
+                    ds, why = confirm_diffs(d, db, env, ds, [(a["sha"], 0, a["models"]), (b["sha"], 1, b["models"])])
                     if not ds:
                         A.hold(db, "crosscheck", "ww:%d:%d" % (a["submission_id"], b["submission_id"]), "witness_photos_differ", "two witness photos of %s differ as read" % pu, "not confirmed: " + why)
                         continue
@@ -244,7 +245,7 @@ def crosscheck(d, db, env):
                 if not ds:
                     continue
                 if gate:
-                    ds, why = confirm_diffs(d, db, env, ds, [(a["sha"], 0), (up["sha"], 1)])
+                    ds, why = confirm_diffs(d, db, env, ds, [(a["sha"], 0, a["models"]), (up["sha"], 1, up["models"])])
                     if not ds:
                         A.hold(db, "crosscheck", "wu:%d:%s:%s" % (a["submission_id"], el, up["sha"][:16]), "posted_form_differs_from_upload", "posted and uploaded forms of %s differ as read" % pu, "not confirmed: " + why)
                         continue
@@ -269,7 +270,7 @@ def crosscheck(d, db, env):
             if not ds:
                 continue
             if gate:
-                ds, why = confirm_diffs(d, db, env, ds, [(a["sha"], 0)])
+                ds, why = confirm_diffs(d, db, env, ds, [(a["sha"], 0, a["models"])])
                 if not ds:
                     A.hold(db, "crosscheck", "wi:%d:%s:%d" % (a["submission_id"], el, row["version"]), "photo_differs_from_inec_form", "photo of %s differs from INEC's figures as read" % pu, "not confirmed: " + why)
                     continue

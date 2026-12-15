@@ -210,7 +210,7 @@ def _confirm_read(d, db, env, prov, sha, rows, parties):
     return have
 
 
-def confirm(d, db, env, sha, cells):
+def confirm(d, db, env, sha, cells, exclude=()):
     """No AI reading becomes a finding unconfirmed (after Testigo Digital's rule). A model that was not one of the two readers re-reads, blind, every cell the
     finding relies on. A cell is confirmed if that model reads the same value; if it does not (a different digit, or unclear), two further models are asked
     and both must read the same value. Values with an unclear digit need a consistent reading. Returns (ok, explanation); readings are cached write-once."""
@@ -222,13 +222,13 @@ def confirm(d, db, env, sha, cells):
         return True, "confirmation switched off by the operator"
     import providers as PV
     import ag_crosscheck as XC
-    readers = {x.get("model") for x in cfg.get("readers") or []}
+    readers = {x.get("model") for x in cfg.get("readers") or []} | set(exclude or ())       # a model that helped decide a value never confirms it
     chain, seen = [], set()
     for c in ([cfg["arbiter"]] if cfg.get("arbiter") else []) + list(cfg.get("rereaders") or []):
         if c.get("model") not in readers and c.get("model") not in seen:
             chain.append(PV.Provider(c, env)); seen.add(c.get("model"))
     if not chain:
-        return False, "no model other than the two readers is configured to confirm it"
+        return False, "no model that took no part in the reading is configured to confirm it (ai_reader.rereaders)"
     parties = cfg.get("parties") or AR.DEFAULT_PARTIES
     def agrees(got, want):
         return got is not None and (got == want if isinstance(want, int) else not XC.apart(got, want) and got != "?")
