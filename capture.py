@@ -53,7 +53,7 @@ KEY_ENV = "CIVICLENS_RECEIPT_KEY"
 DEFAULTS = {
     "elections": {"pres2027": "Presidential and National Assembly elections", "gov2027": "Governorship and State Assembly elections"},
     "max_photos": 5, "max_photo_mb": 30, "max_video_mb": 250,
-    "max_submissions_per_ip_per_day": 40, "max_upload_mb_per_ip_per_day": 1500,
+    "max_submissions_per_ip_per_day": 40, "max_upload_mb_per_ip_per_day": 1500, "max_challenges_per_ip_per_day": 30, "max_claims_per_ip_per_day": 30,
     "seal_every_seconds": 60, "checkpoint_every_seconds": 600, "staging_hours": 72, "slots": 32,
     "trust_proxy": False,
 }
@@ -498,7 +498,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         path = urllib.parse.urlparse(self.path).path
         if path in ("/", "/index.html"):
             name = "index.html"
-        elif path in ("/capture.js", "/queue.js", "/sw.js", "/manifest.webmanifest", "/icon.svg"):
+        elif path in ("/check", "/check.html"):
+            name = "check.html"
+        elif path in ("/capture.js", "/queue.js", "/sw.js", "/manifest.webmanifest", "/icon.svg", "/check.js"):
             name = path[1:]
         elif path == "/api/receipt-key":
             pub = ed25519.public_key(self.server.seed).hex()
@@ -512,6 +514,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         elif path == "/healthz":
             self.send(200, b"ok", "text/plain")
+            return
+        elif path in ("/records", "/records/"):
+            self.send(200, records_page(self.server.d).encode(), "text/html; charset=utf-8")
+            return
+        elif path.startswith("/public/"):
+            f = public_file(self.server.d, path[len("/public/"):])
+            if not f:
+                self.send(404, {"error": "not found"})
+                return
+            self.send(200, open(f, "rb").read(), PUBLIC_TYPES[os.path.splitext(f)[1]], {"Cache-Control": "no-cache"})
             return
         else:
             self.send(404, {"error": "not found"})
@@ -557,6 +569,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     return
                 r = status(self.server.d, json.loads(self.rfile.read(n)).get("code"))
                 self.send(200 if r else 404, r or {"error": "no capture matches that code"})
+            elif path in ("/api/challenge", "/api/claim"):
+                if n <= 0 or n > 8192:
+                    self.send(413, {"error": "request too large"})
+                    return
+                m = json.loads(self.rfile.read(n))
+                kind = path.rsplit("/", 1)[1]
+                if not self._allow(kind, 1, int(c["max_%ss_per_ip_per_day" % kind])):
+                    self.send(429, {"error": "too many requests from this connection today"})
+                    return
+                import ag_claims
+                self.send(200, (ag_claims.receive_challenge if kind == "challenge" else ag_claims.receive_claim)(self.server.d, m))
             elif path == "/api/witness-withdraw":
                 if n <= 0 or n > 4096:
                     self.send(413, {"error": "request too large"})
@@ -568,6 +591,43 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send(400, {"error": str(e)})
         except (TimeoutError, ConnectionError, OSError):
             return
+
+
+PUBLIC_TYPES = {".json": "application/json", ".jsonl": "application/x-ndjson; charset=utf-8", ".csv": "text/csv; charset=utf-8", ".md": "text/markdown; charset=utf-8",
+                ".txt": "text/plain; charset=utf-8", ".xml": "application/atom+xml"}
+
+
+def public_file(d, rel):
+    """A file under DIR/public, by a plain relative path, only of the listed types. Nothing outside DIR/public, no hidden files."""
+    rel = urllib.parse.unquote(rel)
+    if not rel or "\\" in rel or any(p in ("", ".", "..") or p.startswith(".") for p in rel.split("/")):
+        return None
+    base = os.path.realpath(os.path.join(d, "public"))
+    f = os.path.realpath(os.path.join(base, rel))
+    if not f.startswith(base + os.sep) or os.path.splitext(f)[1] not in PUBLIC_TYPES or not os.path.isfile(f):
+        return None
+    return f
+
+
+def records_page(d, limit=300):
+    """The public history, newest first, as a plain page (the signed file itself is at /public/changelog.jsonl)."""
+    import html
+    p = os.path.join(d, "public", "changelog.jsonl")
+    rows = []
+    if os.path.exists(p):
+        for raw in open(p, encoding="utf-8").read().splitlines()[-limit:]:
+            try:
+                rows.append(json.loads(raw))
+            except ValueError:
+                pass
+    E = html.escape
+    items = "\n".join('<li><span class="k">%s</span> <span class="t">%s</span><br>%s</li>' % (E(str(r.get("kind", ""))), E(str(r.get("ts", ""))), E(str(r.get("text", "")))) for r in reversed(rows))
+    links = " &middot; ".join('<a href="/public/%s">%s</a>' % (x, x) for x in ("changelog.jsonl", "agents/status.json", "agents/collation_bounds.json", "agents/reported_figures.csv", "agents/bulletin/today.md"))
+    return ("<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>CivicLens public records</title>"
+            "<style>body{font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:14px;color:#17201b}h1{font-size:20px}li{margin:0 0 12px}.k{font-weight:600;color:#0b5d3b}"
+            ".t{color:#5b665f;font-size:13px}ul{padding-left:18px}</style></head><body><h1>CivicLens public records</h1>"
+            "<p>Every line published automatically, newest first. Each is arithmetic or a comparison, not a statement about cause. The signed history: %s. "
+            "To challenge a reading or check a circulating result sheet: <a href='/check'>/check</a>.</p><ul>%s</ul></body></html>" % (links, items or "<li>Nothing published yet.</li>"))
 
 
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):

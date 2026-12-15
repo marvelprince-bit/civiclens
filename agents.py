@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""CivicLens agents: the work volunteers, transcribers, fact-checkers, statisticians and tribunal clerks did on other election projects, done by AI agents.
+
+    py agents.py run DIR [--every 30] [--once] [--only NAME,NAME]     run every enabled agent in a loop (a service on the server)
+    py agents.py status DIR                                          what each agent did last, backlogs, the halt switch
+    py agents.py halt DIR --reason TEXT / py agents.py resume DIR     stop or restart all automatic publishing
+
+The agents (each in its own file, each tested):
+  integrity   checks the signed public history and its checkpoints every round; if anything does not verify, all publishing stops (the halt switch)
+  reuse       finds the same photo, or a near copy, sent for different polling units, and keeps those photos out of every published finding
+  crosscheck  compares, cell by cell, two witnesses' photos of one unit, and a witness photo with the figures CivicLens holds from INEC's own form
+  collation   proves where a collated total cannot be right: it is below the sum of the unit forms photographed in that area, or above the most those units could hold
+  challenges  re-reads a cell with different AI models when anyone challenges a reading, and publishes the correction or the confirmation
+  claims      checks a circulating result-sheet image sent in by the public against the witness photos and INEC's figures for that unit
+  news        reads kept news pages with two AI models, keeps a figure only if both agree and the number is printed on the page, and compares it with INEC's
+  coverage    counts which units have a witness photo, publishes a random sample of units still needing one, and the rate of failed checks with its margin
+  cases       prepares a tribunal pack for every unit with a published finding and the list of certified copies to request, so a person only has to sign
+  bulletin    writes a daily public summary; an AI draft is used only if every number in it appears in the records, otherwise a fixed template
+  broadcast   posts each new published finding to X, worded from a fixed template (off until the operator switches it on and supplies keys)
+
+Rules every agent follows:
+  * Publishing goes through one function: it refuses banned words (winner, winning, declared, leading, ahead, fraud, rigged, ...), never publishes the same finding twice,
+    and does nothing while the halt switch is on. Every published line describes arithmetic or a comparison and says it is not a statement about cause.
+  * Findings built on AI readings are published only after the accuracy gate (ai_reader.py benchmark) has been passed.
+  * Only public records and the photos witnesses chose to send. No voter-level data, no logins, no guessed links; pages are fetched only from listed hosts, robots.txt honoured.
+  * Everything an agent decides is kept write-once in the private ledger, with its inputs, so any finding can be traced and re-run.
+What stays with people, because the law needs a person: taking the photo at the polling unit, a witness's statement on oath, the certificate for electronic evidence
+(Evidence Act s.84), applying to INEC for certified true copies, and filing in court.
+"""
+import argparse
+import importlib
+import json
+import os
+import re
+import sys
+import time
+import traceback
+
+import ai_reader as AI
+import autoread as AR
+import capture as CP
+import investigator as inv
+from evidence_workflow import require
+
+ORDER = ["integrity", "reuse", "challenges", "claims", "crosscheck", "collation", "news", "coverage", "cases", "bulletin", "broadcast"]
+MODULES = {"integrity": "agents", "reuse": "ag_crosscheck", "crosscheck": "ag_crosscheck", "collation": "ag_collation", "challenges": "ag_claims",
+           "claims": "ag_claims", "news": "ag_news", "coverage": "ag_coverage", "cases": "ag_cases", "bulletin": "ag_bulletin", "broadcast": "ag_broadcast"}
+BANNED = ("winner", "winning", "won ", "declared", "leading", "ahead", "fraud", "rigged", "rigging", "manipulat", "stole", "stolen", "cheat", "criminal", "guilty", "illegal")
+NOT_CAUSE = "not a statement about cause"
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS agent_runs(id INTEGER PRIMARY KEY AUTOINCREMENT, agent TEXT, started TEXT, finished TEXT, status TEXT, summary TEXT, error TEXT);
+CREATE TABLE IF NOT EXISTS agent_published(key TEXT PRIMARY KEY, agent TEXT, at TEXT, kind TEXT, text TEXT, event_id INTEGER);
+CREATE TABLE IF NOT EXISTS agent_held(key TEXT PRIMARY KEY, agent TEXT, at TEXT, kind TEXT, text TEXT, why TEXT);
+CREATE TABLE IF NOT EXISTS agent_quarantine(file_sha256 TEXT, submission_id INTEGER, reason TEXT, other_submission INTEGER, distance INTEGER, at TEXT, PRIMARY KEY(file_sha256, submission_id));
+CREATE TABLE IF NOT EXISTS agent_challenges(id INTEGER PRIMARY KEY AUTOINCREMENT, received_at TEXT, election TEXT, pu_code TEXT, photo TEXT, row TEXT, note TEXT);
+CREATE TABLE IF NOT EXISTS agent_challenge_results(challenge_id INTEGER PRIMARY KEY, at TEXT, outcome TEXT, detail TEXT);
+CREATE TABLE IF NOT EXISTS agent_claims(id INTEGER PRIMARY KEY AUTOINCREMENT, received_at TEXT, election TEXT, pu_code TEXT, file_sha256 TEXT, ext TEXT, url TEXT, note TEXT);
+CREATE TABLE IF NOT EXISTS agent_claim_results(claim_id INTEGER PRIMARY KEY, at TEXT, verdict TEXT, detail TEXT);
+CREATE TABLE IF NOT EXISTS agent_corrections(id INTEGER PRIMARY KEY AUTOINCREMENT, submission_id INTEGER, file_sha256 TEXT, cell TEXT, old TEXT, new TEXT, at TEXT, record TEXT);
+"""
+WRITE_ONCE = ("agent_runs", "agent_published", "agent_held", "agent_quarantine", "agent_corrections", "agent_challenges", "agent_challenge_results", "agent_claims", "agent_claim_results")
+HALT = "agents_halt.json"
+
+
+def open_db(d):
+    db = CP.open_db(d)
+    db.executescript(AR.SCHEMA + SCHEMA)
+    for t in WRITE_ONCE:
+        db.executescript("CREATE TRIGGER IF NOT EXISTS %s_no_update BEFORE UPDATE ON %s BEGIN SELECT RAISE(ABORT,'%s is write-once'); END;"
+                         "CREATE TRIGGER IF NOT EXISTS %s_no_delete BEFORE DELETE ON %s BEGIN SELECT RAISE(ABORT,'%s is write-once'); END;" % (t, t, t, t, t, t))
+    return db
+
+
+def config(d):
+    try:
+        return inv.load_config(d)
+    except OSError:
+        return {}
+
+
+def acfg(d, name=None):
+    a = config(d).get("agents") or {}
+    return (a.get(name) or {}) if name else a
+
+
+def enabled(d):
+    a = acfg(d)
+    on = a.get("enabled")
+    names = list(ORDER) if on in (None, "all") else [n for n in ORDER if n in on]
+    return [n for n in names if n not in (a.get("disabled") or [])]
+
+
+def guard(text):
+    low = " " + text.lower() + " "
+    bad = [w.strip() for w in BANNED if re.search(r"(?<![a-z])" + re.escape(w), low)]
+    require(not bad, "wording refused (%s): %s" % (", ".join(bad), text[:120]))
+    return text
+
+
+def halted(d):
+    p = os.path.join(d, HALT)
+    if os.path.exists(p):
+        try:
+            return json.load(open(p, encoding="utf-8"))
+        except ValueError:
+            return {"reason": "halt file present"}
+    return None
+
+
+def gate_ok(d):
+    return bool(AI.gate_status(d).get("passed"))
+
+
+def publish(db, d, agent, key, kind, text):
+    """The only way an agent publishes. Returns True if a new public line was written."""
+    if db.execute("SELECT 1 FROM agent_published WHERE key=?", (key,)).fetchone():
+        return False
+    text = guard(text)
+    h = halted(d)
+    if h:
+        db.execute("INSERT OR IGNORE INTO agent_held(key,agent,at,kind,text,why) VALUES(?,?,?,?,?,?)", (key, agent, inv.now(), kind, text, "halted: " + str(h.get("reason"))[:200]))
+        return False
+    inv.event(db, kind, text, author="agent:" + agent)
+    eid = db.execute("SELECT last_insert_rowid()").fetchone()[0]
+    db.execute("INSERT INTO agent_published(key,agent,at,kind,text,event_id) VALUES(?,?,?,?,?,?)", (key, agent, inv.now(), kind, text, eid))
+    return True
+
+
+def hold(db, agent, key, kind, text, why):
+    db.execute("INSERT OR IGNORE INTO agent_held(key,agent,at,kind,text,why) VALUES(?,?,?,?,?,?)", (key, agent, inv.now(), kind, text, why[:300]))
+
+
+def quarantined(db):
+    return {r[0] for r in db.execute("SELECT DISTINCT submission_id FROM agent_quarantine")}
+
+
+def corrections(db):
+    out = {}
+    for r in db.execute("SELECT submission_id, file_sha256, cell, new FROM agent_corrections ORDER BY id"):
+        out[(r[0], r[1], r[2])] = json.loads(r[3])
+    return out
+
+
+def readings(db, election=None, include_quarantined=False):
+    """Machine readings of witnesses' form photos, with every public correction applied. One per (submission, photo)."""
+    q = quarantined(db)
+    cor = corrections(db)
+    sql = "SELECT id, submission_id, file_sha256, election, pu_code, record, checks, published FROM ai_form_reads WHERE status='read'"
+    args = ()
+    if election:
+        sql += " AND election=?"; args = (election,)
+    out = []
+    for r in db.execute(sql + " ORDER BY id", args):
+        if r["submission_id"] in q and not include_quarantined:
+            continue
+        rec = json.loads(r["record"])
+        vals = {row: v.get("FIGURE") for row, v in rec["values"].items()}
+        for (sid, sha, cell), new in cor.items():
+            if sid == r["submission_id"] and sha == r["file_sha256"] and cell.split("|")[0] in vals:
+                vals[cell.split("|")[0]] = new
+        models = [x["model"] for x in rec["readers"]] + ([rec["arbiter"]["model"]] if rec.get("arbiter") else [])
+        out.append({"read_id": r["id"], "submission_id": r["submission_id"], "sha": r["file_sha256"], "election": r["election"], "pu_code": r["pu_code"],
+                    "values": vals, "models": models, "checks": json.loads(r["checks"] or "[]"), "published": r["published"]})
+    return out
+
+
+def fmt(v):
+    if v is None:
+        return "unreadable"
+    return "{:,}".format(v) if isinstance(v, int) else str(v)
+
+
+def write_public(d, name, obj):
+    p = os.path.join(d, "public", "agents")
+    os.makedirs(os.path.dirname(os.path.join(p, name)), exist_ok=True)
+    tmp = os.path.join(p, name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as fh:
+        if isinstance(obj, str):
+            fh.write(obj)
+        else:
+            json.dump(obj, fh, indent=1, sort_keys=True, default=str)
+    os.replace(tmp, os.path.join(p, name))
+    return os.path.join(p, name)
+
+
+# ------------------------------------------------------------------ integrity agent (lives here: it guards all the others)
+def integrity(d, db, env):
+    import merkle
+    problems = []
+    import verify_chain
+    cl = os.path.join(d, "public", "changelog.jsonl")
+    if os.path.exists(cl):
+        r = verify_chain.check(open(cl, encoding="utf-8").read())
+        problems += ["public history: " + p for p in r["problems"]]
+    m = merkle.verify(d)
+    problems += m.get("problems", [])
+    if problems:
+        if not halted(d):
+            json.dump({"reason": "integrity check failed", "at": inv.now(), "problems": problems[:20]}, open(os.path.join(d, HALT), "w", encoding="utf-8"), indent=1)
+            inv.event(db, "agents_halted", "Automatic publishing paused: the integrity check of the public history did not pass (%d problem(s)). Nothing is published until it is resolved." % len(problems), author="agent:integrity")
+        return {"ok": False, "problems": problems[:20]}
+    return {"ok": True, "checkpoints": m.get("checkpoints"), "log_lines": m.get("log_lines")}
+
+
+def _agent_fn(name):
+    if name == "integrity":
+        return integrity
+    mod = importlib.import_module(MODULES[name])
+    return getattr(mod, name)
+
+
+LAST_QUIET = {}
+
+
+def _busy(res):
+    return isinstance(res, dict) and any((isinstance(v, int) and not isinstance(v, bool) and v) or v is False for v in res.values())
+
+
+def run_once(d, env=None, only=None):
+    env = env if env is not None else os.environ
+    names = [n for n in enabled(d) if not only or n in only]
+    out = {}
+    for n in names:
+        db = open_db(d)
+        started = inv.now()
+        try:
+            res = _agent_fn(n)(d, db, env)
+            db.commit()
+            quiet_for = time.time() - LAST_QUIET.get((d, n), 0)
+            if _busy(res) or quiet_for >= 3600:
+                db.execute("INSERT INTO agent_runs(agent,started,finished,status,summary) VALUES(?,?,?,?,?)", (n, started, inv.now(), "ok", json.dumps(res, default=str)[:4000]))
+                if not _busy(res):
+                    LAST_QUIET[(d, n)] = time.time()
+            out[n] = res
+        except Exception as e:
+            db.rollback()
+            db.execute("INSERT INTO agent_runs(agent,started,finished,status,summary,error) VALUES(?,?,?,?,?,?)",
+                       (n, started, inv.now(), "error", None, ("%s: %s" % (type(e).__name__, e))[:600] + "\n" + traceback.format_exc()[-1500:]))
+            out[n] = {"error": str(e)[:300]}
+        finally:
+            db.commit(); db.close()
+    write_public(d, "status.json", status(d))
+    return out
+
+
+def status(d):
+    db = open_db(d)
+    try:
+        last = {}
+        for r in db.execute("SELECT agent, MAX(id) FROM agent_runs GROUP BY agent"):
+            x = db.execute("SELECT * FROM agent_runs WHERE id=?", (r[1],)).fetchone()
+            last[r[0]] = {"finished": x["finished"], "status": x["status"], "summary": json.loads(x["summary"]) if x["summary"] else None, "error": (x["error"] or "").split("\n")[0] or None}
+        caps = db.execute("SELECT COUNT(*) FROM captures").fetchone()[0]
+        reads = db.execute("SELECT COUNT(*) FROM ai_form_reads").fetchone()[0]
+        pub = {r[0]: r[1] for r in db.execute("SELECT agent, COUNT(*) FROM agent_published GROUP BY agent")}
+        held = db.execute("SELECT COUNT(*) FROM agent_held").fetchone()[0]
+        q = db.execute("SELECT COUNT(DISTINCT submission_id) FROM agent_quarantine").fetchone()[0]
+        cor = db.execute("SELECT COUNT(*) FROM agent_corrections").fetchone()[0]
+    finally:
+        db.close()
+    return {"generated_at": inv.now(), "enabled": enabled(d), "halted": halted(d), "accuracy_gate_passed": gate_ok(d), "captures": caps, "photos_read_by_ai": reads,
+            "published_by_agent": pub, "held": held, "photos_kept_out_as_reused": q, "corrections_after_challenge": cor, "agents": last,
+            "people_needed_for": ["taking the photo at the polling unit", "a witness's statement on oath", "the certificate for electronic evidence (Evidence Act s.84)",
+                                  "applying to INEC for certified true copies", "filing in court"]}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    s = ap.add_subparsers(dest="cmd", required=True)
+    r = s.add_parser("run"); r.add_argument("dir"); r.add_argument("--every", type=int, default=30); r.add_argument("--once", action="store_true"); r.add_argument("--only")
+    s.add_parser("status").add_argument("dir")
+    h = s.add_parser("halt"); h.add_argument("dir"); h.add_argument("--reason", required=True)
+    s.add_parser("resume").add_argument("dir")
+    a = ap.parse_args(argv)
+    if a.cmd == "status":
+        print(json.dumps(status(a.dir), indent=1, default=str)); return 0
+    if a.cmd == "halt":
+        json.dump({"reason": a.reason, "at": inv.now(), "by": "operator"}, open(os.path.join(a.dir, HALT), "w", encoding="utf-8"))
+        print("halted"); return 0
+    if a.cmd == "resume":
+        db = open_db(a.dir)
+        try:
+            r_ = integrity(a.dir, db, os.environ)
+        finally:
+            db.commit(); db.close()
+        if not r_["ok"]:
+            print("integrity check still fails; not resuming:\n  " + "\n  ".join(r_["problems"])); return 1
+        if os.path.exists(os.path.join(a.dir, HALT)):
+            os.remove(os.path.join(a.dir, HALT))
+        print("resumed"); return 0
+    only = set(a.only.split(",")) if a.only else None
+    while True:
+        try:
+            res = run_once(a.dir, only=only)
+            busy = {k: v for k, v in res.items() if v and any(isinstance(x, int) and x for x in (v.values() if isinstance(v, dict) else []))}
+            if busy:
+                print(json.dumps(busy, default=str), flush=True)
+        except Exception as e:
+            print("agents: %s" % e, file=sys.stderr, flush=True)
+        if a.once:
+            return 0
+        time.sleep(a.every)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -3,7 +3,7 @@
 DATA=/var/lib/civiclens; APP=/opt/civiclens
 echo "Address:   https://$(cat /etc/civiclens/domain 2>/dev/null)"
 echo "Version:   $(git -C $APP/src log -1 --format='%h %s (%cr)')"
-echo "Service:   $(systemctl is-active civiclens-capture)   Caddy: $(systemctl is-active caddy)"
+echo "Service:   capture $(systemctl is-active civiclens-capture), AI reader $(systemctl is-active civiclens-autoread), agents $(systemctl is-active civiclens-agents), Caddy $(systemctl is-active caddy)"
 echo "Health:    $(curl -fsS http://127.0.0.1:8090/healthz 2>/dev/null || echo DOWN)"
 sudo -u civiclens "$APP/venv/bin/python" - <<PY
 import sys, os; sys.path.insert(0, "$APP/src")
@@ -19,6 +19,13 @@ lines = sum(1 for x in open(lp, "rb") if x.strip()) if os.path.exists(lp) else 0
 cps = M.checkpoints(d)
 print("Captures:  %d (last %s), witnesses opted in: %d" % (n, last or "-", w))
 print("History:   %d lines, %d signed checkpoints (last %s)" % (lines, len(cps), cps[-1]["time"] if cps else "-"))
+import agents as AG
+s = AG.status(d)
+print("Agents:    %s; accuracy gate %s; published %s; held %d; photos kept out %d" % ("HALTED (%s)" % s["halted"].get("reason") if s["halted"] else "running",
+      "passed" if s["accuracy_gate_passed"] else "NOT passed", sum(s["published_by_agent"].values()), s["held"], s["photos_kept_out_as_reused"]))
+for k, v in sorted(s["agents"].items()):
+    if v["status"] != "ok":
+        print("   agent %s: %s" % (k, v["error"]))
 PY
 echo "Disk:      $(df -h $DATA | awk 'NR==2{print $4" free of "$2}')"
 echo "Backup:    $(ls -1t /var/backups/civiclens 2>/dev/null | head -1 || echo none yet)"

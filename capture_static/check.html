@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b5d3b">
+<title>CivicLens: check a result sheet or challenge a reading</title>
+<link rel="icon" href="/icon.svg">
+<style>
+:root{--g:#0b5d3b;--ink:#17201b;--mut:#5b665f;--line:#d7ddd9;--bad:#a12b2b;--bg:#f7f8f6}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--g);color:#fff;padding:14px 16px}
+header h1{font-size:19px;margin:0}
+header p{margin:4px 0 0;font-size:14px;opacity:.9}
+main{max-width:640px;margin:0 auto;padding:12px 14px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.card h2{font-size:16px;margin:0 0 8px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.hint{color:var(--mut);font-size:14px;margin:4px 0}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 14px;cursor:pointer;background:var(--g);color:#fff;width:100%;margin-top:12px}
+.out{font-size:14px;margin-top:10px}
+.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<header><h1>Check a result sheet, or challenge a reading</h1><p>Both are handled automatically. The outcome is published in CivicLens's public history, whatever it is.</p></header>
+<main>
+<section class="card">
+<h2>Is this result sheet real?</h2>
+<p class="hint">Send a picture of a result sheet you saw online or were sent, and say which polling unit it claims to be. CivicLens compares it with the witnesses' photos and INEC's form for that unit.
+The verdict is published; your picture and link are not. Pictures may be read by AI services to compare the figures.</p>
+<label for="c_el">Election</label><select id="c_el"></select>
+<label for="c_pu">Polling unit code it claims to show</label><input id="c_pu" placeholder="13/02/03/005" inputmode="numeric">
+<label for="c_file">The picture</label><input id="c_file" type="file" accept="image/jpeg,image/png,image/webp">
+<label for="c_url">Or its link (optional)</label><input id="c_url" placeholder="https://...">
+<label for="c_note">Where you saw it (optional)</label><textarea id="c_note" rows="2" maxlength="500"></textarea>
+<button id="c_send">Send for checking</button>
+<div class="out" id="c_out" role="status"></div>
+</section>
+<section class="card">
+<h2>Challenge a machine reading</h2>
+<p class="hint">If a published line misreads a figure on a form, say which. Two further AI models re-read that figure without seeing the earlier reading, and the result is published.</p>
+<label for="h_el">Election</label><select id="h_el"></select>
+<label for="h_pu">Polling unit code</label><input id="h_pu" placeholder="13/02/03/005" inputmode="numeric">
+<label for="h_photo">Photo fingerprint shown in the published line</label><input id="h_photo" placeholder="e.g. 3f9a1c0be27d44a1">
+<label for="h_row">Row of the form</label><input id="h_row" placeholder="APC, TOTAL VALID VOTES, REJECTED ...">
+<label for="h_note">What you think it says, and why (optional)</label><textarea id="h_note" rows="2" maxlength="500"></textarea>
+<button id="h_send">Send challenge</button>
+<div class="out" id="h_out" role="status"></div>
+</section>
+</main>
+<script src="/check.js"></script>
+</body>
+</html>

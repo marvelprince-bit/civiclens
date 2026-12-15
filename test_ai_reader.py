@@ -30,7 +30,11 @@ class Fake(http.server.BaseHTTPRequestHandler):
 
 
 def png(n):
+    """A distinct picture per n (different photos of different sheets differ in framing, not only in the figures)."""
     im = Image.new("RGB", (1300, 900), "white"); d = ImageDraw.Draw(im)
+    for k in range(6):
+        x, y = (n * 211 + k * 397) % 1100, (n * 157 + k * 263) % 700
+        d.rectangle([x, y, x + 180, y + 140], fill=(40 * k % 255, 90, 160))
     for i in range(25):
         d.text((20, 20 + 30 * i), "row %d value %d" % (i, i * 13 + n), fill="black")
     b = io.BytesIO(); im.save(b, "PNG"); return b.getvalue()

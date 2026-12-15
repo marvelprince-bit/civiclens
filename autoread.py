@@ -97,8 +97,10 @@ def once(d, env=None):
     parties = cfg.get("parties") or DEFAULT_PARTIES
     task = task_for(parties)
     cleared = bool(AI.gate_status(d).get("passed"))
-    db = CP.open_db(d)
-    db.executescript(SCHEMA)
+    import agents as AG
+    import ag_crosscheck as XC
+    db = AG.open_db(d)
+    max_bits = int(AG.acfg(d, "reuse").get("max_distance_bits", 12))
     n = {"read": 0, "failed": 0, "published": 0, "cleared": cleared}
     try:
         for cap, f in list(_pending(db)):
@@ -116,7 +118,9 @@ def once(d, env=None):
                 db.commit(); n["failed"] += 1; continue
             ch = checks(rec["values"], parties)
             failed = [c for c in ch if c["status"] == "fails"]
-            pub = 1 if (cleared and failed) else 0
+            XC.register(db, d, cap["submission_id"], cap["election"], cap["pu_code"], f["sha256"], path, max_bits, {k: v.get("FIGURE") for k, v in rec["values"].items()})
+            reused = cap["submission_id"] in AG.quarantined(db)
+            pub = 1 if (cleared and failed and not reused and not AG.halted(d)) else 0
             db.execute("INSERT INTO ai_form_reads(submission_id,file_sha256,election,pu_code,read_at,status,record,checks,cleared,published) VALUES(?,?,?,?,?,?,?,?,?,?)",
                        (cap["submission_id"], f["sha256"], cap["election"], cap["pu_code"], inv.now(), "read", json.dumps(rec), json.dumps(ch), int(cleared), pub))
             if pub:
@@ -129,8 +133,9 @@ def once(d, env=None):
                         what = "parts %s, total %s, difference %+d" % (det.get("sum"), det.get("total"), det.get("gap", 0))
                     else:
                         what = "%s against %s" % tuple(c["values"])
-                    inv.event(db, "form_check", "Polling unit %s (%s), result form photographed by a witness (fingerprint %s): check '%s' fails: %s. Machine-read by two independent AI models (%s); "
-                              "not a statement about cause." % (cap["pu_code"], cap["election"], f["sha256"][:16], c["check"], what, models), author="ai-reader")
+                    AG.publish(db, d, "ai-reader", "fc:%d:%s:%s" % (cap["submission_id"], f["sha256"][:16], c["check"]), "form_check",
+                               "Polling unit %s (%s), result form photographed by a witness (fingerprint %s): check '%s' fails: %s. Machine-read by two independent AI models (%s); "
+                               "not a statement about cause." % (cap["pu_code"], cap["election"], f["sha256"][:16], c["check"], what, models))
                 n["published"] += 1
             db.commit()
             n["read"] += 1
@@ -140,7 +145,8 @@ def once(d, env=None):
 
 
 def show(d, sid):
-    db = CP.open_db(d); db.executescript(SCHEMA)
+    import agents as AG
+    db = AG.open_db(d)
     try:
         rows = [dict(r) for r in db.execute("SELECT * FROM ai_form_reads WHERE submission_id=?", (int(sid),))]
     finally:

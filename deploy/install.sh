@@ -115,6 +115,29 @@ $DOMAIN {
 }
 CADDY
 
+cat > /etc/systemd/system/civiclens-agents.service <<UNIT
+[Unit]
+Description=CivicLens agents: cross-checks, collation bounds, challenges, image checks, news figures, coverage, tribunal packs, bulletin, broadcast
+After=civiclens-capture.service
+
+[Service]
+User=civiclens
+Group=civiclens
+EnvironmentFile=$ETC/civiclens.env
+WorkingDirectory=$APP/src
+ExecStart=$APP/venv/bin/python $APP/src/agents.py run $DATA --every 30
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=$DATA
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
 cat > /etc/systemd/system/civiclens-autoread.service <<UNIT
 [Unit]
 Description=CivicLens election mode: AI reads every captured result form
@@ -166,10 +189,10 @@ ufw --force enable >/dev/null
 
 echo "== checks before start"
 echo "selfcheck: $(sudo -u civiclens "$APP/venv/bin/python" "$APP/src/investigator.py" selfcheck | grep -c MISSING) files missing"
-( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader 2>&1 | tail -1 )
+( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_agents 2>&1 | tail -1 )
 
 systemctl daemon-reload
-systemctl enable --now civiclens-capture civiclens-autoread civiclens-backup.timer
+systemctl enable --now civiclens-capture civiclens-autoread civiclens-agents civiclens-backup.timer
 systemctl restart caddy
 sleep 3
 systemctl is-active --quiet civiclens-capture && echo "capture server: running" || { echo "capture server failed:"; journalctl -u civiclens-capture -n 30 --no-pager; exit 1; }
