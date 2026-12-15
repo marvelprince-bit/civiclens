@@ -154,13 +154,17 @@ def readings(db, election=None, include_quarantined=False):
         if r["submission_id"] in q and not include_quarantined:
             continue
         rec = json.loads(r["record"])
+        chk = json.loads(r["checks"] or "[]")
+        if AR.identity_mismatch(chk):
+            continue
         vals = {row: v.get("FIGURE") for row, v in rec["values"].items()}
         for (sid, sha, cell), new in cor.items():
             if sid == r["submission_id"] and sha == r["file_sha256"] and cell.split("|")[0] in vals:
                 vals[cell.split("|")[0]] = new
         models = [x["model"] for x in rec["readers"]] + ([rec["arbiter"]["model"]] if rec.get("arbiter") else [])
         out.append({"read_id": r["id"], "submission_id": r["submission_id"], "sha": r["file_sha256"], "election": r["election"], "pu_code": r["pu_code"],
-                    "values": vals, "models": models, "checks": json.loads(r["checks"] or "[]"), "published": r["published"]})
+                    "values": vals, "models": models, "checks": chk, "published": r["published"],
+                    "words": (rec.get("form") or {}).get("words") or {}, "parties_printed": (rec.get("form") or {}).get("parties_printed") or []})
     return out
 
 

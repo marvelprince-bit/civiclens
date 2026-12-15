@@ -142,7 +142,8 @@ def _recheck_published(db, d, sid, parties):
         now = [x for x in A.readings(db, include_quarantined=True) if x["read_id"] == r[0]]
         if not now:
             continue
-        new = {c["check"]: c["status"] for c in AR.checks({k: {"FIGURE": v} for k, v in now[0]["values"].items()}, parties)}
+        new = {c["check"]: c["status"] for c in AR.checks({k: {"FIGURE": v} for k, v in now[0]["values"].items()}, parties,
+                                                          {"words": now[0]["words"], "parties_printed": now[0]["parties_printed"]})}
         for c in json.loads(r[5] or "[]"):
             if c["status"] == "fails" and new.get(c["check"]) != "fails":
                 out += A.publish(db, d, "challenges", "unfail:%d:%s" % (r[0], c["check"]), "finding_withdrawn",

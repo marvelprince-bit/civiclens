@@ -9,6 +9,7 @@ import merkle as M
 
 RECEIVED = []          # (model, image sha) for every call
 SCRIPT = {}            # model -> function(keys, image_sha) -> {key: value}
+FORM = {}              # model -> function(image_sha) -> form-details answer
 
 
 class Fake(http.server.BaseHTTPRequestHandler):
@@ -23,6 +24,10 @@ class Fake(http.server.BaseHTTPRequestHandler):
         img = [p["image_url"]["url"] for p in parts if isinstance(p, dict) and p.get("type") == "image_url"][0]
         sha = hashlib.sha256(base64.b64decode(img.split(",", 1)[1])).hexdigest()
         RECEIVED.append((model, sha))
+        if "parties_printed" in txt:
+            out = json.dumps({"choices": [{"message": {"content": json.dumps(FORM.get(model, lambda s: {"pu_code": "", "parties_printed": [], "words": {}})(sha))}}], "usage": {"prompt_tokens": 1, "completion_tokens": 1}}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
+            return
         m = re.search(r"these \d+ keys: (.*)$", txt.strip(), re.S) or re.search(r"exactly as written:\n(.*?)\n", txt, re.S)
         keys = [k.strip() for k in m.group(1).split(", ")]
         out = json.dumps({"choices": [{"message": {"content": json.dumps({"cells": SCRIPT[model](keys, sha)})}}], "usage": {"prompt_tokens": 1, "completion_tokens": 1}}).encode()
@@ -60,7 +65,7 @@ class T(unittest.TestCase):
         return c
 
     def setUp(self):
-        RECEIVED.clear(); SCRIPT.clear()
+        RECEIVED.clear(); SCRIPT.clear(); FORM.clear()
         os.environ["CIVICLENS_FAST"] = "1"
 
     def test_majority_rules(self):

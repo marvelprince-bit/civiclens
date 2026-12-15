@@ -28,7 +28,10 @@ import capture as CP
 import investigator as inv
 from evidence_workflow import require
 
-DEFAULT_PARTIES = ["A", "AA", "AAC", "ADC", "ADP", "APC", "APGA", "APM", "APP", "BP", "LP", "NNPP", "NRM", "PDP", "PRP", "SDP", "YPP", "ZLP"]
+# The 18 parties on the 2023 forms plus the two INEC registered on 5 Feb 2026 (DLA, NDC). INEC reports 21 registered parties: set "parties" in sources.json from the 2027 forms.
+# A party printed on a form but missing here never produces a false "does not add up": the form-details pass sees it and the party-sum check is left undetermined.
+DEFAULT_PARTIES = ["A", "AA", "AAC", "ADC", "ADP", "APC", "APGA", "APM", "APP", "BP", "DLA", "LP", "NDC", "NNPP", "NRM", "PDP", "PRP", "SDP", "YPP", "ZLP"]
+IDENTITY = "unit code on the form matches the unit it was sent for"
 ACCOUNT = ["REGISTERED", "ACCREDITED", "BALLOTS ISSUED", "UNUSED", "SPOILED", "REJECTED", "TOTAL VALID VOTES", "TOTAL USED"]
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS ai_form_reads(id INTEGER PRIMARY KEY AUTOINCREMENT, submission_id INTEGER, file_sha256 TEXT, election TEXT, pu_code TEXT, read_at TEXT,
@@ -63,15 +66,36 @@ def _eq(name, parts, total):
     return out
 
 
-def checks(values, parties):
+def checks(values, parties, form=None, claimed_pu=None):
+    """Arithmetic checks on one form. With form details (ai_reader.form_details): figures against words, the unit code, and a guard against an incomplete party list."""
     v = lambda r: _v(values, r)
-    out = [_eq("party votes add up to total valid votes", [v(p) for p in parties], v("TOTAL VALID VOTES")),
+    form = form or {}
+    unknown = sorted(set(form.get("parties_printed") or []) - set(parties))
+    psum = _eq("party votes add up to total valid votes", [v(p) for p in parties], v("TOTAL VALID VOTES"))
+    if unknown:
+        psum = {"check": psum["check"], "status": "undetermined", "why": "the form prints parties not in the configured list: " + ", ".join(unknown[:10])}
+    out = [psum,
            _eq("total valid + rejected = total used", [v("TOTAL VALID VOTES"), v("REJECTED")], v("TOTAL USED")),
            _le("total used is not more than accredited", v("TOTAL USED"), v("ACCREDITED")),
            _le("accredited is not more than registered", v("ACCREDITED"), v("REGISTERED"))]
     if v("BALLOTS ISSUED") is not None:
         out.append(_eq("ballots issued = unused + spoiled + used", [v("UNUSED"), v("SPOILED"), v("TOTAL USED")], v("BALLOTS ISSUED")))
+    import ag_crosscheck as XC
+    for row, w in sorted((form.get("words") or {}).items()):
+        fig = v(row)
+        if fig is None:
+            continue
+        st = "fails" if XC.apart(fig, w) else ("passes" if fig == w else "undetermined")
+        out.append({"check": "figure and words agree for " + row, "status": st, "values": [fig, w], "proven_despite_unreadable": st == "fails" and not isinstance(fig, int)})
+    if form.get("pu_code") and claimed_pu:
+        import ai_reader as _AI
+        same = _AI._code(form["pu_code"]) == _AI._code(claimed_pu)
+        out.append({"check": IDENTITY, "status": "passes" if same else "fails", "values": [form["pu_code"], claimed_pu]})
     return out
+
+
+def identity_mismatch(chks):
+    return any(c["check"] == IDENTITY and c["status"] == "fails" for c in chks)
 
 
 def _pending(db, roles=("form", "close-up")):
@@ -116,18 +140,26 @@ def once(d, env=None):
                 db.execute("INSERT INTO ai_form_reads(submission_id,file_sha256,election,pu_code,read_at,status,error,cleared,published) VALUES(?,?,?,?,?,?,?,?,0)",
                            (cap["submission_id"], f["sha256"], cap["election"], cap["pu_code"], inv.now(), "failed", str(e)[:300], int(cleared)))
                 db.commit(); n["failed"] += 1; continue
-            ch = checks(rec["values"], parties)
-            failed = [c for c in ch if c["status"] == "fails"]
+            if cfg.get("read_form_details", True):
+                try:
+                    rec["form"] = AI.form_details(cfg, env, open(path, "rb").read(), mime, list(parties) + ["TOTAL VALID VOTES", "REJECTED", "TOTAL USED", "ACCREDITED", "REGISTERED"])
+                except Exception as e:
+                    rec["form"] = {"error": str(e)[:300]}
+            ch = checks(rec["values"], parties, rec.get("form"), cap["pu_code"])
+            mismatch = identity_mismatch(ch)
+            failed = [c for c in ch if c["status"] == "fails" and c["check"] != IDENTITY]
             XC.register(db, d, cap["submission_id"], cap["election"], cap["pu_code"], f["sha256"], path, max_bits, {k: v.get("FIGURE") for k, v in rec["values"].items()})
             reused = cap["submission_id"] in AG.quarantined(db)
-            pub = 1 if (cleared and failed and not reused and not AG.halted(d)) else 0
+            pub = 1 if (cleared and failed and not reused and not mismatch and not AG.halted(d)) else 0
             db.execute("INSERT INTO ai_form_reads(submission_id,file_sha256,election,pu_code,read_at,status,record,checks,cleared,published) VALUES(?,?,?,?,?,?,?,?,?,?)",
                        (cap["submission_id"], f["sha256"], cap["election"], cap["pu_code"], inv.now(), "read", json.dumps(rec), json.dumps(ch), int(cleared), pub))
             if pub:
                 models = ", ".join(x["model"] for x in rec["readers"]) + ((" (tie-break: %s)" % rec["arbiter"]["model"]) if rec["arbiter"] else "")
                 for c in failed:
                     det = c.get("detail") or {}
-                    if det.get("proven_despite_unreadable") or c.get("proven_despite_unreadable"):
+                    if c["check"].startswith("figure and words agree"):
+                        what = "the figure reads %s and the words read %s" % tuple(c["values"])
+                    elif det.get("proven_despite_unreadable") or c.get("proven_despite_unreadable"):
                         what = "cannot be satisfied by any reading of the unclear digits (gap at least %s)" % (det.get("gap_at_least") or c.get("gap_at_least"))
                     elif det:
                         what = "parts %s, total %s, difference %+d" % (det.get("sum"), det.get("total"), det.get("gap", 0))

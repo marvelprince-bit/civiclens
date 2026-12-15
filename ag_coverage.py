@@ -56,8 +56,9 @@ def draw(units, size, seed):
     return out
 
 
-def _failed(values, parties):
-    return any(c["status"] == "fails" for c in AR.checks({k: {"FIGURE": v} for k, v in values.items()}, parties))
+def _failed(r, parties):
+    form = {"words": r.get("words") or {}, "parties_printed": r.get("parties_printed") or []}
+    return any(c["status"] == "fails" for c in AR.checks({k: {"FIGURE": v} for k, v in r["values"].items()}, parties, form))
 
 
 def coverage(d, db, env):
@@ -89,7 +90,7 @@ def coverage(d, db, env):
         for r in A.readings(db, el):
             reads.setdefault(r["pu_code"], []).append(r)
         def failed_unit(code):
-            return any(_failed(r["values"], parties) for r in reads[code])
+            return any(_failed(r, parties) for r in reads[code])
         s_read = [u for u in sample if u in reads]
         s_fail = [u for u in s_read if failed_unit(u)]
         o_read = [u for u in reads if u not in sample and u in units]
@@ -123,4 +124,6 @@ def coverage(d, db, env):
                       "95%% range %.1f%% to %.1f%%. Because the units were drawn at random, this rate describes the units in INEC's list as a whole, within that range. "
                       "Counts of checks, not of votes; %s." % (el, len(s_read), len(s_fail), 100.0 * len(s_fail) / len(s_read), 100 * lo, 100 * hi, A.NOT_CAUSE))
         summary[el] = {"units": len(units), "photographed": res["units_photographed"], "sample_read": len(s_read), "sample_failed": len(s_fail)}
+    import contests
+    contests.write(d)
     return summary

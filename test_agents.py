@@ -18,6 +18,7 @@ import triage
 
 IMG = {}       # model -> fn(keys, sha) -> cells           (image reads)
 TXT = {}       # model -> fn(prompt) -> text                (text-only calls)
+FORM = {}      # model -> fn(image sha) -> form-details answer
 POSTS = []     # (auth header, body) received on the fake X endpoint
 XKEYS = {"api_key": "ck", "api_secret": "cs", "token": "tk", "token_secret": "ts"}
 PARTIES = ["APC", "LP", "PDP"]
@@ -55,6 +56,11 @@ class Fake(http.server.BaseHTTPRequestHandler):
                     content = TXT[model](txt)
                 else:
                     sha = hashlib.sha256(base64.b64decode(imgs[0].split(",", 1)[1])).hexdigest()
+                    if "parties_printed" in txt:
+                        content = json.dumps(FORM.get(model, lambda s: {"pu_code": "", "parties_printed": [], "words": {}})(sha))
+                        out = json.dumps({"choices": [{"message": {"content": content}}], "usage": {"prompt_tokens": 1, "completion_tokens": 1}}).encode()
+                        self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
+                        return
                     m = re.search(r"these \d+ keys: (.*)$", txt.strip(), re.S) or re.search(r"exactly as written:\n(.*?)\n", txt, re.S)
                     keys = [k.strip() for k in m.group(1).split(", ")]
                     content = json.dumps({"cells": IMG[model](keys, sha)})
@@ -95,7 +101,7 @@ class Base(unittest.TestCase):
         return {"name": name, "kind": "openai", "model": model, "url": self.url, "accept_images": True}
 
     def setUp(self):
-        IMG.clear(); TXT.clear(); POSTS.clear()
+        IMG.clear(); TXT.clear(); POSTS.clear(); FORM.clear()
         os.environ["CIVICLENS_FAST"] = "1"
         self.d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, self.d, True)
         self.env = {CP.KEY_ENV: "5a" * 32, M.ENV: "6b" * 32}
@@ -209,6 +215,85 @@ class Reuse(Base):
         self.assertIn(a, q); self.assertIn(b, q)
         st = {(r[0], r[1]): r[2] for r in self.db().execute("SELECT sid_a, sid_b, status FROM photo_near")}
         self.assertTrue(any(v.startswith("cleared") for k, v in st.items() if c in k), st)
+
+
+class FormDetails(Base):
+    def details(self, pu="", parties=("APC", "LP", "PDP"), words=None, b_words=None):
+        FORM["model-a"] = lambda sha: {"pu_code": pu, "parties_printed": list(parties), "words": words or {}}
+        FORM["model-b"] = lambda sha: {"pu_code": pu, "parties_printed": list(parties), "words": b_words if b_words is not None else (words or {})}
+
+    def test_figures_against_words(self):
+        self.gate()
+        self.details(pu="13/2/3/1", words={"APC": "Two hundred and ten only", "LP": "eighty", "TOTAL VALID VOTES": "two hundred and forty"})
+        self.cap("13/02/03/001", png(1), form())
+        self.read()
+        lines = [p["text"] for p in self.published("ai-reader")]
+        self.assertEqual(len(lines), 1, lines)
+        self.assertIn("figure and words agree for APC", lines[0]); self.assertIn("the figure reads 120 and the words read 210", lines[0])
+        rec = AR.show(self.d, 1)[0]
+        st = {c["check"]: c["status"] for c in rec["checks"]}
+        self.assertEqual(st["figure and words agree for LP"], "passes"); self.assertEqual(st[AR.IDENTITY], "passes")
+
+    def test_unclear_digit_and_reader_disagreement_are_not_findings(self):
+        self.gate()
+        self.details(words={"APC": "one hundred and twenty"}, b_words={"APC": "one hundred and fifty"})
+        self.cap("13/02/03/001", png(1), dict(form(), APC="1?0"))
+        self.read()
+        self.assertEqual(self.published("ai-reader"), [])
+        self.details(words={"APC": "one hundred and twenty"})
+        self.cap("13/02/03/002", png(2), dict(form(), APC="1?0"))
+        self.read()
+        st = {c["check"]: c["status"] for c in AR.show(self.d, 2)[0]["checks"]}
+        self.assertEqual(st["figure and words agree for APC"], "undetermined")
+
+    def test_wrong_unit_on_the_form_publishes_nothing_and_is_left_out(self):
+        self.gate()
+        self.details(pu="13/02/03/009")
+        bad = form(); bad["TOTAL VALID VOTES"] = 1
+        self.cap("13/02/03/001", png(1), bad)
+        self.read()
+        self.assertEqual(self.published(), [])
+        self.assertEqual(A.readings(self.db()), [])
+
+    def test_a_party_missing_from_the_configuration_never_makes_a_false_sum_finding(self):
+        self.gate()
+        self.details(parties=("APC", "LP", "PDP", "XYZ"))
+        f = form(acc=400); f["TOTAL VALID VOTES"] = 300; f["TOTAL USED"] = 310         # XYZ's 60 votes are not in the configured list
+        self.cap("13/02/03/001", png(1), f)
+        self.read()
+        self.assertEqual(self.published(), [])
+        st = {c["check"]: c for c in AR.show(self.d, 1)[0]["checks"]}
+        self.assertEqual(st["party votes add up to total valid votes"]["status"], "undetermined"); self.assertIn("XYZ", st["party votes add up to total valid votes"]["why"])
+
+
+class Directory(Base):
+    def test_numbers_in_words(self):
+        import numwords as N
+        self.assertEqual(N.to_int("Three hundred and ten thousand, four hundred and sixty-eight only"), 310468)
+        self.assertEqual(N.to_int("Nil"), 0); self.assertEqual(N.to_int("fourty five"), 45); self.assertEqual(N.to_int("8,794,726"), 8794726)
+        for bad in ("two two", "twenty eleven", "thousand thousand", "five thousand six thousand", "banana", "", "sixty eight and a half"):
+            self.assertIsNone(N.to_int(bad), bad)
+
+    def test_contest_counts_and_pages(self):
+        import contests, unitpage
+        c = contests.counts()
+        self.assertEqual((c["presidential"], c["governorship"], c["senate"], c["house"], c["total_without_state_assembly"]), (1, 28, 109, 360, 498))
+        p = os.path.join(self.d, "c.csv")
+        open(p, "w").write("office,state,code,name\nstate_assembly,Benue,SC1,Gboko East\nsenate,Benue,BN-N,Benue North\nhouse,Nowhere,X,Y\n")
+        r = contests.load(self.d, p)
+        self.assertEqual((r["loaded"], r["refused"]), (2, 1)); self.assertIn("senate Benue: 1 loaded, 3 expected", r["count_differences"])
+        self.assertIn("498 contests", unitpage.contests_page(self.d))
+        self.gate()
+        s1, sha = self.cap("13/02/03/001", png(1), form(apc=120))
+        self.read()
+        db = self.db(); db.executescript(results.RSCHEMA + pulist.SCHEMA)
+        db.execute("INSERT INTO pu_snapshots VALUES('s1','pres2027','list','t','t','',NULL,1)")
+        db.execute("INSERT INTO pu_list VALUES('s1','13/02/03/001','Benue','Gboko','Ward <A>','unit',900)"); db.commit()
+        h = unitpage.unit_page(self.d, "13/02/03/001")
+        self.assertIn("Ward &lt;A&gt;", h); self.assertIn("Witness photos held: 1", h); self.assertIn("<td>120</td>", h)
+        self.assertIn("not look like", unitpage.unit_page(self.d, "<script>"))
+        self.gate(False)
+        self.assertNotIn("<td>120</td>", unitpage.unit_page(self.d, "13/02/03/001"))
 
 
 class Cross(Base):
@@ -494,6 +579,8 @@ class EndToEnd(Base):
         self.assertFalse([x for x in os.listdir(os.path.dirname(os.path.join(self.d, idx[0]["pack_folder"]))) if x.endswith(".building")])
         log = self.changelog().lower()
         self.assertIn(b"public records", urllib.request.urlopen(base + "/records").read())
+        self.assertIn(b"Polling unit 13/02/03/001", urllib.request.urlopen(base + "/unit?code=13/02/03/001").read())
+        self.assertIn(b"498 contests", urllib.request.urlopen(base + "/contests").read())
         self.assertIn(b"accuracy_gate_passed", urllib.request.urlopen(base + "/public/agents/status.json").read())
         for bad in ("/public/../ledger.sqlite", "/public/%2e%2e/sources.json", "/public/.x.json", "/public/agents/../../sources.json"):
             with self.assertRaises(urllib.error.HTTPError):

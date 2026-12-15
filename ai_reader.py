@@ -285,3 +285,50 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+# ------------------------------------------------------------------ second pass: what the form says about itself
+FORM_PROMPT = """You are reading a photographed Nigerian polling unit result form (EC8A). Copy exactly what is written or printed; never compute, never correct.
+Answer with JSON only, in this shape:
+{{"pu_code": "the polling unit code written or printed on the form (digits and slashes), or empty if you cannot read it",
+  "parties_printed": ["every party acronym printed in the party column, top to bottom"],
+  "words": {{"ROW": "the number written in WORDS for this row, exactly as written, or empty"}}}}
+Give "words" for these rows (use the row names as keys): {rows}
+"""
+
+
+def _form_json(raw):
+    m = re.search(r"\{.*\}", raw, re.S)
+    require(m is not None, "no JSON in the model's answer")
+    j = json.loads(m.group(0))
+    require(isinstance(j, dict), "answer is not an object")
+    return j
+
+
+def _code(s):
+    parts = re.findall(r"\d+", str(s or ""))
+    return tuple(int(p) for p in parts) if len(parts) == 4 else None
+
+
+def form_details(cfg, env, image, mime, rows):
+    """Both readers, blind, read the unit code, the printed party list and the figures in words. Words are turned into numbers here (numwords), not by a model.
+    Kept: the unit code if both read the same; a word value if both readings convert to the same number. Parties: the union of both lists (to detect a party the
+    configuration does not know, which would otherwise make the party sum look short)."""
+    import numwords
+    (r1, r2), _ = providers_from(cfg, env)
+    prompt = FORM_PROMPT.format(rows=", ".join(rows))
+    got = []
+    for p in (r1, r2):
+        raw, _, _ = p.call(image, mime, prompt, max_tokens=4000)
+        j = _form_json(raw)
+        got.append({"model": p.model, "raw": raw, "pu_code": _code(j.get("pu_code")), "parties": [str(x).strip().upper() for x in (j.get("parties_printed") or []) if str(x).strip()],
+                    "words": {str(k).strip().upper(): str(v) for k, v in (j.get("words") or {}).items() if v not in (None, "")}})
+    a, b = got
+    words = {}
+    for row in rows:
+        wa, wb = numwords.to_int(a["words"].get(row)), numwords.to_int(b["words"].get(row))
+        if wa is not None and wa == wb:
+            words[row] = wa
+    return {"pu_code": "/".join(str(x) for x in a["pu_code"]) if a["pu_code"] and a["pu_code"] == b["pu_code"] else None,
+            "parties_printed": sorted(set(a["parties"]) | set(b["parties"])), "words": words, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+            "readers": [{"model": x["model"], "raw": x["raw"]} for x in got]}

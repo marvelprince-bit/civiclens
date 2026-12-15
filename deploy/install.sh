@@ -66,7 +66,7 @@ echo "== settings"
 if [ ! -f "$DATA/sources.json" ]; then
   cat > "$DATA/sources.json" <<JSON
 {"publisher": "CivicLens", "sources": [],
- "capture": {"elections": {"pres2027": "Presidential and National Assembly elections", "gov2027": "Governorship and State Assembly elections"},
+ "capture": {"elections": {"pres2027": "Presidential (16 Jan 2027)", "sen2027": "Senate (16 Jan 2027)", "rep2027": "House of Representatives (16 Jan 2027)", "gov2027": "Governorship (6 Feb 2027)", "sha2027": "State House of Assembly (6 Feb 2027)"},
              "trust_proxy": true}}
 JSON
   chown civiclens:civiclens "$DATA/sources.json"

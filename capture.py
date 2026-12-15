@@ -51,7 +51,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "capture_static")
 KEY_ENV = "CIVICLENS_RECEIPT_KEY"
 DEFAULTS = {
-    "elections": {"pres2027": "Presidential and National Assembly elections", "gov2027": "Governorship and State Assembly elections"},
+    "elections": {"pres2027": "Presidential (16 Jan 2027)", "sen2027": "Senate (16 Jan 2027)", "rep2027": "House of Representatives (16 Jan 2027)", "gov2027": "Governorship (6 Feb 2027)", "sha2027": "State House of Assembly (6 Feb 2027)"},
     "max_photos": 5, "max_photo_mb": 30, "max_video_mb": 250,
     "max_submissions_per_ip_per_day": 40, "max_upload_mb_per_ip_per_day": 1500, "max_challenges_per_ip_per_day": 30, "max_claims_per_ip_per_day": 30,
     "seal_every_seconds": 60, "checkpoint_every_seconds": 600, "staging_hours": 72, "slots": 32,
@@ -515,6 +515,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif path == "/healthz":
             self.send(200, b"ok", "text/plain")
             return
+        elif path in ("/unit", "/contests"):
+            import unitpage
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            body = unitpage.unit_page(self.server.d, (q.get("code") or [""])[0][:40]) if path == "/unit" else unitpage.contests_page(self.server.d)
+            self.send(200, body.encode(), "text/html; charset=utf-8")
+            return
         elif path in ("/records", "/records/"):
             self.send(200, records_page(self.server.d).encode(), "text/html; charset=utf-8")
             return
@@ -627,7 +633,7 @@ def records_page(d, limit=300):
             "<style>body{font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:14px;color:#17201b}h1{font-size:20px}li{margin:0 0 12px}.k{font-weight:600;color:#0b5d3b}"
             ".t{color:#5b665f;font-size:13px}ul{padding-left:18px}</style></head><body><h1>CivicLens public records</h1>"
             "<p>Every line published automatically, newest first. Each is arithmetic or a comparison, not a statement about cause. The signed history: %s. "
-            "To challenge a reading or check a circulating result sheet: <a href='/check'>/check</a>.</p><ul>%s</ul></body></html>" % (links, items or "<li>Nothing published yet.</li>"))
+            "To challenge a reading or check a circulating result sheet: <a href='/check'>/check</a>. Your polling unit: <a href='/unit'>/unit</a>. 2027 contests: <a href='/contests'>/contests</a>.</p><ul>%s</ul></body></html>" % (links, items or "<li>Nothing published yet.</li>"))
 
 
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
