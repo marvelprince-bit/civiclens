@@ -1,0 +1,44 @@
+test_acquisition (test_v19.V19.test_acquisition) ... ok
+test_archive_search_and_reopen (test_v19.V19.test_archive_search_and_reopen) ... ok
+test_campaign (test_v19.V19.test_campaign) ... ok
+test_currency (test_v19.V19.test_currency) ... ok
+test_dashboard_optout (test_v19.V19.test_dashboard_optout) ... ok
+test_graph_conflict (test_v19.V19.test_graph_conflict) ... ok
+test_graph_replays (test_v19.V19.test_graph_replays) ... ok
+test_procurement (test_v19.V19.test_procurement) ... ok
+test_procurement_conflict (test_v19.V19.test_procurement_conflict) ... ok
+test_strict_counts (test_v19.V19.test_strict_counts) ... ok
+test_cells_file_keeps_unexplained_rows (test_explain.T.test_cells_file_keeps_unexplained_rows) ... ok
+test_each_ordinary_pattern (test_explain.T.test_each_ordinary_pattern) ... ok
+test_gaps_with_no_simple_pattern_have_no_explanation_and_are_kept (test_explain.T.test_gaps_with_no_simple_pattern_have_no_explanation_and_are_kept) ... ok
+test_spaced_thousands_with_a_different_digit_is_still_compared (test_explain.T.test_spaced_thousands_with_a_different_digit_is_still_compared) ... ok
+test_archive_reopen_and_tamper (test_finance_archive.Archive.test_archive_reopen_and_tamper) ... ok
+test_council_preserves_invalid_and_omitted (test_finance_archive.Archive.test_council_preserves_invalid_and_omitted) ... ok
+test_conflict_abstain (test_finance_archive.Finance.test_conflict_abstain) ... ok
+test_csv_import (test_finance_archive.Finance.test_csv_import) ... ok
+test_dashboard (test_finance_archive.Finance.test_dashboard) ... ok
+test_determinations_do_not_overlap (test_finance_archive.Finance.test_determinations_do_not_overlap) ... ok
+test_historical (test_finance_archive.Finance.test_historical) ... ok
+test_no_double_count_and_scenario (test_finance_archive.Finance.test_no_double_count_and_scenario) ... ok
+test_reject_floats_negative_currency (test_finance_archive.Finance.test_reject_floats_negative_currency) ... ok
+test_conflict (test_fund_trace.TestFundTrace.test_conflict) ... ok
+test_duplicate (test_fund_trace.TestFundTrace.test_duplicate) ... ok
+test_duplicate_identity (test_fund_trace.TestFundTrace.test_duplicate_identity) ... ok
+test_link (test_fund_trace.TestFundTrace.test_link) ... ok
+test_missing_link (test_fund_trace.TestFundTrace.test_missing_link) ... ok
+test_overallocation (test_fund_trace.TestFundTrace.test_overallocation) ... ok
+test_real (test_fund_trace.TestFundTrace.test_real) ... ok
+test_wrong_fund (test_fund_trace.TestFundTrace.test_wrong_fund) ... ok
+test_ai_cannot_close_or_drop (test_v17.V17.test_ai_cannot_close_or_drop) ... ok
+test_cross_certificate_mismatch (test_v17.V17.test_cross_certificate_mismatch) ... ok
+test_dashboard_optout (test_v17.V17.test_dashboard_optout) ... ok
+test_public_summary_no_private_case_data (test_v17.V17.test_public_summary_no_private_case_data) ... ok
+test_replay_and_coverage (test_v17.V17.test_replay_and_coverage) ... ok
+test_stale_and_duplicate_proposals (test_v17.V17.test_stale_and_duplicate_proposals) ... ok
+test_tamper_and_rehash (test_v17.V17.test_tamper_and_rehash) ... ok
+test_text_cap (test_v17.V17.test_text_cap) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 2.353s
+
+OK

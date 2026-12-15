@@ -1,0 +1,2633 @@
+{
+  "schema": "civiclens.integrity.v1",
+  "input": {
+    "schema": "civiclens.integrity.v1",
+    "scope": "INEC 2023 general election report Table 8.13 (all 36 states and FCT); PVC collection documentary accounting",
+    "roster_complete": true,
+    "sources": [
+      {
+        "id": "table",
+        "origin": "INEC 2023 general election report",
+        "url": "https://wp1.inecnigeria.org/wp-content/uploads/2024/02/2023-GENERAL-ELECTION-REPORT-1.pdf",
+        "locator": "Printed pages 117–118; Table 8.13",
+        "note": "Manually transcribed from indexed PDF text; screenshot unavailable; PDF bytes not archived."
+      },
+      {
+        "id": "prose",
+        "origin": "INEC 2023 general election report",
+        "url": "https://wp1.inecnigeria.org/wp-content/uploads/2024/02/2023-GENERAL-ELECTION-REPORT-1.pdf",
+        "locator": "Printed page 117; prose preceding Table 8.13",
+        "note": "Same underlying report, not independent evidence."
+      }
+    ],
+    "units": [
+      {
+        "id": "Abia"
+      },
+      {
+        "id": "Adamawa"
+      },
+      {
+        "id": "Akwa Ibom"
+      },
+      {
+        "id": "Anambra"
+      },
+      {
+        "id": "Bauchi"
+      },
+      {
+        "id": "Bayelsa"
+      },
+      {
+        "id": "Benue"
+      },
+      {
+        "id": "Borno"
+      },
+      {
+        "id": "Cross River"
+      },
+      {
+        "id": "Delta"
+      },
+      {
+        "id": "Ebonyi"
+      },
+      {
+        "id": "Edo"
+      },
+      {
+        "id": "Ekiti"
+      },
+      {
+        "id": "Enugu"
+      },
+      {
+        "id": "Gombe"
+      },
+      {
+        "id": "Imo"
+      },
+      {
+        "id": "Jigawa"
+      },
+      {
+        "id": "Kaduna"
+      },
+      {
+        "id": "Kano"
+      },
+      {
+        "id": "Katsina"
+      },
+      {
+        "id": "Kebbi"
+      },
+      {
+        "id": "Kogi"
+      },
+      {
+        "id": "Kwara"
+      },
+      {
+        "id": "Lagos"
+      },
+      {
+        "id": "Nasarawa"
+      },
+      {
+        "id": "Niger"
+      },
+      {
+        "id": "Ogun"
+      },
+      {
+        "id": "Ondo"
+      },
+      {
+        "id": "Osun"
+      },
+      {
+        "id": "Oyo"
+      },
+      {
+        "id": "Plateau"
+      },
+      {
+        "id": "Rivers"
+      },
+      {
+        "id": "Sokoto"
+      },
+      {
+        "id": "Taraba"
+      },
+      {
+        "id": "Yobe"
+      },
+      {
+        "id": "Zamfara"
+      },
+      {
+        "id": "FCT"
+      }
+    ],
+    "metrics": [
+      "registered",
+      "collected_pvcs"
+    ],
+    "observations": [
+      {
+        "unit": "Abia",
+        "metric": "registered",
+        "value": 2120808,
+        "source": "table"
+      },
+      {
+        "unit": "Abia",
+        "metric": "collected_pvcs",
+        "value": 1949197,
+        "source": "table"
+      },
+      {
+        "unit": "Adamawa",
+        "metric": "registered",
+        "value": 2196566,
+        "source": "table"
+      },
+      {
+        "unit": "Adamawa",
+        "metric": "collected_pvcs",
+        "value": 1970650,
+        "source": "table"
+      },
+      {
+        "unit": "Akwa Ibom",
+        "metric": "registered",
+        "value": 2357418,
+        "source": "table"
+      },
+      {
+        "unit": "Akwa Ibom",
+        "metric": "collected_pvcs",
+        "value": 2198628,
+        "source": "table"
+      },
+      {
+        "unit": "Anambra",
+        "metric": "registered",
+        "value": 2656437,
+        "source": "table"
+      },
+      {
+        "unit": "Anambra",
+        "metric": "collected_pvcs",
+        "value": 2624764,
+        "source": "table"
+      },
+      {
+        "unit": "Bauchi",
+        "metric": "registered",
+        "value": 2749268,
+        "source": "table"
+      },
+      {
+        "unit": "Bauchi",
+        "metric": "collected_pvcs",
+        "value": 2721780,
+        "source": "table"
+      },
+      {
+        "unit": "Bayelsa",
+        "metric": "registered",
+        "value": 1056862,
+        "source": "table"
+      },
+      {
+        "unit": "Bayelsa",
+        "metric": "collected_pvcs",
+        "value": 1009895,
+        "source": "table"
+      },
+      {
+        "unit": "Benue",
+        "metric": "registered",
+        "value": 2777727,
+        "source": "table"
+      },
+      {
+        "unit": "Benue",
+        "metric": "collected_pvcs",
+        "value": 2607141,
+        "source": "table"
+      },
+      {
+        "unit": "Borno",
+        "metric": "registered",
+        "value": 2513281,
+        "source": "table"
+      },
+      {
+        "unit": "Borno",
+        "metric": "collected_pvcs",
+        "value": 2447209,
+        "source": "table"
+      },
+      {
+        "unit": "Cross River",
+        "metric": "registered",
+        "value": 1766466,
+        "source": "table"
+      },
+      {
+        "unit": "Cross River",
+        "metric": "collected_pvcs",
+        "value": 1672810,
+        "source": "table"
+      },
+      {
+        "unit": "Delta",
+        "metric": "registered",
+        "value": 3221697,
+        "source": "table"
+      },
+      {
+        "unit": "Delta",
+        "metric": "collected_pvcs",
+        "value": 2989514,
+        "source": "table"
+      },
+      {
+        "unit": "Ebonyi",
+        "metric": "registered",
+        "value": 1597646,
+        "source": "table"
+      },
+      {
+        "unit": "Ebonyi",
+        "metric": "collected_pvcs",
+        "value": 1551795,
+        "source": "table"
+      },
+      {
+        "unit": "Edo",
+        "metric": "registered",
+        "value": 2501081,
+        "source": "table"
+      },
+      {
+        "unit": "Edo",
+        "metric": "collected_pvcs",
+        "value": 2128288,
+        "source": "table"
+      },
+      {
+        "unit": "Ekiti",
+        "metric": "registered",
+        "value": 987647,
+        "source": "table"
+      },
+      {
+        "unit": "Ekiti",
+        "metric": "collected_pvcs",
+        "value": 958052,
+        "source": "table"
+      },
+      {
+        "unit": "Enugu",
+        "metric": "registered",
+        "value": 2112793,
+        "source": "table"
+      },
+      {
+        "unit": "Enugu",
+        "metric": "collected_pvcs",
+        "value": 1995389,
+        "source": "table"
+      },
+      {
+        "unit": "Gombe",
+        "metric": "registered",
+        "value": 1575794,
+        "source": "table"
+      },
+      {
+        "unit": "Gombe",
+        "metric": "collected_pvcs",
+        "value": 1534954,
+        "source": "table"
+      },
+      {
+        "unit": "Imo",
+        "metric": "registered",
+        "value": 2419922,
+        "source": "table"
+      },
+      {
+        "unit": "Imo",
+        "metric": "collected_pvcs",
+        "value": 2280339,
+        "source": "table"
+      },
+      {
+        "unit": "Jigawa",
+        "metric": "registered",
+        "value": 2351298,
+        "source": "table"
+      },
+      {
+        "unit": "Jigawa",
+        "metric": "collected_pvcs",
+        "value": 2298365,
+        "source": "table"
+      },
+      {
+        "unit": "Kaduna",
+        "metric": "registered",
+        "value": 4335208,
+        "source": "table"
+      },
+      {
+        "unit": "Kaduna",
+        "metric": "collected_pvcs",
+        "value": 4164473,
+        "source": "table"
+      },
+      {
+        "unit": "Kano",
+        "metric": "registered",
+        "value": 5921370,
+        "source": "table"
+      },
+      {
+        "unit": "Kano",
+        "metric": "collected_pvcs",
+        "value": 5594193,
+        "source": "table"
+      },
+      {
+        "unit": "Katsina",
+        "metric": "registered",
+        "value": 3516719,
+        "source": "table"
+      },
+      {
+        "unit": "Katsina",
+        "metric": "collected_pvcs",
+        "value": 3459945,
+        "source": "table"
+      },
+      {
+        "unit": "Kebbi",
+        "metric": "registered",
+        "value": 2032041,
+        "source": "table"
+      },
+      {
+        "unit": "Kebbi",
+        "metric": "collected_pvcs",
+        "value": 1980171,
+        "source": "table"
+      },
+      {
+        "unit": "Kogi",
+        "metric": "registered",
+        "value": 1932654,
+        "source": "table"
+      },
+      {
+        "unit": "Kogi",
+        "metric": "collected_pvcs",
+        "value": 1813741,
+        "source": "table"
+      },
+      {
+        "unit": "Kwara",
+        "metric": "registered",
+        "value": 1695927,
+        "source": "table"
+      },
+      {
+        "unit": "Kwara",
+        "metric": "collected_pvcs",
+        "value": 1537275,
+        "source": "table"
+      },
+      {
+        "unit": "Lagos",
+        "metric": "registered",
+        "value": 7060195,
+        "source": "table"
+      },
+      {
+        "unit": "Lagos",
+        "metric": "collected_pvcs",
+        "value": 6214970,
+        "source": "table"
+      },
+      {
+        "unit": "Nasarawa",
+        "metric": "registered",
+        "value": 1899244,
+        "source": "table"
+      },
+      {
+        "unit": "Nasarawa",
+        "metric": "collected_pvcs",
+        "value": 1847752,
+        "source": "table"
+      },
+      {
+        "unit": "Niger",
+        "metric": "registered",
+        "value": 2698344,
+        "source": "table"
+      },
+      {
+        "unit": "Niger",
+        "metric": "collected_pvcs",
+        "value": 2633728,
+        "source": "table"
+      },
+      {
+        "unit": "Ogun",
+        "metric": "registered",
+        "value": 2688305,
+        "source": "table"
+      },
+      {
+        "unit": "Ogun",
+        "metric": "collected_pvcs",
+        "value": 2278063,
+        "source": "table"
+      },
+      {
+        "unit": "Ondo",
+        "metric": "registered",
+        "value": 1991344,
+        "source": "table"
+      },
+      {
+        "unit": "Ondo",
+        "metric": "collected_pvcs",
+        "value": 1729641,
+        "source": "table"
+      },
+      {
+        "unit": "Osun",
+        "metric": "registered",
+        "value": 1954800,
+        "source": "table"
+      },
+      {
+        "unit": "Osun",
+        "metric": "collected_pvcs",
+        "value": 1594066,
+        "source": "table"
+      },
+      {
+        "unit": "Oyo",
+        "metric": "registered",
+        "value": 3276675,
+        "source": "table"
+      },
+      {
+        "unit": "Oyo",
+        "metric": "collected_pvcs",
+        "value": 2761421,
+        "source": "table"
+      },
+      {
+        "unit": "Plateau",
+        "metric": "registered",
+        "value": 2789528,
+        "source": "table"
+      },
+      {
+        "unit": "Plateau",
+        "metric": "collected_pvcs",
+        "value": 2687533,
+        "source": "table"
+      },
+      {
+        "unit": "Rivers",
+        "metric": "registered",
+        "value": 3537190,
+        "source": "table"
+      },
+      {
+        "unit": "Rivers",
+        "metric": "collected_pvcs",
+        "value": 3285785,
+        "source": "table"
+      },
+      {
+        "unit": "Sokoto",
+        "metric": "registered",
+        "value": 2172056,
+        "source": "table"
+      },
+      {
+        "unit": "Sokoto",
+        "metric": "collected_pvcs",
+        "value": 2097798,
+        "source": "table"
+      },
+      {
+        "unit": "Taraba",
+        "metric": "registered",
+        "value": 2022374,
+        "source": "table"
+      },
+      {
+        "unit": "Taraba",
+        "metric": "collected_pvcs",
+        "value": 1825325,
+        "source": "table"
+      },
+      {
+        "unit": "Yobe",
+        "metric": "registered",
+        "value": 1485146,
+        "source": "table"
+      },
+      {
+        "unit": "Yobe",
+        "metric": "collected_pvcs",
+        "value": 1437851,
+        "source": "table"
+      },
+      {
+        "unit": "Zamfara",
+        "metric": "registered",
+        "value": 1926870,
+        "source": "table"
+      },
+      {
+        "unit": "Zamfara",
+        "metric": "collected_pvcs",
+        "value": 1850055,
+        "source": "table"
+      },
+      {
+        "unit": "FCT",
+        "metric": "registered",
+        "value": 1570307,
+        "source": "table"
+      },
+      {
+        "unit": "FCT",
+        "metric": "collected_pvcs",
+        "value": 1476451,
+        "source": "table"
+      }
+    ],
+    "checks": [
+      {
+        "id": "Abia:pct",
+        "unit": "Abia",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 92
+      },
+      {
+        "id": "Abia:cap",
+        "unit": "Abia",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Adamawa:pct",
+        "unit": "Adamawa",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 90
+      },
+      {
+        "id": "Adamawa:cap",
+        "unit": "Adamawa",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Akwa Ibom:pct",
+        "unit": "Akwa Ibom",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 93
+      },
+      {
+        "id": "Akwa Ibom:cap",
+        "unit": "Akwa Ibom",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Anambra:pct",
+        "unit": "Anambra",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 99
+      },
+      {
+        "id": "Anambra:cap",
+        "unit": "Anambra",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Bauchi:pct",
+        "unit": "Bauchi",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 99
+      },
+      {
+        "id": "Bauchi:cap",
+        "unit": "Bauchi",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Bayelsa:pct",
+        "unit": "Bayelsa",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 96
+      },
+      {
+        "id": "Bayelsa:cap",
+        "unit": "Bayelsa",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Benue:pct",
+        "unit": "Benue",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 94
+      },
+      {
+        "id": "Benue:cap",
+        "unit": "Benue",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Borno:pct",
+        "unit": "Borno",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 97
+      },
+      {
+        "id": "Borno:cap",
+        "unit": "Borno",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Cross River:pct",
+        "unit": "Cross River",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 95
+      },
+      {
+        "id": "Cross River:cap",
+        "unit": "Cross River",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Delta:pct",
+        "unit": "Delta",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 93
+      },
+      {
+        "id": "Delta:cap",
+        "unit": "Delta",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Ebonyi:pct",
+        "unit": "Ebonyi",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 97
+      },
+      {
+        "id": "Ebonyi:cap",
+        "unit": "Ebonyi",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Edo:pct",
+        "unit": "Edo",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 85
+      },
+      {
+        "id": "Edo:cap",
+        "unit": "Edo",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Ekiti:pct",
+        "unit": "Ekiti",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 97
+      },
+      {
+        "id": "Ekiti:cap",
+        "unit": "Ekiti",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Enugu:pct",
+        "unit": "Enugu",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 94
+      },
+      {
+        "id": "Enugu:cap",
+        "unit": "Enugu",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Gombe:pct",
+        "unit": "Gombe",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 97
+      },
+      {
+        "id": "Gombe:cap",
+        "unit": "Gombe",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Imo:pct",
+        "unit": "Imo",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 94
+      },
+      {
+        "id": "Imo:cap",
+        "unit": "Imo",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Jigawa:pct",
+        "unit": "Jigawa",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 98
+      },
+      {
+        "id": "Jigawa:cap",
+        "unit": "Jigawa",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Kaduna:pct",
+        "unit": "Kaduna",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 96
+      },
+      {
+        "id": "Kaduna:cap",
+        "unit": "Kaduna",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Kano:pct",
+        "unit": "Kano",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 94
+      },
+      {
+        "id": "Kano:cap",
+        "unit": "Kano",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Katsina:pct",
+        "unit": "Katsina",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 98
+      },
+      {
+        "id": "Katsina:cap",
+        "unit": "Katsina",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Kebbi:pct",
+        "unit": "Kebbi",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 97
+      },
+      {
+        "id": "Kebbi:cap",
+        "unit": "Kebbi",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Kogi:pct",
+        "unit": "Kogi",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 94
+      },
+      {
+        "id": "Kogi:cap",
+        "unit": "Kogi",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Kwara:pct",
+        "unit": "Kwara",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 91
+      },
+      {
+        "id": "Kwara:cap",
+        "unit": "Kwara",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Lagos:pct",
+        "unit": "Lagos",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 88
+      },
+      {
+        "id": "Lagos:cap",
+        "unit": "Lagos",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Nasarawa:pct",
+        "unit": "Nasarawa",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 97
+      },
+      {
+        "id": "Nasarawa:cap",
+        "unit": "Nasarawa",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Niger:pct",
+        "unit": "Niger",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 98
+      },
+      {
+        "id": "Niger:cap",
+        "unit": "Niger",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Ogun:pct",
+        "unit": "Ogun",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 85
+      },
+      {
+        "id": "Ogun:cap",
+        "unit": "Ogun",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Ondo:pct",
+        "unit": "Ondo",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 87
+      },
+      {
+        "id": "Ondo:cap",
+        "unit": "Ondo",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Osun:pct",
+        "unit": "Osun",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 82
+      },
+      {
+        "id": "Osun:cap",
+        "unit": "Osun",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Oyo:pct",
+        "unit": "Oyo",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 84
+      },
+      {
+        "id": "Oyo:cap",
+        "unit": "Oyo",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Plateau:pct",
+        "unit": "Plateau",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 96
+      },
+      {
+        "id": "Plateau:cap",
+        "unit": "Plateau",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Rivers:pct",
+        "unit": "Rivers",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 93
+      },
+      {
+        "id": "Rivers:cap",
+        "unit": "Rivers",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Sokoto:pct",
+        "unit": "Sokoto",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 97
+      },
+      {
+        "id": "Sokoto:cap",
+        "unit": "Sokoto",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Taraba:pct",
+        "unit": "Taraba",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 99
+      },
+      {
+        "id": "Taraba:cap",
+        "unit": "Taraba",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Yobe:pct",
+        "unit": "Yobe",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 97
+      },
+      {
+        "id": "Yobe:cap",
+        "unit": "Yobe",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "Zamfara:pct",
+        "unit": "Zamfara",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 96
+      },
+      {
+        "id": "Zamfara:cap",
+        "unit": "Zamfara",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      },
+      {
+        "id": "FCT:pct",
+        "unit": "FCT",
+        "op": "percent_eq",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "decimals": 0,
+        "reported_scaled": 94
+      },
+      {
+        "id": "FCT:cap",
+        "unit": "FCT",
+        "op": "le",
+        "inputs": [
+          "collected_pvcs",
+          "registered"
+        ]
+      }
+    ],
+    "totals": [
+      {
+        "metric": "registered",
+        "value": 93469008,
+        "source": "table"
+      },
+      {
+        "metric": "collected_pvcs",
+        "value": 87209007,
+        "source": "table"
+      },
+      {
+        "metric": "collected_pvcs",
+        "value": 87394106,
+        "source": "prose"
+      }
+    ]
+  },
+  "result": {
+    "scope": "INEC 2023 general election report Table 8.13 (all 36 states and FCT); PVC collection documentary accounting",
+    "roster_complete_declared": true,
+    "units": 37,
+    "declared_provenance_roots": {
+      "prose": [
+        "declared:INEC 2023 general election report"
+      ],
+      "table": [
+        "declared:INEC 2023 general election report"
+      ]
+    },
+    "aggregate_bounds": {
+      "collected_pvcs": {
+        "min": 87209007,
+        "max": 87209007,
+        "reported_exact_units": 37,
+        "missing_units": 0,
+        "conflicting_units": 0
+      },
+      "registered": {
+        "min": 93469008,
+        "max": 93469008,
+        "reported_exact_units": 37,
+        "missing_units": 0,
+        "conflicting_units": 0
+      }
+    },
+    "conflicts": [],
+    "reconciliations": [
+      {
+        "metric": "registered",
+        "source": "table",
+        "reported": 93469008,
+        "min": 93469008,
+        "max": 93469008,
+        "status": "arithmetic_reconciles"
+      },
+      {
+        "metric": "collected_pvcs",
+        "source": "table",
+        "reported": 87209007,
+        "min": 87209007,
+        "max": 87209007,
+        "status": "arithmetic_reconciles"
+      },
+      {
+        "metric": "collected_pvcs",
+        "source": "prose",
+        "reported": 87394106,
+        "min": 87209007,
+        "max": 87209007,
+        "status": "outside_conditional_bounds"
+      }
+    ],
+    "checks": [
+      {
+        "id": "Abia:pct",
+        "unit": "Abia",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1949197,
+          2120808
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 92,
+        "reported_scaled": 92,
+        "decimals": 0
+      },
+      {
+        "id": "Abia:cap",
+        "unit": "Abia",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1949197,
+          2120808
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1949197,
+        "reported_or_limit": 2120808
+      },
+      {
+        "id": "Adamawa:pct",
+        "unit": "Adamawa",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1970650,
+          2196566
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 90,
+        "reported_scaled": 90,
+        "decimals": 0
+      },
+      {
+        "id": "Adamawa:cap",
+        "unit": "Adamawa",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1970650,
+          2196566
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1970650,
+        "reported_or_limit": 2196566
+      },
+      {
+        "id": "Akwa Ibom:pct",
+        "unit": "Akwa Ibom",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2198628,
+          2357418
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 93,
+        "reported_scaled": 93,
+        "decimals": 0
+      },
+      {
+        "id": "Akwa Ibom:cap",
+        "unit": "Akwa Ibom",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2198628,
+          2357418
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 2198628,
+        "reported_or_limit": 2357418
+      },
+      {
+        "id": "Anambra:pct",
+        "unit": "Anambra",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2624764,
+          2656437
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 99,
+        "reported_scaled": 99,
+        "decimals": 0
+      },
+      {
+        "id": "Anambra:cap",
+        "unit": "Anambra",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2624764,
+          2656437
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 2624764,
+        "reported_or_limit": 2656437
+      },
+      {
+        "id": "Bauchi:pct",
+        "unit": "Bauchi",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2721780,
+          2749268
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 99,
+        "reported_scaled": 99,
+        "decimals": 0
+      },
+      {
+        "id": "Bauchi:cap",
+        "unit": "Bauchi",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2721780,
+          2749268
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 2721780,
+        "reported_or_limit": 2749268
+      },
+      {
+        "id": "Bayelsa:pct",
+        "unit": "Bayelsa",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1009895,
+          1056862
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 96,
+        "reported_scaled": 96,
+        "decimals": 0
+      },
+      {
+        "id": "Bayelsa:cap",
+        "unit": "Bayelsa",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1009895,
+          1056862
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1009895,
+        "reported_or_limit": 1056862
+      },
+      {
+        "id": "Benue:pct",
+        "unit": "Benue",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2607141,
+          2777727
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 94,
+        "reported_scaled": 94,
+        "decimals": 0
+      },
+      {
+        "id": "Benue:cap",
+        "unit": "Benue",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2607141,
+          2777727
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 2607141,
+        "reported_or_limit": 2777727
+      },
+      {
+        "id": "Borno:pct",
+        "unit": "Borno",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2447209,
+          2513281
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 97,
+        "reported_scaled": 97,
+        "decimals": 0
+      },
+      {
+        "id": "Borno:cap",
+        "unit": "Borno",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2447209,
+          2513281
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 2447209,
+        "reported_or_limit": 2513281
+      },
+      {
+        "id": "Cross River:pct",
+        "unit": "Cross River",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1672810,
+          1766466
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 95,
+        "reported_scaled": 95,
+        "decimals": 0
+      },
+      {
+        "id": "Cross River:cap",
+        "unit": "Cross River",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1672810,
+          1766466
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1672810,
+        "reported_or_limit": 1766466
+      },
+      {
+        "id": "Delta:pct",
+        "unit": "Delta",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2989514,
+          3221697
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 93,
+        "reported_scaled": 93,
+        "decimals": 0
+      },
+      {
+        "id": "Delta:cap",
+        "unit": "Delta",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2989514,
+          3221697
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 2989514,
+        "reported_or_limit": 3221697
+      },
+      {
+        "id": "Ebonyi:pct",
+        "unit": "Ebonyi",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1551795,
+          1597646
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 97,
+        "reported_scaled": 97,
+        "decimals": 0
+      },
+      {
+        "id": "Ebonyi:cap",
+        "unit": "Ebonyi",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1551795,
+          1597646
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1551795,
+        "reported_or_limit": 1597646
+      },
+      {
+        "id": "Edo:pct",
+        "unit": "Edo",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2128288,
+          2501081
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 85,
+        "reported_scaled": 85,
+        "decimals": 0
+      },
+      {
+        "id": "Edo:cap",
+        "unit": "Edo",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2128288,
+          2501081
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 2128288,
+        "reported_or_limit": 2501081
+      },
+      {
+        "id": "Ekiti:pct",
+        "unit": "Ekiti",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          958052,
+          987647
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 97,
+        "reported_scaled": 97,
+        "decimals": 0
+      },
+      {
+        "id": "Ekiti:cap",
+        "unit": "Ekiti",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          958052,
+          987647
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 958052,
+        "reported_or_limit": 987647
+      },
+      {
+        "id": "Enugu:pct",
+        "unit": "Enugu",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1995389,
+          2112793
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 94,
+        "reported_scaled": 94,
+        "decimals": 0
+      },
+      {
+        "id": "Enugu:cap",
+        "unit": "Enugu",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1995389,
+          2112793
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1995389,
+        "reported_or_limit": 2112793
+      },
+      {
+        "id": "Gombe:pct",
+        "unit": "Gombe",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1534954,
+          1575794
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 97,
+        "reported_scaled": 97,
+        "decimals": 0
+      },
+      {
+        "id": "Gombe:cap",
+        "unit": "Gombe",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1534954,
+          1575794
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1534954,
+        "reported_or_limit": 1575794
+      },
+      {
+        "id": "Imo:pct",
+        "unit": "Imo",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2280339,
+          2419922
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 94,
+        "reported_scaled": 94,
+        "decimals": 0
+      },
+      {
+        "id": "Imo:cap",
+        "unit": "Imo",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2280339,
+          2419922
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 2280339,
+        "reported_or_limit": 2419922
+      },
+      {
+        "id": "Jigawa:pct",
+        "unit": "Jigawa",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2298365,
+          2351298
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 98,
+        "reported_scaled": 98,
+        "decimals": 0
+      },
+      {
+        "id": "Jigawa:cap",
+        "unit": "Jigawa",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2298365,
+          2351298
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 2298365,
+        "reported_or_limit": 2351298
+      },
+      {
+        "id": "Kaduna:pct",
+        "unit": "Kaduna",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          4164473,
+          4335208
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 96,
+        "reported_scaled": 96,
+        "decimals": 0
+      },
+      {
+        "id": "Kaduna:cap",
+        "unit": "Kaduna",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          4164473,
+          4335208
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 4164473,
+        "reported_or_limit": 4335208
+      },
+      {
+        "id": "Kano:pct",
+        "unit": "Kano",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          5594193,
+          5921370
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 94,
+        "reported_scaled": 94,
+        "decimals": 0
+      },
+      {
+        "id": "Kano:cap",
+        "unit": "Kano",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          5594193,
+          5921370
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 5594193,
+        "reported_or_limit": 5921370
+      },
+      {
+        "id": "Katsina:pct",
+        "unit": "Katsina",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          3459945,
+          3516719
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 98,
+        "reported_scaled": 98,
+        "decimals": 0
+      },
+      {
+        "id": "Katsina:cap",
+        "unit": "Katsina",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          3459945,
+          3516719
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 3459945,
+        "reported_or_limit": 3516719
+      },
+      {
+        "id": "Kebbi:pct",
+        "unit": "Kebbi",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1980171,
+          2032041
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 97,
+        "reported_scaled": 97,
+        "decimals": 0
+      },
+      {
+        "id": "Kebbi:cap",
+        "unit": "Kebbi",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1980171,
+          2032041
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1980171,
+        "reported_or_limit": 2032041
+      },
+      {
+        "id": "Kogi:pct",
+        "unit": "Kogi",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1813741,
+          1932654
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 94,
+        "reported_scaled": 94,
+        "decimals": 0
+      },
+      {
+        "id": "Kogi:cap",
+        "unit": "Kogi",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1813741,
+          1932654
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1813741,
+        "reported_or_limit": 1932654
+      },
+      {
+        "id": "Kwara:pct",
+        "unit": "Kwara",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1537275,
+          1695927
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 91,
+        "reported_scaled": 91,
+        "decimals": 0
+      },
+      {
+        "id": "Kwara:cap",
+        "unit": "Kwara",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1537275,
+          1695927
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1537275,
+        "reported_or_limit": 1695927
+      },
+      {
+        "id": "Lagos:pct",
+        "unit": "Lagos",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          6214970,
+          7060195
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 88,
+        "reported_scaled": 88,
+        "decimals": 0
+      },
+      {
+        "id": "Lagos:cap",
+        "unit": "Lagos",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          6214970,
+          7060195
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 6214970,
+        "reported_or_limit": 7060195
+      },
+      {
+        "id": "Nasarawa:pct",
+        "unit": "Nasarawa",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1847752,
+          1899244
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 97,
+        "reported_scaled": 97,
+        "decimals": 0
+      },
+      {
+        "id": "Nasarawa:cap",
+        "unit": "Nasarawa",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1847752,
+          1899244
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1847752,
+        "reported_or_limit": 1899244
+      },
+      {
+        "id": "Niger:pct",
+        "unit": "Niger",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2633728,
+          2698344
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 98,
+        "reported_scaled": 98,
+        "decimals": 0
+      },
+      {
+        "id": "Niger:cap",
+        "unit": "Niger",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2633728,
+          2698344
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 2633728,
+        "reported_or_limit": 2698344
+      },
+      {
+        "id": "Ogun:pct",
+        "unit": "Ogun",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2278063,
+          2688305
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 85,
+        "reported_scaled": 85,
+        "decimals": 0
+      },
+      {
+        "id": "Ogun:cap",
+        "unit": "Ogun",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2278063,
+          2688305
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 2278063,
+        "reported_or_limit": 2688305
+      },
+      {
+        "id": "Ondo:pct",
+        "unit": "Ondo",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1729641,
+          1991344
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 87,
+        "reported_scaled": 87,
+        "decimals": 0
+      },
+      {
+        "id": "Ondo:cap",
+        "unit": "Ondo",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1729641,
+          1991344
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1729641,
+        "reported_or_limit": 1991344
+      },
+      {
+        "id": "Osun:pct",
+        "unit": "Osun",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1594066,
+          1954800
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 82,
+        "reported_scaled": 82,
+        "decimals": 0
+      },
+      {
+        "id": "Osun:cap",
+        "unit": "Osun",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1594066,
+          1954800
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1594066,
+        "reported_or_limit": 1954800
+      },
+      {
+        "id": "Oyo:pct",
+        "unit": "Oyo",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2761421,
+          3276675
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 84,
+        "reported_scaled": 84,
+        "decimals": 0
+      },
+      {
+        "id": "Oyo:cap",
+        "unit": "Oyo",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2761421,
+          3276675
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 2761421,
+        "reported_or_limit": 3276675
+      },
+      {
+        "id": "Plateau:pct",
+        "unit": "Plateau",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2687533,
+          2789528
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 96,
+        "reported_scaled": 96,
+        "decimals": 0
+      },
+      {
+        "id": "Plateau:cap",
+        "unit": "Plateau",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2687533,
+          2789528
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 2687533,
+        "reported_or_limit": 2789528
+      },
+      {
+        "id": "Rivers:pct",
+        "unit": "Rivers",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          3285785,
+          3537190
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 93,
+        "reported_scaled": 93,
+        "decimals": 0
+      },
+      {
+        "id": "Rivers:cap",
+        "unit": "Rivers",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          3285785,
+          3537190
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 3285785,
+        "reported_or_limit": 3537190
+      },
+      {
+        "id": "Sokoto:pct",
+        "unit": "Sokoto",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2097798,
+          2172056
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 97,
+        "reported_scaled": 97,
+        "decimals": 0
+      },
+      {
+        "id": "Sokoto:cap",
+        "unit": "Sokoto",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          2097798,
+          2172056
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 2097798,
+        "reported_or_limit": 2172056
+      },
+      {
+        "id": "Taraba:pct",
+        "unit": "Taraba",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1825325,
+          2022374
+        ],
+        "status": "documentary_inconsistency",
+        "computed_scaled": 90,
+        "reported_scaled": 99,
+        "decimals": 0
+      },
+      {
+        "id": "Taraba:cap",
+        "unit": "Taraba",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1825325,
+          2022374
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1825325,
+        "reported_or_limit": 2022374
+      },
+      {
+        "id": "Yobe:pct",
+        "unit": "Yobe",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1437851,
+          1485146
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 97,
+        "reported_scaled": 97,
+        "decimals": 0
+      },
+      {
+        "id": "Yobe:cap",
+        "unit": "Yobe",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1437851,
+          1485146
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1437851,
+        "reported_or_limit": 1485146
+      },
+      {
+        "id": "Zamfara:pct",
+        "unit": "Zamfara",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1850055,
+          1926870
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 96,
+        "reported_scaled": 96,
+        "decimals": 0
+      },
+      {
+        "id": "Zamfara:cap",
+        "unit": "Zamfara",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1850055,
+          1926870
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1850055,
+        "reported_or_limit": 1926870
+      },
+      {
+        "id": "FCT:pct",
+        "unit": "FCT",
+        "op": "percent_eq",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1476451,
+          1570307
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 94,
+        "reported_scaled": 94,
+        "decimals": 0
+      },
+      {
+        "id": "FCT:cap",
+        "unit": "FCT",
+        "op": "le",
+        "input_metrics": [
+          "collected_pvcs",
+          "registered"
+        ],
+        "operands": [
+          1476451,
+          1570307
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 1476451,
+        "reported_or_limit": 1570307
+      }
+    ],
+    "limitations": [
+      "All conclusions are conditional on supplied records, scope, units and assumptions.",
+      "Provenance roots are declared, not authenticated. Distinct roots do not prove independent acquisition.",
+      "A digest proves content consistency only; externally retained digests are required to detect wholesale replacement.",
+      "Missing or conflicting observations are unknown, never assumed zero.",
+      "No conclusion about intent, electoral outcome, legal compliance or physical ballots is made."
+    ]
+  },
+  "sha256": "287c0fdf4ca4d3f75625e8fb6df2c867008447967f09fa81c260d23031aa05c7"
+}

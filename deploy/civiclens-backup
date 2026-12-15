@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Daily copy of all evidence and history; keeps 14 days on this server. Copy /var/backups/civiclens off the server regularly.
+set -euo pipefail
+B=/var/backups/civiclens; install -d -m 700 "$B"
+F="$B/civiclens-$(date -u +%Y%m%dT%H%MZ).tar.gz"
+tar -czf "$F" -C /var/lib civiclens
+sha256sum "$F" > "$F.sha256"
+ls -1t "$B"/civiclens-*.tar.gz | tail -n +15 | while read -r x; do rm -f "$x" "$x.sha256"; done
+echo "$F"

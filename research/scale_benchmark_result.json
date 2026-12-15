@@ -1,0 +1,10 @@
+{
+  "synthetic": true,
+  "units": 176409,
+  "observed_units": 158768,
+  "missing_units": 17641,
+  "expected_bounds_match": true,
+  "evaluation_seconds": 1.132,
+  "total_seconds": 1.947,
+  "scope": "One metric, in-memory arithmetic only; not network, OCR, end-to-end, real evidence or fraud detection performance."
+}

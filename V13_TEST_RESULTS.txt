@@ -1,0 +1,10 @@
+----------------------------------------------------------------------
+Ran 78 tests in 13.289s
+
+OK
+Wrote SYNTHETIC demo data to /tmp/tmpxrw2l3vq/f.csv (800 forms)
+800 forms, 0 rows rejected, 44 Tier 1 flagged (5.50%). Report SHA-256 65f254f31c4a7ca593ff4d6219a2661503a776f7da263538f1b7942da2bee088
+OK: internally consistent (not a signature)
+FAILED: contents do not match recorded checksum
+Wrote SYNTHETIC demo register to /tmp/tmph1htqu_h/x.csv
+726 LGAs, 0 rejected, flags {'R1': 0, 'R2': 12, 'R3': 12, 'R4': 7}. SHA-256 5747c7c46a1e6181432ec8d157bf548683ffa587058c059724e31f43e0d3f0c7

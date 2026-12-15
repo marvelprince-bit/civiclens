@@ -1,0 +1,104 @@
+{
+  "publisher": "Emmanuel Ikeme, CivicLens 2027",
+  "sources": [],
+  "crawl": {
+    "seeds": [
+      "https://inecnigeria.org/"
+    ],
+    "allowed_hosts": [
+      "inecnigeria.org",
+      "www.inecnigeria.org"
+    ],
+    "max_pages": 300,
+    "max_depth": 3,
+    "delay": 3,
+    "recheck_hours": 6,
+    "retry_hours": 24,
+    "scope_rules": [
+      {
+        "pattern": "2023.*presidential|presidential.*2023",
+        "scope": "2023 presidential national"
+      },
+      {
+        "pattern": "PVC|permanent voter",
+        "scope": "PVC collection"
+      },
+      {
+        "pattern": "register of voters|voters.? register|registered voters",
+        "scope": "voter register"
+      }
+    ],
+    "context_hosts": [],
+    "context_seeds": [],
+    "context_max_pages": 100,
+    "context_depth": 1
+  },
+  "site": {
+    "title": "CivicLens 2027 (Beta)",
+    "tagline": "Public election records, checked and linked to their sources.",
+    "base_url": "",
+    "source_code_url": "",
+    "calendar": [
+      {
+        "label": "Final register published",
+        "date": "2026-12-15",
+        "verified": false
+      },
+      {
+        "label": "Presidential and National Assembly elections",
+        "date": "2027-01-16",
+        "verified": true
+      },
+      {
+        "label": "Governorship and State Assembly elections",
+        "date": "2027-02-06",
+        "verified": true
+      }
+    ],
+    "highlights": []
+  },
+  "results": {
+    "form_hosts": [
+      "inecnigeria.org",
+      "inc-s3-cache.incportals.com"
+    ],
+    "elections": {},
+    "_note": "inc-s3-cache.incportals.com serves the result form files that INEC's results portal links to. It is linked from INEC's own portal; its ownership is not independently verified."
+  },
+  "triage": {
+    "enabled": true,
+    "keep_threshold": 6,
+    "keep_all": true,
+    "trusted_hosts": []
+  },
+  "intake": {
+    "max_files": 5,
+    "max_total_mb": 100,
+    "max_per_ip_per_day": 20,
+    "max_description": 800,
+    "public_url": ""
+  },
+  "reader": {
+    "backend": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "passes": 2,
+    "max_forms_per_run": 200,
+    "max_tokens_per_run": 2000000,
+    "delay": 1.0
+  },
+  "imagecheck": {
+    "enabled": false,
+    "max_distance_percent": 2
+  },
+  "suspicions": {
+    "cluster_min_forms": 200,
+    "cluster_min_units": 3,
+    "cluster_rarity_percent": 1.0,
+    "confirmations_required": 1,
+    "public_counts": true,
+    "public_flags": false
+  },
+  "legal": {
+    "show_unconfirmed_on_pages": false
+  }
+}

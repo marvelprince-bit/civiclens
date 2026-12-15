@@ -1,0 +1,607 @@
+{
+  "input": {
+    "schema": "civiclens.hierarchy.v1",
+    "scope": "australia_2022",
+    "sources": [
+      {
+        "url": "https://results.aec.gov.au/27966/Website/HouseTurnoutByState-27966.htm",
+        "origin": "AEC",
+        "capture": "manual web transcription"
+      },
+      {
+        "url": "https://results.aec.gov.au/27966/website/HouseInformalByState-27966.htm",
+        "origin": "AEC",
+        "capture": "manual web transcription"
+      }
+    ],
+    "variables": [
+      {
+        "id": "NSW::registered",
+        "min": 5467993,
+        "max": 5467993
+      },
+      {
+        "id": "NSW::valid",
+        "min": 4650940,
+        "max": 4650940
+      },
+      {
+        "id": "NSW::rejected",
+        "min": 308644,
+        "max": 308644
+      },
+      {
+        "id": "NSW::cast",
+        "min": 4959584,
+        "max": 4959584
+      },
+      {
+        "id": "VIC::registered",
+        "min": 4339960,
+        "max": 4339960
+      },
+      {
+        "id": "VIC::valid",
+        "min": 3746433,
+        "max": 3746433
+      },
+      {
+        "id": "VIC::rejected",
+        "min": 185174,
+        "max": 185174
+      },
+      {
+        "id": "VIC::cast",
+        "min": 3931607,
+        "max": 3931607
+      },
+      {
+        "id": "QLD::registered",
+        "min": 3501287,
+        "max": 3501287
+      },
+      {
+        "id": "QLD::valid",
+        "min": 2958026,
+        "max": 2958026
+      },
+      {
+        "id": "QLD::rejected",
+        "min": 128732,
+        "max": 128732
+      },
+      {
+        "id": "QLD::cast",
+        "min": 3086758,
+        "max": 3086758
+      },
+      {
+        "id": "WA::registered",
+        "min": 1772065,
+        "max": 1772065
+      },
+      {
+        "id": "WA::valid",
+        "min": 1473225,
+        "max": 1473225
+      },
+      {
+        "id": "WA::rejected",
+        "min": 86057,
+        "max": 86057
+      },
+      {
+        "id": "WA::cast",
+        "min": 1559282,
+        "max": 1559282
+      },
+      {
+        "id": "SA::registered",
+        "min": 1270400,
+        "max": 1270400
+      },
+      {
+        "id": "SA::valid",
+        "min": 1097786,
+        "max": 1097786
+      },
+      {
+        "id": "SA::rejected",
+        "min": 59222,
+        "max": 59222
+      },
+      {
+        "id": "SA::cast",
+        "min": 1157008,
+        "max": 1157008
+      },
+      {
+        "id": "TAS::registered",
+        "min": 401852,
+        "max": 401852
+      },
+      {
+        "id": "TAS::valid",
+        "min": 349698,
+        "max": 349698
+      },
+      {
+        "id": "TAS::rejected",
+        "min": 21734,
+        "max": 21734
+      },
+      {
+        "id": "TAS::cast",
+        "min": 371432,
+        "max": 371432
+      },
+      {
+        "id": "ACT::registered",
+        "min": 314025,
+        "max": 314025
+      },
+      {
+        "id": "ACT::valid",
+        "min": 281997,
+        "max": 281997
+      },
+      {
+        "id": "ACT::rejected",
+        "min": 7116,
+        "max": 7116
+      },
+      {
+        "id": "ACT::cast",
+        "min": 289113,
+        "max": 289113
+      },
+      {
+        "id": "NT::registered",
+        "min": 145851,
+        "max": 145851
+      },
+      {
+        "id": "NT::valid",
+        "min": 100937,
+        "max": 100937
+      },
+      {
+        "id": "NT::rejected",
+        "min": 5658,
+        "max": 5658
+      },
+      {
+        "id": "NT::cast",
+        "min": 106595,
+        "max": 106595
+      },
+      {
+        "id": "National::registered",
+        "min": 17213433,
+        "max": 17213433
+      },
+      {
+        "id": "National::valid",
+        "min": 14659042,
+        "max": 14659042
+      },
+      {
+        "id": "National::rejected",
+        "min": 802337,
+        "max": 802337
+      },
+      {
+        "id": "National::cast",
+        "min": 15461379,
+        "max": 15461379
+      }
+    ],
+    "constraints": [
+      {
+        "id": "NSW:ballots",
+        "op": "eq",
+        "terms": {
+          "NSW::valid": 1,
+          "NSW::rejected": 1,
+          "NSW::cast": -1
+        }
+      },
+      {
+        "id": "NSW:cast<=registered",
+        "op": "le",
+        "terms": {
+          "NSW::cast": 1,
+          "NSW::registered": -1
+        }
+      },
+      {
+        "id": "VIC:ballots",
+        "op": "eq",
+        "terms": {
+          "VIC::valid": 1,
+          "VIC::rejected": 1,
+          "VIC::cast": -1
+        }
+      },
+      {
+        "id": "VIC:cast<=registered",
+        "op": "le",
+        "terms": {
+          "VIC::cast": 1,
+          "VIC::registered": -1
+        }
+      },
+      {
+        "id": "QLD:ballots",
+        "op": "eq",
+        "terms": {
+          "QLD::valid": 1,
+          "QLD::rejected": 1,
+          "QLD::cast": -1
+        }
+      },
+      {
+        "id": "QLD:cast<=registered",
+        "op": "le",
+        "terms": {
+          "QLD::cast": 1,
+          "QLD::registered": -1
+        }
+      },
+      {
+        "id": "WA:ballots",
+        "op": "eq",
+        "terms": {
+          "WA::valid": 1,
+          "WA::rejected": 1,
+          "WA::cast": -1
+        }
+      },
+      {
+        "id": "WA:cast<=registered",
+        "op": "le",
+        "terms": {
+          "WA::cast": 1,
+          "WA::registered": -1
+        }
+      },
+      {
+        "id": "SA:ballots",
+        "op": "eq",
+        "terms": {
+          "SA::valid": 1,
+          "SA::rejected": 1,
+          "SA::cast": -1
+        }
+      },
+      {
+        "id": "SA:cast<=registered",
+        "op": "le",
+        "terms": {
+          "SA::cast": 1,
+          "SA::registered": -1
+        }
+      },
+      {
+        "id": "TAS:ballots",
+        "op": "eq",
+        "terms": {
+          "TAS::valid": 1,
+          "TAS::rejected": 1,
+          "TAS::cast": -1
+        }
+      },
+      {
+        "id": "TAS:cast<=registered",
+        "op": "le",
+        "terms": {
+          "TAS::cast": 1,
+          "TAS::registered": -1
+        }
+      },
+      {
+        "id": "ACT:ballots",
+        "op": "eq",
+        "terms": {
+          "ACT::valid": 1,
+          "ACT::rejected": 1,
+          "ACT::cast": -1
+        }
+      },
+      {
+        "id": "ACT:cast<=registered",
+        "op": "le",
+        "terms": {
+          "ACT::cast": 1,
+          "ACT::registered": -1
+        }
+      },
+      {
+        "id": "NT:ballots",
+        "op": "eq",
+        "terms": {
+          "NT::valid": 1,
+          "NT::rejected": 1,
+          "NT::cast": -1
+        }
+      },
+      {
+        "id": "NT:cast<=registered",
+        "op": "le",
+        "terms": {
+          "NT::cast": 1,
+          "NT::registered": -1
+        }
+      },
+      {
+        "id": "National:ballots",
+        "op": "eq",
+        "terms": {
+          "National::valid": 1,
+          "National::rejected": 1,
+          "National::cast": -1
+        }
+      },
+      {
+        "id": "National:cast<=registered",
+        "op": "le",
+        "terms": {
+          "National::cast": 1,
+          "National::registered": -1
+        }
+      },
+      {
+        "id": "National:sum:registered",
+        "op": "eq",
+        "terms": {
+          "National::registered": -1,
+          "NSW::registered": 1,
+          "VIC::registered": 1,
+          "QLD::registered": 1,
+          "WA::registered": 1,
+          "SA::registered": 1,
+          "TAS::registered": 1,
+          "ACT::registered": 1,
+          "NT::registered": 1
+        }
+      },
+      {
+        "id": "National:sum:valid",
+        "op": "eq",
+        "terms": {
+          "National::valid": -1,
+          "NSW::valid": 1,
+          "VIC::valid": 1,
+          "QLD::valid": 1,
+          "WA::valid": 1,
+          "SA::valid": 1,
+          "TAS::valid": 1,
+          "ACT::valid": 1,
+          "NT::valid": 1
+        }
+      },
+      {
+        "id": "National:sum:rejected",
+        "op": "eq",
+        "terms": {
+          "National::rejected": -1,
+          "NSW::rejected": 1,
+          "VIC::rejected": 1,
+          "QLD::rejected": 1,
+          "WA::rejected": 1,
+          "SA::rejected": 1,
+          "TAS::rejected": 1,
+          "ACT::rejected": 1,
+          "NT::rejected": 1
+        }
+      },
+      {
+        "id": "National:sum:cast",
+        "op": "eq",
+        "terms": {
+          "National::cast": -1,
+          "NSW::cast": 1,
+          "VIC::cast": 1,
+          "QLD::cast": 1,
+          "WA::cast": 1,
+          "SA::cast": 1,
+          "TAS::cast": 1,
+          "ACT::cast": 1,
+          "NT::cast": 1
+        }
+      }
+    ]
+  },
+  "result": {
+    "status": "feasible_witness",
+    "bounds": {
+      "NSW::registered": [
+        5467993,
+        5467993
+      ],
+      "NSW::valid": [
+        4650940,
+        4650940
+      ],
+      "NSW::rejected": [
+        308644,
+        308644
+      ],
+      "NSW::cast": [
+        4959584,
+        4959584
+      ],
+      "VIC::registered": [
+        4339960,
+        4339960
+      ],
+      "VIC::valid": [
+        3746433,
+        3746433
+      ],
+      "VIC::rejected": [
+        185174,
+        185174
+      ],
+      "VIC::cast": [
+        3931607,
+        3931607
+      ],
+      "QLD::registered": [
+        3501287,
+        3501287
+      ],
+      "QLD::valid": [
+        2958026,
+        2958026
+      ],
+      "QLD::rejected": [
+        128732,
+        128732
+      ],
+      "QLD::cast": [
+        3086758,
+        3086758
+      ],
+      "WA::registered": [
+        1772065,
+        1772065
+      ],
+      "WA::valid": [
+        1473225,
+        1473225
+      ],
+      "WA::rejected": [
+        86057,
+        86057
+      ],
+      "WA::cast": [
+        1559282,
+        1559282
+      ],
+      "SA::registered": [
+        1270400,
+        1270400
+      ],
+      "SA::valid": [
+        1097786,
+        1097786
+      ],
+      "SA::rejected": [
+        59222,
+        59222
+      ],
+      "SA::cast": [
+        1157008,
+        1157008
+      ],
+      "TAS::registered": [
+        401852,
+        401852
+      ],
+      "TAS::valid": [
+        349698,
+        349698
+      ],
+      "TAS::rejected": [
+        21734,
+        21734
+      ],
+      "TAS::cast": [
+        371432,
+        371432
+      ],
+      "ACT::registered": [
+        314025,
+        314025
+      ],
+      "ACT::valid": [
+        281997,
+        281997
+      ],
+      "ACT::rejected": [
+        7116,
+        7116
+      ],
+      "ACT::cast": [
+        289113,
+        289113
+      ],
+      "NT::registered": [
+        145851,
+        145851
+      ],
+      "NT::valid": [
+        100937,
+        100937
+      ],
+      "NT::rejected": [
+        5658,
+        5658
+      ],
+      "NT::cast": [
+        106595,
+        106595
+      ],
+      "National::registered": [
+        17213433,
+        17213433
+      ],
+      "National::valid": [
+        14659042,
+        14659042
+      ],
+      "National::rejected": [
+        802337,
+        802337
+      ],
+      "National::cast": [
+        15461379,
+        15461379
+      ]
+    },
+    "conflict": null,
+    "witness": {
+      "NSW::registered": 5467993,
+      "NSW::valid": 4650940,
+      "NSW::rejected": 308644,
+      "NSW::cast": 4959584,
+      "VIC::registered": 4339960,
+      "VIC::valid": 3746433,
+      "VIC::rejected": 185174,
+      "VIC::cast": 3931607,
+      "QLD::registered": 3501287,
+      "QLD::valid": 2958026,
+      "QLD::rejected": 128732,
+      "QLD::cast": 3086758,
+      "WA::registered": 1772065,
+      "WA::valid": 1473225,
+      "WA::rejected": 86057,
+      "WA::cast": 1559282,
+      "SA::registered": 1270400,
+      "SA::valid": 1097786,
+      "SA::rejected": 59222,
+      "SA::cast": 1157008,
+      "TAS::registered": 401852,
+      "TAS::valid": 349698,
+      "TAS::rejected": 21734,
+      "TAS::cast": 371432,
+      "ACT::registered": 314025,
+      "ACT::valid": 281997,
+      "ACT::rejected": 7116,
+      "ACT::cast": 289113,
+      "NT::registered": 145851,
+      "NT::valid": 100937,
+      "NT::rejected": 5658,
+      "NT::cast": 106595,
+      "National::registered": 17213433,
+      "National::valid": 14659042,
+      "National::rejected": 802337,
+      "National::cast": 15461379
+    },
+    "steps": 22,
+    "propagation_complete": true,
+    "limits": "Conditional on supplied documentary values, rules and complete scope assertions. Feasibility is not authenticity. No inference of intent or outcome."
+  },
+  "sha256": "57f26369aaf9c3c1d992734f54cdfdab71e32edb04cbe70b1b85567b5c0d1c05"
+}

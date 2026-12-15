@@ -1,0 +1,235 @@
+........................./mnt/data/v14_work/civiclens_toolchain/test_reader.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/mnt/data/v14_work/civiclens_toolchain/sources.starter.json' mode='r' encoding='utf-8'>
+  conf = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sources.starter.json"), encoding="utf-8"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.........../mnt/data/v14_work/civiclens_toolchain/coverage.py:93: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpgw3nqmrb/public/cycles.json' mode='r' encoding='utf-8'>
+  r = json.load(open(p, encoding="utf-8"))[-1]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./mnt/data/v14_work/civiclens_toolchain/anchor.py:48: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmphtoqk8r6/public/checkpoints.jsonl'>
+  lines = [x for x in open(cp, "rb").read().split(b"\n") if x.strip()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_citizen_runner.py:106: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphtoqk8r6/runner.lock' mode='w' encoding='utf-8'>
+  open(os.path.join(self.d, RN.LOCK), "w").write("1")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../mnt/data/v14_work/civiclens_toolchain/test_flagarchive.py:44: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpde4wtmq5/public/results/flag_archive_counts.csv' mode='r' encoding='utf-8'>
+  txt = open(os.path.join(self.d, "public", "results", "flag_archive_counts.csv"), encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../mnt/data/v14_work/civiclens_toolchain/test_flagarchive.py:63: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpetor45sm/public/results/flag_archive_counts.csv' mode='r' encoding='utf-8'>
+  txt = open(os.path.join(self.d, "public", "results", "flag_archive_counts.csv"), encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./mnt/data/v14_work/civiclens_toolchain/test_courtpack.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpww4h0b2q/sources.json' mode='w' encoding='utf-8'>
+  json.dump({"publisher": "x"}, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:77: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpww4h0b2q/public/changelog.jsonl'>
+  lines = [x.rstrip(b"\r\n") for x in open(lp, "rb").read().split(b"\n") if x.strip()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:102: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpww4h0b2q/public/checkpoints.jsonl'>
+  cp_digest = [hashlib.sha256(x).hexdigest() for x in open(cpp, "rb").read().split(b"\n") if x.strip()][cp_i]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:124: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpww4h0b2q/pack2/record.json' mode='w' encoding='utf-8'>
+  json.dump(rec, open(os.path.join(out, "record.json"), "w"), indent=1, sort_keys=True)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:125: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpww4h0b2q/pack2/published_records.json' mode='w' encoding='utf-8'>
+  json.dump(extra, open(os.path.join(out, "published_records.json"), "w"), indent=1, sort_keys=True, default=str)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:126: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpww4h0b2q/pack2/proof.json' mode='w' encoding='utf-8'>
+  json.dump({"index": idx, "log_line": line, "leaf_hash": merkle.leaf(line.encode()).hex(), "checkpoint": cp, "checkpoint_digest_sha256": cp_digest, "proof": proof, "timestamp_tokens": tokens},
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:128: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpww4h0b2q/pack2/certificate_DRAFT.txt' mode='w' encoding='utf-8'>
+  open(os.path.join(out, "certificate_DRAFT.txt"), "w", encoding="utf-8").write(CERT.format(created_at=s["created_at"], cp_index=cp_i, cp_size=cp["size"], cp_root=cp["root"]))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:132: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpww4h0b2q/pack2/verify_pack.py' mode='w' encoding='utf-8'>
+  open(os.path.join(out, "verify_pack.py"), "w", encoding="utf-8").write(VERIFY)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:139: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpww4h0b2q/pack2/README.txt' mode='w' encoding='utf-8'>
+  open(os.path.join(out, "README.txt"), "w", encoding="utf-8").write(__doc__.split("A pack holds:")[0] + "\nTo check: py verify_pack.py\nOriginal files included: %s\n" % ("yes" if include_files else "no (fingerprints only)"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpww4h0b2q/pack2/verify_pack.py'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpww4h0b2q/pack2/proof.json'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpww4h0b2q/pack2/published_records.json'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpww4h0b2q/pack2/certificate_DRAFT.txt'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpww4h0b2q/pack2/README.txt'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpww4h0b2q/pack2/record.json'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpww4h0b2q/pack2/lib/merkle.py'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpww4h0b2q/pack2/lib/ed25519.py'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpww4h0b2q/pack2/originals/30205f08dfae0ecb17e9e023b262cf3e239e6bf216688224aae14db3d813a056.jpg'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:147: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpww4h0b2q/pack2/manifest.json' mode='w' encoding='utf-8'>
+  json.dump({"built_at": inv.now(), "files": man}, open(os.path.join(out, "manifest.json"), "w"), indent=1, sort_keys=True)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./mnt/data/v14_work/civiclens_toolchain/test_courtpack.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphf_wqgd2/sources.json' mode='w' encoding='utf-8'>
+  json.dump({"publisher": "x"}, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:77: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmphf_wqgd2/public/changelog.jsonl'>
+  lines = [x.rstrip(b"\r\n") for x in open(lp, "rb").read().split(b"\n") if x.strip()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:102: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmphf_wqgd2/public/checkpoints.jsonl'>
+  cp_digest = [hashlib.sha256(x).hexdigest() for x in open(cpp, "rb").read().split(b"\n") if x.strip()][cp_i]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:124: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphf_wqgd2/pack/record.json' mode='w' encoding='utf-8'>
+  json.dump(rec, open(os.path.join(out, "record.json"), "w"), indent=1, sort_keys=True)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:125: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphf_wqgd2/pack/published_records.json' mode='w' encoding='utf-8'>
+  json.dump(extra, open(os.path.join(out, "published_records.json"), "w"), indent=1, sort_keys=True, default=str)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:126: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphf_wqgd2/pack/proof.json' mode='w' encoding='utf-8'>
+  json.dump({"index": idx, "log_line": line, "leaf_hash": merkle.leaf(line.encode()).hex(), "checkpoint": cp, "checkpoint_digest_sha256": cp_digest, "proof": proof, "timestamp_tokens": tokens},
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:128: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphf_wqgd2/pack/certificate_DRAFT.txt' mode='w' encoding='utf-8'>
+  open(os.path.join(out, "certificate_DRAFT.txt"), "w", encoding="utf-8").write(CERT.format(created_at=s["created_at"], cp_index=cp_i, cp_size=cp["size"], cp_root=cp["root"]))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:132: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphf_wqgd2/pack/verify_pack.py' mode='w' encoding='utf-8'>
+  open(os.path.join(out, "verify_pack.py"), "w", encoding="utf-8").write(VERIFY)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:139: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphf_wqgd2/pack/README.txt' mode='w' encoding='utf-8'>
+  open(os.path.join(out, "README.txt"), "w", encoding="utf-8").write(__doc__.split("A pack holds:")[0] + "\nTo check: py verify_pack.py\nOriginal files included: %s\n" % ("yes" if include_files else "no (fingerprints only)"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmphf_wqgd2/pack/verify_pack.py'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmphf_wqgd2/pack/proof.json'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmphf_wqgd2/pack/published_records.json'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmphf_wqgd2/pack/certificate_DRAFT.txt'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmphf_wqgd2/pack/README.txt'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmphf_wqgd2/pack/record.json'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmphf_wqgd2/pack/lib/merkle.py'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:146: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmphf_wqgd2/pack/lib/ed25519.py'>
+  man[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/courtpack.py:147: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphf_wqgd2/pack/manifest.json' mode='w' encoding='utf-8'>
+  json.dump({"built_at": inv.now(), "files": man}, open(os.path.join(out, "manifest.json"), "w"), indent=1, sort_keys=True)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_courtpack.py:28: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphf_wqgd2/pack/record.json' mode='r' encoding='utf-8'>
+  d = json.load(open(rec)); d["pu_code"] = "99/99/99/999"; json.dump(d, open(rec, "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_courtpack.py:28: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphf_wqgd2/pack/record.json' mode='w' encoding='utf-8'>
+  d = json.load(open(rec)); d["pu_code"] = "99/99/99/999"; json.dump(d, open(rec, "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./mnt/data/v14_work/civiclens_toolchain/test_investigator.py:20: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpevj0shfh/sources.json' mode='w' encoding='utf-8'>
+  json.dump({"publisher": publisher, "sources": sources}, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_results.py:38: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpevj0shfh/sources.json' mode='r' encoding='utf-8'>
+  conf = json.load(open(os.path.join(self.d, "sources.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_results.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpevj0shfh/sources.json' mode='w' encoding='utf-8'>
+  json.dump(conf, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./mnt/data/v14_work/civiclens_toolchain/test_investigator.py:20: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpas9o4rhi/sources.json' mode='w' encoding='utf-8'>
+  json.dump({"publisher": publisher, "sources": sources}, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_results.py:38: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpas9o4rhi/sources.json' mode='r' encoding='utf-8'>
+  conf = json.load(open(os.path.join(self.d, "sources.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_results.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpas9o4rhi/sources.json' mode='w' encoding='utf-8'>
+  json.dump(conf, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./mnt/data/v14_work/civiclens_toolchain/test_investigator.py:20: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp0u0qy0zo/sources.json' mode='w' encoding='utf-8'>
+  json.dump({"publisher": publisher, "sources": sources}, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_results.py:38: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp0u0qy0zo/sources.json' mode='r' encoding='utf-8'>
+  conf = json.load(open(os.path.join(self.d, "sources.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_results.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp0u0qy0zo/sources.json' mode='w' encoding='utf-8'>
+  json.dump(conf, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/email/feedparser.py:476: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fa9502aee30>
+  for lineno, line in enumerate(lines):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./mnt/data/v14_work/civiclens_toolchain/test_investigator.py:20: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9n2w9oem/sources.json' mode='w' encoding='utf-8'>
+  json.dump({"publisher": publisher, "sources": sources}, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_results.py:38: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9n2w9oem/sources.json' mode='r' encoding='utf-8'>
+  conf = json.load(open(os.path.join(self.d, "sources.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_results.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9n2w9oem/sources.json' mode='w' encoding='utf-8'>
+  json.dump(conf, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./mnt/data/v14_work/civiclens_toolchain/test_investigator.py:20: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp3gamgmpu/sources.json' mode='w' encoding='utf-8'>
+  json.dump({"publisher": publisher, "sources": sources}, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_results.py:38: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp3gamgmpu/sources.json' mode='r' encoding='utf-8'>
+  conf = json.load(open(os.path.join(self.d, "sources.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_results.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp3gamgmpu/sources.json' mode='w' encoding='utf-8'>
+  json.dump(conf, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....../mnt/data/v14_work/civiclens_toolchain/test_merkle.py:86: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpapk2o8zn/public/checkpoints.jsonl' mode='r' encoding='utf-8'>
+  c = json.loads(open(cp).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_merkle.py:88: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpapk2o8zn/public/checkpoints.jsonl' mode='w' encoding='utf-8'>
+  open(cp, "w").write(json.dumps(c) + "\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_merkle.py:90: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpapk2o8zn/public/checkpoints.jsonl' mode='w' encoding='utf-8'>
+  open(cp, "w").write("")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...../mnt/data/v14_work/civiclens_toolchain/merkle.py:33: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fa9502aed40>
+  def node(a, b):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/merkle.py:33: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fa9502af3d0>
+  def node(a, b):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/merkle.py:33: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fa9502af5b0>
+  def node(a, b):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./mnt/data/v14_work/civiclens_toolchain/test_register.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpyrsp04vb/x.csv' mode='w' encoding='utf-8'>
+  open(p, "w").write("state,lga,registered_prev,added,removed,registered_now\nS,L,100,5,1,104\nS,M,abc,5,1,104\nS,N,0,5,1,4\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....../mnt/data/v14_work/civiclens_toolchain/test_benchmark.py:76: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnm1r6vpk/blind/SEALED_KEY.json' mode='r' encoding='utf-8'>
+  k = json.load(open(p))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_benchmark.py:78: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnm1r6vpk/blind/SEALED_KEY.json' mode='w' encoding='utf-8'>
+  json.dump(k, open(p, "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/benchmark.py:222: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpnm1r6vpk/blind/SEALED_KEY.json'>
+  blob = open(key_path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/benchmark.py:223: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnm1r6vpk/blind/key_fingerprint.txt' mode='r' encoding='utf-8'>
+  fp = open(fingerprint_path).read().strip()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./mnt/data/v14_work/civiclens_toolchain/test_benchmark.py:62: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp76dyfgqd/blind/SEALED_KEY.json' mode='r' encoding='utf-8'>
+  key = json.load(open(os.path.join(out, "SEALED_KEY.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/test_benchmark.py:63: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp76dyfgqd/blind/dataset.csv' mode='r' encoding='utf-8'>
+  self.assertNotIn("plants", open(os.path.join(out, "dataset.csv")).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/benchmark.py:222: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp76dyfgqd/blind/SEALED_KEY.json'>
+  blob = open(key_path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v14_work/civiclens_toolchain/benchmark.py:223: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp76dyfgqd/blind/key_fingerprint.txt' mode='r' encoding='utf-8'>
+  fp = open(fingerprint_path).read().strip()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....
+----------------------------------------------------------------------
+Ran 71 tests in 8.173s
+
+OK
+Wrote SYNTHETIC demo register to /tmp/tmpu_opwz1s/x.csv
+726 LGAs, 0 rejected, flags {'R1': 0, 'R2': 12, 'R3': 12, 'R4': 7}. SHA-256 5747c7c46a1e6181432ec8d157bf548683ffa587058c059724e31f43e0d3f0c7

@@ -1,0 +1,118 @@
+{
+  "schema": "civiclens.integrity.v1",
+  "scope": "Nigeria 2023 presidential election national declaration, Annexure 2; documentary arithmetic only",
+  "roster_complete": true,
+  "sources": [
+    {
+      "id": "inec_annexure2",
+      "origin": "INEC 2023 general election report",
+      "parents": [],
+      "url": "https://wp1.inecnigeria.org/wp-content/uploads/2024/02/2023-GENERAL-ELECTION-REPORT-1.pdf#page=457",
+      "locator": "Printed page 418, Annexure 2",
+      "note": "Manually transcribed from web indexed text, screenshot unavailable; source PDF bytes not retained or hashed."
+    }
+  ],
+  "units": [
+    {
+      "id": "national_declaration"
+    }
+  ],
+  "metrics": [
+    "registered",
+    "collected_pvcs",
+    "accredited",
+    "votes_cast",
+    "valid",
+    "rejected"
+  ],
+  "observations": [
+    {
+      "unit": "national_declaration",
+      "metric": "registered",
+      "value": 93469008,
+      "source": "inec_annexure2"
+    },
+    {
+      "unit": "national_declaration",
+      "metric": "collected_pvcs",
+      "value": 87209007,
+      "source": "inec_annexure2"
+    },
+    {
+      "unit": "national_declaration",
+      "metric": "accredited",
+      "value": 25286616,
+      "source": "inec_annexure2"
+    },
+    {
+      "unit": "national_declaration",
+      "metric": "votes_cast",
+      "value": 24965218,
+      "source": "inec_annexure2"
+    },
+    {
+      "unit": "national_declaration",
+      "metric": "valid",
+      "value": 24025940,
+      "source": "inec_annexure2"
+    },
+    {
+      "unit": "national_declaration",
+      "metric": "rejected",
+      "value": 939278,
+      "source": "inec_annexure2"
+    }
+  ],
+  "checks": [
+    {
+      "id": "ballot_accounting",
+      "unit": "national_declaration",
+      "op": "sum_eq",
+      "inputs": [
+        "valid",
+        "rejected",
+        "votes_cast"
+      ]
+    },
+    {
+      "id": "cast_le_accredited",
+      "unit": "national_declaration",
+      "op": "le",
+      "inputs": [
+        "votes_cast",
+        "accredited"
+      ]
+    },
+    {
+      "id": "accredited_le_registered",
+      "unit": "national_declaration",
+      "op": "le",
+      "inputs": [
+        "accredited",
+        "registered"
+      ]
+    },
+    {
+      "id": "turnout_printed_denominator",
+      "unit": "national_declaration",
+      "op": "percent_eq",
+      "inputs": [
+        "accredited",
+        "collected_pvcs"
+      ],
+      "decimals": 2,
+      "reported_scaled": 2705
+    },
+    {
+      "id": "alternative_registered_denominator",
+      "unit": "national_declaration",
+      "op": "percent_eq",
+      "inputs": [
+        "accredited",
+        "registered"
+      ],
+      "decimals": 2,
+      "reported_scaled": 2705
+    }
+  ]
+}

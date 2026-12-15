@@ -1,0 +1,10 @@
+{
+  "synthetic_leaves": 176409,
+  "nodes": 178211,
+  "constraints": 1802,
+  "status": "feasible_witness",
+  "build_seconds": 1.271,
+  "solve_seconds": 1.118,
+  "peak_rss_kib": 307708,
+  "limitation": "Single offline process; one metric, known exact inputs, no network/OCR/web traffic. Synthetic grouping, not actual geography."
+}

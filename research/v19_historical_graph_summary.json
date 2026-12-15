@@ -1,0 +1,24 @@
+{
+  "schema": "civiclens.evidence_graph.summary.v1",
+  "nodes": {
+    "electoral_case": 25,
+    "election_scope": 2,
+    "financial_check": 5,
+    "source": 6,
+    "financial_observation": 9,
+    "earmarked_fund": 4,
+    "institution": 1,
+    "reported_transfer": 5
+  },
+  "edges": {
+    "shared_election_scope": 44,
+    "derived_from": 68,
+    "reported_recipient": 5,
+    "calculation_input": 15,
+    "administered_by": 2,
+    "reported_funding_source": 5
+  },
+  "pending_tasks": 166,
+  "graph_sha256": "ce73a6510496d9d96736789d860b5d073feee924151d93cc04364a9c7c36d2ce",
+  "limitations": "Documentary links only; shared scope is not a causal or transaction link. Missing evidence is not misconduct. No verified ultimate beneficiaries or actual national spend."
+}

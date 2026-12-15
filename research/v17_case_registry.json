@@ -1,0 +1,1044 @@
+{
+  "registry": {
+    "schema": "civiclens.research_workflow.v1",
+    "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058",
+    "historical_snapshot_digest": "d7c5c96ca4a6d8f80f65ffc4bcfaddc3d7869c52b114ec165eef876604e917e3",
+    "counts": {
+      "different": 19,
+      "equal": 123,
+      "unparsed": 6
+    },
+    "cases": [
+      {
+        "case_id": "EKITI:APC",
+        "observation": {
+          "id": "EKITI:APC",
+          "state": "EKITI",
+          "field": "APC",
+          "lga_sum": 201503,
+          "state_raw": "201,494",
+          "state_count": 201494,
+          "delta": 9,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "KWARA:NNPP",
+        "observation": {
+          "id": "KWARA:NNPP",
+          "state": "KWARA",
+          "field": "NNPP",
+          "lga_sum": 3141,
+          "state_raw": "3,142",
+          "state_count": 3142,
+          "delta": -1,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "ONDO:LP",
+        "observation": {
+          "id": "ONDO:LP",
+          "state": "ONDO",
+          "field": "LP",
+          "lga_sum": 47347,
+          "state_raw": "44,405",
+          "state_count": 44405,
+          "delta": 2942,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "OGUN:LP",
+        "observation": {
+          "id": "OGUN:LP",
+          "state": "OGUN",
+          "field": "LP",
+          "lga_sum": 85829,
+          "state_raw": "85.829",
+          "state_count": null,
+          "delta": null,
+          "status": "unparsed"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "OYO:LP",
+        "observation": {
+          "id": "OYO:LP",
+          "state": "OYO",
+          "field": "LP",
+          "lga_sum": 99111,
+          "state_raw": "99,110",
+          "state_count": 99110,
+          "delta": 1,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "LAGOS:NNPP",
+        "observation": {
+          "id": "LAGOS:NNPP",
+          "state": "LAGOS",
+          "field": "NNPP",
+          "lga_sum": 8442,
+          "state_raw": "8, 442",
+          "state_count": null,
+          "delta": null,
+          "status": "unparsed"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "GOMBE:LP",
+        "observation": {
+          "id": "GOMBE:LP",
+          "state": "GOMBE",
+          "field": "LP",
+          "lga_sum": 26160,
+          "state_raw": "26, 160",
+          "state_count": null,
+          "delta": null,
+          "status": "unparsed"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "KATSINA:NNPP",
+        "observation": {
+          "id": "KATSINA:NNPP",
+          "state": "KATSINA",
+          "field": "NNPP",
+          "lga_sum": 69384,
+          "state_raw": "69,386",
+          "state_count": 69386,
+          "delta": -2,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "NASARAWA:NNPP",
+        "observation": {
+          "id": "NASARAWA:NNPP",
+          "state": "NASARAWA",
+          "field": "NNPP",
+          "lga_sum": 12721,
+          "state_raw": "12,715",
+          "state_count": 12715,
+          "delta": 6,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "NIGER:APC",
+        "observation": {
+          "id": "NIGER:APC",
+          "state": "NIGER",
+          "field": "APC",
+          "lga_sum": 375181,
+          "state_raw": "375, 183",
+          "state_count": null,
+          "delta": null,
+          "status": "unparsed"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "NIGER:PDP",
+        "observation": {
+          "id": "NIGER:PDP",
+          "state": "NIGER",
+          "field": "PDP",
+          "lga_sum": 284898,
+          "state_raw": "284, 898",
+          "state_count": null,
+          "delta": null,
+          "status": "unparsed"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "AKWAIBOM:APC",
+        "observation": {
+          "id": "AKWAIBOM:APC",
+          "state": "AKWAIBOM",
+          "field": "APC",
+          "lga_sum": 160070,
+          "state_raw": "160,620",
+          "state_count": 160620,
+          "delta": -550,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "AKWAIBOM:LP",
+        "observation": {
+          "id": "AKWAIBOM:LP",
+          "state": "AKWAIBOM",
+          "field": "LP",
+          "lga_sum": 132483,
+          "state_raw": "132,683",
+          "state_count": 132683,
+          "delta": -200,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "AKWAIBOM:NNPP",
+        "observation": {
+          "id": "AKWAIBOM:NNPP",
+          "state": "AKWAIBOM",
+          "field": "NNPP",
+          "lga_sum": 7828,
+          "state_raw": "7,796",
+          "state_count": 7796,
+          "delta": 32,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "PLATEAU:APC",
+        "observation": {
+          "id": "PLATEAU:APC",
+          "state": "PLATEAU",
+          "field": "APC",
+          "lga_sum": 307194,
+          "state_raw": "307,195",
+          "state_count": 307195,
+          "delta": -1,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "PLATEAU:NNPP",
+        "observation": {
+          "id": "PLATEAU:NNPP",
+          "state": "PLATEAU",
+          "field": "NNPP",
+          "lga_sum": 8852,
+          "state_raw": "8,869",
+          "state_count": 8869,
+          "delta": -17,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "BAYELSA:APC",
+        "observation": {
+          "id": "BAYELSA:APC",
+          "state": "BAYELSA",
+          "field": "APC",
+          "lga_sum": 42572,
+          "state_raw": "42, 572",
+          "state_count": null,
+          "delta": null,
+          "status": "unparsed"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "KANO:PDP",
+        "observation": {
+          "id": "KANO:PDP",
+          "state": "KANO",
+          "field": "PDP",
+          "lga_sum": 131715,
+          "state_raw": "131,716",
+          "state_count": 131716,
+          "delta": -1,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "KANO:NNPP",
+        "observation": {
+          "id": "KANO:NNPP",
+          "state": "KANO",
+          "field": "NNPP",
+          "lga_sum": 997276,
+          "state_raw": "997,279",
+          "state_count": 997279,
+          "delta": -3,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "ZAMFARA:LP",
+        "observation": {
+          "id": "ZAMFARA:LP",
+          "state": "ZAMFARA",
+          "field": "LP",
+          "lga_sum": 1662,
+          "state_raw": "1,660",
+          "state_count": 1660,
+          "delta": 2,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "ZAMFARA:NNPP",
+        "observation": {
+          "id": "ZAMFARA:NNPP",
+          "state": "ZAMFARA",
+          "field": "NNPP",
+          "lga_sum": 4056,
+          "state_raw": "4,044",
+          "state_count": 4044,
+          "delta": 12,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "DELTA:APC",
+        "observation": {
+          "id": "DELTA:APC",
+          "state": "DELTA",
+          "field": "APC",
+          "lga_sum": 90186,
+          "state_raw": "90,183",
+          "state_count": 90183,
+          "delta": 3,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "EBONYI:APC",
+        "observation": {
+          "id": "EBONYI:APC",
+          "state": "EBONYI",
+          "field": "APC",
+          "lga_sum": 42408,
+          "state_raw": "42,402",
+          "state_count": 42402,
+          "delta": 6,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "EBONYI:NNPP",
+        "observation": {
+          "id": "EBONYI:NNPP",
+          "state": "EBONYI",
+          "field": "NNPP",
+          "lga_sum": 1661,
+          "state_raw": "2,661",
+          "state_count": 2661,
+          "delta": -1000,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      },
+      {
+        "case_id": "IMO:PDP",
+        "observation": {
+          "id": "IMO:PDP",
+          "state": "IMO",
+          "field": "PDP",
+          "lga_sum": 30238,
+          "state_raw": "30,234",
+          "state_count": 30234,
+          "delta": 4,
+          "status": "different"
+        },
+        "status": "open",
+        "required_tasks": [
+          {
+            "task": "obtain_primary_collation",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_transcription",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_revision_history",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_scope_definition",
+            "status": "pending_primary_evidence"
+          },
+          {
+            "task": "check_lga_roster",
+            "status": "pending_primary_evidence"
+          }
+        ],
+        "source_blobs": [
+          "f0e9f7751517e61ca57277b4de64bb9f71323609",
+          "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+        ],
+        "audit_digest": "877eb5715b0e622ab0c643bcf77d2197141b4227b46322b74b6d44ca7680b058"
+      }
+    ],
+    "task_counts": {
+      "pending_primary_evidence": 125
+    },
+    "limitations": "Historical comparisons of secondary transcriptions, not verified primary results. All unresolved fields require primary-source review. Proposed tasks are not completed investigations, proof of intent, or election outcome determinations.",
+    "sha256": "cb19b64210e39444eaaab2079b83e7d4139ea973720a5fc0e27da8bab315696d"
+  }
+}

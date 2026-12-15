@@ -1,0 +1,14 @@
+{
+ "submission": "EV-001",
+ "source": "FOI reply from INEC headquarters to the Center for Collaborative Investigative Journalism (CCIJ), file supplied to CivicLens by Emmanuel Ikeme on 2026-12-15",
+ "provenance": {
+  "file_name": "CCIJ_INEC_HQTRS_Election_Results_Response_Mar182024.pdf",
+  "sha256": "b83c6c46f59ef6f0b026dc334ef66d7016eb488f293e3286b2435fe141dc8537",
+  "pages": 54,
+  "contents": "p1 EC8E declaration of result; p2 EC8D(A) summary of results from states, collation at national level; p3 onward EC8D summary of LGA results, one state at a time",
+  "certification": "Every page stamped CERTIFIED TRUE COPY, INEC HQTRS Abuja, dated 05 or 06 MAR 2024, signed Adewole Nifemi O., PLO",
+  "scan": "PDF creator hp officejetpro, created 2025-03-30; a scan of paper copies",
+  "public_reference": "VEZA (CCIJ), Broken promises of transparency, 2025-03-31: INEC's 54-page reply arrived about November 2024",
+  "open_question": "Stamp dates (March 2024) and the article's date of receipt (about November 2024) differ; ask CCIJ"
+ }
+}

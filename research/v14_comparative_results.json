@@ -1,0 +1,30 @@
+[
+  {
+    "scope": "canada_2021",
+    "regions": 13,
+    "constraints": 32,
+    "status": "feasible_witness",
+    "digest": "04bfcf49d13b12279f6bb17fc60633f4b3e32dd92d35884584df82baf52dc048"
+  },
+  {
+    "scope": "australia_2022",
+    "regions": 8,
+    "constraints": 22,
+    "status": "feasible_witness",
+    "digest": "57f26369aaf9c3c1d992734f54cdfdab71e32edb04cbe70b1b85567b5c0d1c05"
+  },
+  {
+    "scope": "nigeria_2023_table",
+    "regions": 37,
+    "constraints": 2,
+    "status": "feasible_witness",
+    "digest": "07707f3a3a4b4ec956fc1dc80ab1537c7a072e14a0dd593ce11330e8d3a2c286"
+  },
+  {
+    "scope": "nigeria_2023",
+    "regions": 37,
+    "constraints": 2,
+    "status": "conditional_inconsistency",
+    "digest": "03e2af309f34e4915095b7ad6b5b2a70ba9255e3e30ebe4425f9f5a053941dad"
+  }
+]

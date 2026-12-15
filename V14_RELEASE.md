@@ -1,0 +1,42 @@
+# CivicLens V14 — historical reconciliation research release
+
+This release extends V13; it is not an election certification system, a validated fraud classifier, a risk-limiting audit or a production deployment. Use aggregate public counts only. All new modules are offline and use Python standard library. No live service or user account was modified.
+
+## Reproduce
+From the project root (Python 3.11+):
+
+```
+python research/v14_compare.py
+python research/lga_hierarchy.py
+python hierarchy.py verify research/nigeria_lga_internal_hierarchy_proof.json
+python hierarchy.py verify research/canada_2021_hierarchy_proof.json
+python -m unittest test_v14 test_integrity test_citizen_runner test_coverage_state test_flagarchive
+python research/v14_stress.py
+python investigator.py selfcheck
+```
+
+The first two commands regenerate bundled certificates. Save trusted digests externally to detect replacement. `research/compare_lga.py LGA.csv STATE.csv output.json` independently recomputes the derived state-level comparison from locally obtained source CSVs. `archive_manifest.py DIRECTORY manifest.json` inventories bytes; add `--verify` to compare to a separately retained inventory. Keep the inventory and raw archive private pending data-protection review. Never run on a changing or untrusted filesystem; symlink checks do not prevent all race conditions.
+
+## Six workstreams
+
+1. **Data:** fetched full CCIJ `LGALevelResult.csv` (774 rows; Git blob f0e9f7751517e61ca57277b4de64bb9f71323609) and Nigeria 2.0 `presidential-elections-results-inec-announced.csv` (blob d16c6db4505a4307ae6caaf739c7b130900f2b60) via read-only GitHub access. No raw archive redistributed. Derived aggregate four-party subtotals per source row and state, with no individual records. Source-row labels are ordinal within each state's source order, not official LGA identifiers. 19 reconciled, 13 differing, 5 unparsed. Strict numeric parsing rejects dot separators and embedded spaces rather than silently guessing. Original forms not verified. CCIJ describes the LGA file as based on an FOIA request; this is not an authenticated original. The second source is a transcription. Neither establishes source independence. Verify reuse terms and obtain permission as needed before redistributing any data. Full polling-unit image archive unavailable: container DNS/network failed; public GitHub CSVs could be accessed via a separate read-only connector, but original archive bytes could not be acquired or visually checked. See acquisition protocol below.
+2. **Formal verification:** `hierarchy.py` exact integer interval propagation across declared exhaustive hierarchical groups and joint ballot-accounting constraints. Conditional contradiction is exact; lack of contradiction does not prove feasibility. Feasible status requires a complete integer assignment independently checked against all constraints. May abstain on feasible inputs; no general integer solver completeness claim. Proof replays exact deterministic calculations; not a cryptographic attestation of original data. All 37 LGA/state groups checked independently so one contradiction cannot suppress other groups. For five unparsed parent totals the model derives a conditional sum but does not independently verify it. Separate national internal roll-up uses derived parent values only and is not cross-source confirmation. Input facts and rule applicability are assumptions. New CLI standalone, not integrated into the live dashboard/runner.
+3. **Error attribution:** `error_diagnostics.py` gives possible single-field arithmetic repairs and abstains on missing data. It never classifies human intent, and is not a statistically validated error/fraud classifier. Existing Malawi methodology is an external benchmark to study (Ahlbäck & Jablonski 2025, DOI 10.1017/S0007123425100951, replication DOI 10.7910/DVN/WVZIXQ). The replication download was not accessible. See preregistration protocol below.
+4. **Replication:** scripts, input fixtures, machine-readable proofs, deterministic outputs, brute-force small-instance oracle tests and review protocol. No independent third party actually replicated the work. Separate externally held digests are essential.
+5. **International comparison:** official Canadian 2021 and Australian 2022 aggregate tables manually transcribed from HTML. All 32 and 22 specified joint constraints respectively have valid witnesses. Nigeria 2023 PVC table totals reconcile; comparing table to narrative produces 185,099 difference, inherited from V13 indexed PDF transcription, not a new discovery. Original PDF inaccessible here; visual check required. Cross-country semantics limited to public aggregate ballot counts and explicitly chosen rules, not comparable fraud rates. Sources embedded in fixtures.
+6. **Readiness:** local byte inventory verification, symlink rejection, malformed values, tamper tests, cycles, missing-data behavior, conditional contradictions and checked witnesses. Synthetic 176,409 leaves / 178,211 nodes, 1,802 constraints, exact one-metric inputs; see measured stress JSON. Not end-to-end throughput. Full security review, legal review, privacy assessment, and production load/failover exercise remain outstanding. Legacy full suite not certified.
+
+## Acquisition and provenance protocol
+
+- CCIJ: https://github.com/anndawn/Nigeria-2023-election and https://veza.news/article/2025/03/31/broken-promises-of-transparency-a-deep-dive-into-nigerias-2023-election-data/ . Request original documents, permitted reuse terms, snapshot dates, checksum inventory, and official LGA records. Public document metadata does not guarantee access to image bytes.
+- Nigeria 2.0: https://github.com/nigeria2/data-ng-election-2023 . Obtain original observation provenance and state transcription source; distinguish copies of INEC originals from independently acquired records.
+- INEC: https://www.inecnigeria.org/ . Request original result form copies and official corrections through appropriate public channels. No access to restricted systems or personal voter records.
+- Keep a manifest with source URL, collection UTC, authorized acquisition route, original byte SHA-256, locator, document scope, license, known gaps and source lineage. Run local archive inventory. Reject Git LFS pointer files as missing payload. Independently compare document image and transcription, record reviewer and disagreements. Do not claim complete coverage without a separately verified roster.
+
+## Independent evaluation protocol (proposed, not performed)
+
+Pre-register jurisdiction, records, rule versions, sampling and metrics. Randomly sample across document quality and administrative groups; split by geography and election, not repeated copies. Two independent reviewers annotate source quality, arithmetic discrepancy, documented correction, and whether evidence supports an attribution. Unknown is a legitimate label. Adjudicate blind with a third reviewer, retain original ratings. Use confirmed evidence rather than political alignment as labels. Report precision, recall, abstention, calibration and uncertainty intervals by document quality. Compare against simple arithmetic baselines and V13, and distinguish synthetic alterations from real-world cases. Do not use a model to invent ground truth or conflate unexplained discrepancies with fraud. Hold out entire jurisdictions and do not tune on final evaluation set. Seek permission before sharing raw documents. Report null results.
+
+## Production and legal release gates
+
+Obtain applicable INEC rules and statutory text from authoritative sources (2026 guidelines index: https://inecnigeria.org/elections/guidelines); require Nigerian election-law counsel to confirm each rule, effective date, applicability and evidentiary status. These modules implement documentary mathematics, not a legal opinion. Review privacy under applicable Nigerian data-protection law and source safety. Require independent security review of web ingress, upload validation, credential handling, dependencies, data retention and access control. In staging exercise realistic concurrent workloads, queue backpressure, timeouts, upstream outages, backup restoration, failover and correction workflows. Require separately verified manifests, signed release hashes, incident response and rollback. Never call the offline scale experiment a production test. No personal information, live credentials or field activity needed for this release.

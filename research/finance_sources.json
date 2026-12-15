@@ -1,0 +1,82 @@
+{
+  "note": "Public research leads, not automatically imported proof. Verify licences, dates, completeness, agency scope, and obtain authoritative source documents before publication. No credentials or private data needed.",
+  "sources": [
+    {
+      "name": "INEC 2023 election report",
+      "url": "https://wp1.inecnigeria.org/wp-content/uploads/2024/02/2023-GENERAL-ELECTION-REPORT-1.pdf",
+      "stage": "appropriation/release",
+      "status": "indexed text retrieved; screenshot failed"
+    },
+    {
+      "name": "Open Treasury daily payment reports",
+      "url": "https://opentreasury.gov.ng/index.php/component/content/article/172-2026/12504-2026-daily-payment-report-fgn",
+      "stage": "payment",
+      "status": "source located; transaction export not acquired"
+    },
+    {
+      "name": "GovSpend data downloads",
+      "url": "https://www.govspend.ng/download/",
+      "stage": "payment (derived from treasury; not independent)",
+      "status": "source located; export not acquired"
+    },
+    {
+      "name": "Open Contracting Partnership Nigeria BPP registry",
+      "url": "https://data.open-contracting.org/en/publication/64",
+      "stage": "contract award/payment where present",
+      "status": "source located; export not acquired"
+    },
+    {
+      "name": "Budget Office 2026 Appropriation Act details",
+      "url": "https://budgetoffice.gov.ng/index.php/2026-appropriation-act-details",
+      "stage": "appropriation",
+      "status": "source located; details not imported"
+    },
+    {
+      "name": "Federal Ministry of Finance budget and expenditure resources",
+      "url": "https://www.finance.gov.ng/downloads?collection=budget",
+      "stage": "appropriation/release/expenditure",
+      "status": "source located; details not imported"
+    },
+    {
+      "name": "OCP red flag research guide",
+      "url": "https://www.open-contracting.org/resources/red-flags-in-public-procurement-a-guide-to-using-data-to-detect-and-mitigate-risks/",
+      "stage": "methodology",
+      "status": "source located"
+    },
+    {
+      "name": "Printed p.12, sections 2.16\u20132.17; visually checked",
+      "url": "https://oaugf.ng/images/Reports/annual_report_AuGF_Nigeria_2014.pdf",
+      "stage": "special-fund transfer/official audit",
+      "status": "historical extract only; original transaction ledger not acquired"
+    },
+    {
+      "name": "Table preceding section 5.32; indexed text, screenshot failed",
+      "url": "https://oaugf.ng/images/downloads/OAuGF%20Annual%20Report%202015%20%28Part%202%29.pdf",
+      "stage": "special-fund transfer/official audit",
+      "status": "historical extract only; original transaction ledger not acquired"
+    },
+    {
+      "name": "Section 3.8, Table 12, printed p.17; indexed text, screenshot failed; underlying CBN statement and OAGF ledger cited, not acquired",
+      "url": "https://neiti.gov.ng/cms/wp-content/uploads/2021/10/FASD-2012-2016-Natural-Res-Dev-Report-1.pdf",
+      "stage": "special-fund transfer/official audit",
+      "status": "historical extract only; original transaction ledger not acquired"
+    },
+    {
+      "name": "OAGF Treasury Single Account",
+      "url": "https://oagf.gov.ng/initiative/treasury-single-account-tsa-e-collection/",
+      "stage": "treasury methodology",
+      "status": "public source; no account-level data acquired"
+    }
+  ],
+  "research_queries": [
+    "INEC election budget original supplementary appropriation release dates",
+    "INEC BVAS procurement award quantity unit price delivery acceptance invoice",
+    "election logistics security police NYSC election related payments government budget",
+    "auditor general INEC election audit queries management response public accounts committee resolution",
+    "court judgment election public funds procurement final order appeal status",
+    "state government election-related expenditures official accounts and treasury records",
+    "CBN settlement records public election fund mandates OAGF recipient ledger",
+    "special-purpose fund loan to INEC recovery virement parliamentary authority",
+    "NEITI special funds CBN statements recipient onward disbursements"
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "schema": "civiclens.finance.v1",
+  "scope": "Nigeria-2023-general-election-funding",
+  "currency": "NGN",
+  "input_digest": "c6385ab7625eeaa22014ceda230da8d25b634be76f66fc076aaef69b85b64d1c",
+  "records": 9,
+  "distinct_nonconflicting_records": 9,
+  "duplicate_copies": 0,
+  "conflicts": [],
+  "checks": [
+    {
+      "id": "approved-sum",
+      "status": "reconciled",
+      "delta_kobo": 0,
+      "missing_or_conflicting_ids": [],
+      "formula": {
+        "left": [
+          [
+            "original",
+            1
+          ],
+          [
+            "supplement",
+            1
+          ]
+        ],
+        "right": [
+          [
+            "approved-total",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "release-sum",
+      "status": "reconciled",
+      "delta_kobo": 0,
+      "missing_or_conflicting_ids": [],
+      "formula": {
+        "left": [
+          [
+            "release-first",
+            1
+          ],
+          [
+            "release-later",
+            1
+          ]
+        ],
+        "right": [
+          [
+            "release-total",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "table-balance",
+      "status": "reconciled",
+      "delta_kobo": 0,
+      "missing_or_conflicting_ids": [],
+      "formula": {
+        "left": [
+          [
+            "approved-total",
+            1
+          ],
+          [
+            "release-total",
+            -1
+          ]
+        ],
+        "right": [
+          [
+            "balance-table",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "narrative-balance",
+      "status": "documentary_difference",
+      "delta_kobo": -2000000000000,
+      "missing_or_conflicting_ids": [],
+      "formula": {
+        "left": [
+          [
+            "approved-total",
+            1
+          ],
+          [
+            "release-total",
+            -1
+          ]
+        ],
+        "right": [
+          [
+            "balance-narrative",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "narrative-before-later-release",
+      "status": "reconciled",
+      "delta_kobo": 0,
+      "missing_or_conflicting_ids": [],
+      "formula": {
+        "left": [
+          [
+            "approved-total",
+            1
+          ],
+          [
+            "release-first",
+            -1
+          ]
+        ],
+        "right": [
+          [
+            "balance-narrative",
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "recorded_payment_kobo": null,
+  "recorded_refund_kobo": null,
+  "recorded_net_payment_kobo": null,
+  "payment_coverage": "unknown",
+  "actual_total_spent_kobo": null,
+  "legally_determined_unlawful_spend_kobo": null,
+  "legally_verified_compliant_spend_kobo": null,
+  "reported_audit_questioned_kobo": null,
+  "reviewed_determinations": [],
+  "contract_checks": [],
+  "conditional_exposure_scenarios": [],
+  "limitations": "Secondary/documentary observations only. Amounts allocated, released, awarded and paid are different. No inference of illegality; imported determinations require external authentication. No total of overlapping scenarios, no national spend estimate without coverage evidence. Recorded payment total excludes transfers and conflicting IDs; missing refunds may affect net."
+}

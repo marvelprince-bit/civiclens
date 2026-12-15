@@ -1,0 +1,235 @@
+{
+  "schema": "civiclens.fund_trace.v1",
+  "scope": "Nigeria-2015-election-special-fund-research",
+  "input_digest": "dc59e92a81d019eca83f801024ba635048cf26b7974090782d6597f57a19e674",
+  "source_count": 3,
+  "reported_root_transfer_kobo": 4792242978200,
+  "reported_by_fund_kobo": {
+    "brown-rice": 92242978200,
+    "ciss": 700000000000,
+    "natural": 3000000000000,
+    "rice10": 1000000000000
+  },
+  "reported_by_recipient_kobo": {
+    "INEC": 4792242978200
+  },
+  "root_cases": [
+    {
+      "id": "brown2015",
+      "fund": "brown-rice",
+      "reported_recipient": "INEC",
+      "reported_release_kobo": 92242978200,
+      "explicitly_linked_next_step_kobo": 0,
+      "untraced_next_step_kobo": 92242978200,
+      "required_checks": [
+        {
+          "question": "original appropriation and purpose",
+          "status": "pending_review"
+        },
+        {
+          "question": "transfer or virement authority",
+          "status": "pending_review"
+        },
+        {
+          "question": "CBN or treasury settlement confirmation",
+          "status": "pending_review"
+        },
+        {
+          "question": "recipient receipt and ledger entry",
+          "status": "pending_review"
+        },
+        {
+          "question": "onward payments and ultimate institutional recipients",
+          "status": "pending_review"
+        },
+        {
+          "question": "contract delivery and expenditure evidence",
+          "status": "pending_review"
+        },
+        {
+          "question": "repayment or recovery records",
+          "status": "pending_review"
+        },
+        {
+          "question": "audit response and final disposition",
+          "status": "pending_review"
+        }
+      ]
+    },
+    {
+      "id": "ciss2015",
+      "fund": "ciss",
+      "reported_recipient": "INEC",
+      "reported_release_kobo": 700000000000,
+      "explicitly_linked_next_step_kobo": 0,
+      "untraced_next_step_kobo": 700000000000,
+      "required_checks": [
+        {
+          "question": "original appropriation and purpose",
+          "status": "pending_review"
+        },
+        {
+          "question": "transfer or virement authority",
+          "status": "pending_review"
+        },
+        {
+          "question": "CBN or treasury settlement confirmation",
+          "status": "pending_review"
+        },
+        {
+          "question": "recipient receipt and ledger entry",
+          "status": "pending_review"
+        },
+        {
+          "question": "onward payments and ultimate institutional recipients",
+          "status": "pending_review"
+        },
+        {
+          "question": "contract delivery and expenditure evidence",
+          "status": "pending_review"
+        },
+        {
+          "question": "repayment or recovery records",
+          "status": "pending_review"
+        },
+        {
+          "question": "audit response and final disposition",
+          "status": "pending_review"
+        }
+      ]
+    },
+    {
+      "id": "natural2014",
+      "fund": "natural",
+      "reported_recipient": "INEC",
+      "reported_release_kobo": 1000000000000,
+      "explicitly_linked_next_step_kobo": 0,
+      "untraced_next_step_kobo": 1000000000000,
+      "required_checks": [
+        {
+          "question": "original appropriation and purpose",
+          "status": "pending_review"
+        },
+        {
+          "question": "transfer or virement authority",
+          "status": "pending_review"
+        },
+        {
+          "question": "CBN or treasury settlement confirmation",
+          "status": "pending_review"
+        },
+        {
+          "question": "recipient receipt and ledger entry",
+          "status": "pending_review"
+        },
+        {
+          "question": "onward payments and ultimate institutional recipients",
+          "status": "pending_review"
+        },
+        {
+          "question": "contract delivery and expenditure evidence",
+          "status": "pending_review"
+        },
+        {
+          "question": "repayment or recovery records",
+          "status": "pending_review"
+        },
+        {
+          "question": "audit response and final disposition",
+          "status": "pending_review"
+        }
+      ]
+    },
+    {
+      "id": "natural2015",
+      "fund": "natural",
+      "reported_recipient": "INEC",
+      "reported_release_kobo": 2000000000000,
+      "explicitly_linked_next_step_kobo": 0,
+      "untraced_next_step_kobo": 2000000000000,
+      "required_checks": [
+        {
+          "question": "original appropriation and purpose",
+          "status": "pending_review"
+        },
+        {
+          "question": "transfer or virement authority",
+          "status": "pending_review"
+        },
+        {
+          "question": "CBN or treasury settlement confirmation",
+          "status": "pending_review"
+        },
+        {
+          "question": "recipient receipt and ledger entry",
+          "status": "pending_review"
+        },
+        {
+          "question": "onward payments and ultimate institutional recipients",
+          "status": "pending_review"
+        },
+        {
+          "question": "contract delivery and expenditure evidence",
+          "status": "pending_review"
+        },
+        {
+          "question": "repayment or recovery records",
+          "status": "pending_review"
+        },
+        {
+          "question": "audit response and final disposition",
+          "status": "pending_review"
+        }
+      ]
+    },
+    {
+      "id": "rice2015",
+      "fund": "rice10",
+      "reported_recipient": "INEC",
+      "reported_release_kobo": 1000000000000,
+      "explicitly_linked_next_step_kobo": 0,
+      "untraced_next_step_kobo": 1000000000000,
+      "required_checks": [
+        {
+          "question": "original appropriation and purpose",
+          "status": "pending_review"
+        },
+        {
+          "question": "transfer or virement authority",
+          "status": "pending_review"
+        },
+        {
+          "question": "CBN or treasury settlement confirmation",
+          "status": "pending_review"
+        },
+        {
+          "question": "recipient receipt and ledger entry",
+          "status": "pending_review"
+        },
+        {
+          "question": "onward payments and ultimate institutional recipients",
+          "status": "pending_review"
+        },
+        {
+          "question": "contract delivery and expenditure evidence",
+          "status": "pending_review"
+        },
+        {
+          "question": "repayment or recovery records",
+          "status": "pending_review"
+        },
+        {
+          "question": "audit response and final disposition",
+          "status": "pending_review"
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "explicit_links": [],
+  "recorded_final_payment_kobo": null,
+  "recorded_repayment_kobo": null,
+  "actual_total_spending_kobo": null,
+  "legally_established_unlawful_kobo": null,
+  "limitations": "Reported observations, not independently authenticated transactions. Unknown downstream links and repayment are not proof of loss. No inference through pooled accounts. No claim of completeness, personal liability, or legality. All required checks remain pending independent review."
+}

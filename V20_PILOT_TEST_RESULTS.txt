@@ -1,0 +1,21 @@
+test_access_denied (test_evidence_workflow.Pilot.test_access_denied) ... ok
+test_archive_invalid_and_second_opinion (test_evidence_workflow.Pilot.test_archive_invalid_and_second_opinion) ... ok
+test_backup_restore_and_tamper (test_evidence_workflow.Pilot.test_backup_restore_and_tamper) ... ok
+test_bad_file_and_roster (test_evidence_workflow.Pilot.test_bad_file_and_roster) ... ok
+test_blind_review (test_evidence_workflow.Pilot.test_blind_review) ... ok
+test_challenge_and_public_correction (test_evidence_workflow.Pilot.test_challenge_and_public_correction) ... ok
+test_conflicting_valid_boxes (test_evidence_workflow.Pilot.test_conflicting_valid_boxes) ... ok
+test_conflicting_versions_and_cross_unit_duplicates (test_evidence_workflow.Pilot.test_conflicting_versions_and_cross_unit_duplicates) ... ok
+test_encrypted_intake_and_audit (test_evidence_workflow.Pilot.test_encrypted_intake_and_audit) ... ok
+test_invalid_numbers (test_evidence_workflow.Pilot.test_invalid_numbers) ... ok
+test_joint_hierarchy (test_evidence_workflow.Pilot.test_joint_hierarchy) ... ok
+test_missing_and_unavailable (test_evidence_workflow.Pilot.test_missing_and_unavailable) ... ok
+test_missing_children_never_assumed_zero (test_evidence_workflow.Pilot.test_missing_children_never_assumed_zero) ... ok
+test_missing_values_not_zero (test_evidence_workflow.Pilot.test_missing_values_not_zero) ... ok
+test_mocked_ocr (test_evidence_workflow.Pilot.test_mocked_ocr) ... ok
+test_offline_idempotency (test_evidence_workflow.Pilot.test_offline_idempotency) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.865s
+
+OK

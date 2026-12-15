@@ -1,0 +1,33 @@
+test_stamp_stores_the_token_and_it_verifies_against_the_authoritys_certificate (test_anchor.T.test_stamp_stores_the_token_and_it_verifies_against_the_authoritys_certificate) ... /mnt/data/v20_work/civiclens_toolchain/test_anchor.py:15: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9mqeijkt/public/changelog.jsonl' mode='w' encoding='utf-8'>
+  open(os.path.join(self.d, "public", "changelog.jsonl"), "w").write('{"a":1}\n{"a":2}\n')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v20_work/civiclens_toolchain/test_anchor.py:16: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9mqeijkt/sources.json' mode='w' encoding='utf-8'>
+  json.dump({"publisher": "x", "anchor": {"tsa_urls": ["http://stand-in/tsr"]}}, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v20_work/civiclens_toolchain/test_anchor.py:22: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9cnkme_g/serial' mode='w' encoding='utf-8'>
+  open(os.path.join(t, "serial"), "w").write("01\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v20_work/civiclens_toolchain/test_anchor.py:23: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9cnkme_g/tsa.cnf' mode='w' encoding='utf-8'>
+  open(os.path.join(t, "tsa.cnf"), "w").write("[tsa]\ndefault_tsa=t\n[t]\ndir=%s\nserial=$dir/serial\ncrypto_device=builtin\nsigner_cert=$dir/tsa.crt\ncerts=$dir/tsa.crt\nsigner_key=$dir/tsa.key\nsigner_digest=sha256\ndefault_policy=1.2.3.4.1\ndigests=sha256\naccuracy=secs:1\nordering=yes\ntsa_name=yes\ness_cert_id_chain=no\ness_cert_id_alg=sha256\n" % t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v20_work/civiclens_toolchain/anchor.py:48: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp9mqeijkt/public/checkpoints.jsonl'>
+  lines = [x for x in open(cp, "rb").read().split(b"\n") if x.strip()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v20_work/civiclens_toolchain/test_anchor.py:27: ResourceWarning: unclosed file <_io.BufferedWriter name='/tmp/tmp9cnkme_g/q.tsq'>
+  open(q, "wb").write(req)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v20_work/civiclens_toolchain/test_anchor.py:29: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp9cnkme_g/r.tsr'>
+  return open(r, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v20_work/civiclens_toolchain/anchor.py:66: ResourceWarning: unclosed file <_io.BufferedWriter name='/tmp/tmpf816dwml/r.tsr'>
+  open(f, "wb").write(token)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v20_work/civiclens_toolchain/anchor.py:48: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp9mqeijkt/public/checkpoints.jsonl'>
+  lines = [x for x in open(cp, "rb").read().split(b"\n") if x.strip()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.202s
+
+OK

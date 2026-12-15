@@ -1,0 +1,492 @@
+{
+  "schema": "civiclens.hierarchy.v1",
+  "scope": "Nigeria 2023 PVC table vs narrative",
+  "sources": [
+    {
+      "id": "table",
+      "origin": "INEC 2023 general election report",
+      "url": "https://wp1.inecnigeria.org/wp-content/uploads/2024/02/2023-GENERAL-ELECTION-REPORT-1.pdf",
+      "locator": "Printed pages 117–118; Table 8.13",
+      "note": "Manually transcribed from indexed PDF text; screenshot unavailable; PDF bytes not archived."
+    },
+    {
+      "id": "prose",
+      "origin": "INEC 2023 general election report",
+      "url": "https://wp1.inecnigeria.org/wp-content/uploads/2024/02/2023-GENERAL-ELECTION-REPORT-1.pdf",
+      "locator": "Printed page 117; prose preceding Table 8.13",
+      "note": "Same underlying report, not independent evidence."
+    }
+  ],
+  "variables": [
+    {
+      "id": "Abia::registered",
+      "min": 2120808,
+      "max": 2120808
+    },
+    {
+      "id": "Abia::collected_pvcs",
+      "min": 1949197,
+      "max": 1949197
+    },
+    {
+      "id": "Adamawa::registered",
+      "min": 2196566,
+      "max": 2196566
+    },
+    {
+      "id": "Adamawa::collected_pvcs",
+      "min": 1970650,
+      "max": 1970650
+    },
+    {
+      "id": "Akwa Ibom::registered",
+      "min": 2357418,
+      "max": 2357418
+    },
+    {
+      "id": "Akwa Ibom::collected_pvcs",
+      "min": 2198628,
+      "max": 2198628
+    },
+    {
+      "id": "Anambra::registered",
+      "min": 2656437,
+      "max": 2656437
+    },
+    {
+      "id": "Anambra::collected_pvcs",
+      "min": 2624764,
+      "max": 2624764
+    },
+    {
+      "id": "Bauchi::registered",
+      "min": 2749268,
+      "max": 2749268
+    },
+    {
+      "id": "Bauchi::collected_pvcs",
+      "min": 2721780,
+      "max": 2721780
+    },
+    {
+      "id": "Bayelsa::registered",
+      "min": 1056862,
+      "max": 1056862
+    },
+    {
+      "id": "Bayelsa::collected_pvcs",
+      "min": 1009895,
+      "max": 1009895
+    },
+    {
+      "id": "Benue::registered",
+      "min": 2777727,
+      "max": 2777727
+    },
+    {
+      "id": "Benue::collected_pvcs",
+      "min": 2607141,
+      "max": 2607141
+    },
+    {
+      "id": "Borno::registered",
+      "min": 2513281,
+      "max": 2513281
+    },
+    {
+      "id": "Borno::collected_pvcs",
+      "min": 2447209,
+      "max": 2447209
+    },
+    {
+      "id": "Cross River::registered",
+      "min": 1766466,
+      "max": 1766466
+    },
+    {
+      "id": "Cross River::collected_pvcs",
+      "min": 1672810,
+      "max": 1672810
+    },
+    {
+      "id": "Delta::registered",
+      "min": 3221697,
+      "max": 3221697
+    },
+    {
+      "id": "Delta::collected_pvcs",
+      "min": 2989514,
+      "max": 2989514
+    },
+    {
+      "id": "Ebonyi::registered",
+      "min": 1597646,
+      "max": 1597646
+    },
+    {
+      "id": "Ebonyi::collected_pvcs",
+      "min": 1551795,
+      "max": 1551795
+    },
+    {
+      "id": "Edo::registered",
+      "min": 2501081,
+      "max": 2501081
+    },
+    {
+      "id": "Edo::collected_pvcs",
+      "min": 2128288,
+      "max": 2128288
+    },
+    {
+      "id": "Ekiti::registered",
+      "min": 987647,
+      "max": 987647
+    },
+    {
+      "id": "Ekiti::collected_pvcs",
+      "min": 958052,
+      "max": 958052
+    },
+    {
+      "id": "Enugu::registered",
+      "min": 2112793,
+      "max": 2112793
+    },
+    {
+      "id": "Enugu::collected_pvcs",
+      "min": 1995389,
+      "max": 1995389
+    },
+    {
+      "id": "Gombe::registered",
+      "min": 1575794,
+      "max": 1575794
+    },
+    {
+      "id": "Gombe::collected_pvcs",
+      "min": 1534954,
+      "max": 1534954
+    },
+    {
+      "id": "Imo::registered",
+      "min": 2419922,
+      "max": 2419922
+    },
+    {
+      "id": "Imo::collected_pvcs",
+      "min": 2280339,
+      "max": 2280339
+    },
+    {
+      "id": "Jigawa::registered",
+      "min": 2351298,
+      "max": 2351298
+    },
+    {
+      "id": "Jigawa::collected_pvcs",
+      "min": 2298365,
+      "max": 2298365
+    },
+    {
+      "id": "Kaduna::registered",
+      "min": 4335208,
+      "max": 4335208
+    },
+    {
+      "id": "Kaduna::collected_pvcs",
+      "min": 4164473,
+      "max": 4164473
+    },
+    {
+      "id": "Kano::registered",
+      "min": 5921370,
+      "max": 5921370
+    },
+    {
+      "id": "Kano::collected_pvcs",
+      "min": 5594193,
+      "max": 5594193
+    },
+    {
+      "id": "Katsina::registered",
+      "min": 3516719,
+      "max": 3516719
+    },
+    {
+      "id": "Katsina::collected_pvcs",
+      "min": 3459945,
+      "max": 3459945
+    },
+    {
+      "id": "Kebbi::registered",
+      "min": 2032041,
+      "max": 2032041
+    },
+    {
+      "id": "Kebbi::collected_pvcs",
+      "min": 1980171,
+      "max": 1980171
+    },
+    {
+      "id": "Kogi::registered",
+      "min": 1932654,
+      "max": 1932654
+    },
+    {
+      "id": "Kogi::collected_pvcs",
+      "min": 1813741,
+      "max": 1813741
+    },
+    {
+      "id": "Kwara::registered",
+      "min": 1695927,
+      "max": 1695927
+    },
+    {
+      "id": "Kwara::collected_pvcs",
+      "min": 1537275,
+      "max": 1537275
+    },
+    {
+      "id": "Lagos::registered",
+      "min": 7060195,
+      "max": 7060195
+    },
+    {
+      "id": "Lagos::collected_pvcs",
+      "min": 6214970,
+      "max": 6214970
+    },
+    {
+      "id": "Nasarawa::registered",
+      "min": 1899244,
+      "max": 1899244
+    },
+    {
+      "id": "Nasarawa::collected_pvcs",
+      "min": 1847752,
+      "max": 1847752
+    },
+    {
+      "id": "Niger::registered",
+      "min": 2698344,
+      "max": 2698344
+    },
+    {
+      "id": "Niger::collected_pvcs",
+      "min": 2633728,
+      "max": 2633728
+    },
+    {
+      "id": "Ogun::registered",
+      "min": 2688305,
+      "max": 2688305
+    },
+    {
+      "id": "Ogun::collected_pvcs",
+      "min": 2278063,
+      "max": 2278063
+    },
+    {
+      "id": "Ondo::registered",
+      "min": 1991344,
+      "max": 1991344
+    },
+    {
+      "id": "Ondo::collected_pvcs",
+      "min": 1729641,
+      "max": 1729641
+    },
+    {
+      "id": "Osun::registered",
+      "min": 1954800,
+      "max": 1954800
+    },
+    {
+      "id": "Osun::collected_pvcs",
+      "min": 1594066,
+      "max": 1594066
+    },
+    {
+      "id": "Oyo::registered",
+      "min": 3276675,
+      "max": 3276675
+    },
+    {
+      "id": "Oyo::collected_pvcs",
+      "min": 2761421,
+      "max": 2761421
+    },
+    {
+      "id": "Plateau::registered",
+      "min": 2789528,
+      "max": 2789528
+    },
+    {
+      "id": "Plateau::collected_pvcs",
+      "min": 2687533,
+      "max": 2687533
+    },
+    {
+      "id": "Rivers::registered",
+      "min": 3537190,
+      "max": 3537190
+    },
+    {
+      "id": "Rivers::collected_pvcs",
+      "min": 3285785,
+      "max": 3285785
+    },
+    {
+      "id": "Sokoto::registered",
+      "min": 2172056,
+      "max": 2172056
+    },
+    {
+      "id": "Sokoto::collected_pvcs",
+      "min": 2097798,
+      "max": 2097798
+    },
+    {
+      "id": "Taraba::registered",
+      "min": 2022374,
+      "max": 2022374
+    },
+    {
+      "id": "Taraba::collected_pvcs",
+      "min": 1825325,
+      "max": 1825325
+    },
+    {
+      "id": "Yobe::registered",
+      "min": 1485146,
+      "max": 1485146
+    },
+    {
+      "id": "Yobe::collected_pvcs",
+      "min": 1437851,
+      "max": 1437851
+    },
+    {
+      "id": "Zamfara::registered",
+      "min": 1926870,
+      "max": 1926870
+    },
+    {
+      "id": "Zamfara::collected_pvcs",
+      "min": 1850055,
+      "max": 1850055
+    },
+    {
+      "id": "FCT::registered",
+      "min": 1570307,
+      "max": 1570307
+    },
+    {
+      "id": "FCT::collected_pvcs",
+      "min": 1476451,
+      "max": 1476451
+    },
+    {
+      "id": "National::registered",
+      "min": 93469008,
+      "max": 93469008
+    },
+    {
+      "id": "National::collected_pvcs",
+      "min": 87394106,
+      "max": 87394106
+    }
+  ],
+  "constraints": [
+    {
+      "id": "National:sum:registered",
+      "op": "eq",
+      "terms": {
+        "National::registered": -1,
+        "Abia::registered": 1,
+        "Adamawa::registered": 1,
+        "Akwa Ibom::registered": 1,
+        "Anambra::registered": 1,
+        "Bauchi::registered": 1,
+        "Bayelsa::registered": 1,
+        "Benue::registered": 1,
+        "Borno::registered": 1,
+        "Cross River::registered": 1,
+        "Delta::registered": 1,
+        "Ebonyi::registered": 1,
+        "Edo::registered": 1,
+        "Ekiti::registered": 1,
+        "Enugu::registered": 1,
+        "Gombe::registered": 1,
+        "Imo::registered": 1,
+        "Jigawa::registered": 1,
+        "Kaduna::registered": 1,
+        "Kano::registered": 1,
+        "Katsina::registered": 1,
+        "Kebbi::registered": 1,
+        "Kogi::registered": 1,
+        "Kwara::registered": 1,
+        "Lagos::registered": 1,
+        "Nasarawa::registered": 1,
+        "Niger::registered": 1,
+        "Ogun::registered": 1,
+        "Ondo::registered": 1,
+        "Osun::registered": 1,
+        "Oyo::registered": 1,
+        "Plateau::registered": 1,
+        "Rivers::registered": 1,
+        "Sokoto::registered": 1,
+        "Taraba::registered": 1,
+        "Yobe::registered": 1,
+        "Zamfara::registered": 1,
+        "FCT::registered": 1
+      }
+    },
+    {
+      "id": "National:sum:collected_pvcs",
+      "op": "eq",
+      "terms": {
+        "National::collected_pvcs": -1,
+        "Abia::collected_pvcs": 1,
+        "Adamawa::collected_pvcs": 1,
+        "Akwa Ibom::collected_pvcs": 1,
+        "Anambra::collected_pvcs": 1,
+        "Bauchi::collected_pvcs": 1,
+        "Bayelsa::collected_pvcs": 1,
+        "Benue::collected_pvcs": 1,
+        "Borno::collected_pvcs": 1,
+        "Cross River::collected_pvcs": 1,
+        "Delta::collected_pvcs": 1,
+        "Ebonyi::collected_pvcs": 1,
+        "Edo::collected_pvcs": 1,
+        "Ekiti::collected_pvcs": 1,
+        "Enugu::collected_pvcs": 1,
+        "Gombe::collected_pvcs": 1,
+        "Imo::collected_pvcs": 1,
+        "Jigawa::collected_pvcs": 1,
+        "Kaduna::collected_pvcs": 1,
+        "Kano::collected_pvcs": 1,
+        "Katsina::collected_pvcs": 1,
+        "Kebbi::collected_pvcs": 1,
+        "Kogi::collected_pvcs": 1,
+        "Kwara::collected_pvcs": 1,
+        "Lagos::collected_pvcs": 1,
+        "Nasarawa::collected_pvcs": 1,
+        "Niger::collected_pvcs": 1,
+        "Ogun::collected_pvcs": 1,
+        "Ondo::collected_pvcs": 1,
+        "Osun::collected_pvcs": 1,
+        "Oyo::collected_pvcs": 1,
+        "Plateau::collected_pvcs": 1,
+        "Rivers::collected_pvcs": 1,
+        "Sokoto::collected_pvcs": 1,
+        "Taraba::collected_pvcs": 1,
+        "Yobe::collected_pvcs": 1,
+        "Zamfara::collected_pvcs": 1,
+        "FCT::collected_pvcs": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "_comment": "Copy the object below into sources.json under site.register_bridge. Figures are from public reports; check each against the document before publishing. Add source_id to any input that is an archived document in this workspace, and the page will show its fingerprint.",
+  "register_bridge": {
+    "title": "How the voter register changed, step by step",
+    "start": {"label": "Final register 2023", "value": 93469008, "date": "2023-02-01",
+              "source_title": "INEC, PVCs collected and registered voters 2023",
+              "source_url": "https://inecnigeria.org/wp-content/uploads/2023/02/PVCs-Collected-Registered-Voters.pdf"},
+    "steps": [
+      {"label": "New registrations that passed biometric checks at the first stage", "value": 9811186, "date": "2026-12-01",
+       "source_title": "allAfrica report of INEC briefing", "source_url": "https://allafrica.com/stories/202612020078.html",
+       "note": "11,088,238 captured minus 1,277,052 invalid at the first stage"},
+      {"label": "Removals from the 2023 register (deaths, transfers, duplicates)", "value": null, "note": "not yet published"}
+    ],
+    "reported_total": {"label": "Preliminary 2026 register", "value": 103428715, "date": "2026-10-06",
+                       "source_title": "Guardian Nigeria report of INEC figures", "source_url": "https://guardian.ng/?p=2929662"}
+  }
+}

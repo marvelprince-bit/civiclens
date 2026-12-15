@@ -1,0 +1,271 @@
+{
+  "schema": "civiclens.integrity.v1",
+  "input": {
+    "schema": "civiclens.integrity.v1",
+    "scope": "Nigeria 2023 presidential election national declaration, Annexure 2; documentary arithmetic only",
+    "roster_complete": true,
+    "sources": [
+      {
+        "id": "inec_annexure2",
+        "origin": "INEC 2023 general election report",
+        "parents": [],
+        "url": "https://wp1.inecnigeria.org/wp-content/uploads/2024/02/2023-GENERAL-ELECTION-REPORT-1.pdf#page=457",
+        "locator": "Printed page 418, Annexure 2",
+        "note": "Manually transcribed from web indexed text, screenshot unavailable; source PDF bytes not retained or hashed."
+      }
+    ],
+    "units": [
+      {
+        "id": "national_declaration"
+      }
+    ],
+    "metrics": [
+      "registered",
+      "collected_pvcs",
+      "accredited",
+      "votes_cast",
+      "valid",
+      "rejected"
+    ],
+    "observations": [
+      {
+        "unit": "national_declaration",
+        "metric": "registered",
+        "value": 93469008,
+        "source": "inec_annexure2"
+      },
+      {
+        "unit": "national_declaration",
+        "metric": "collected_pvcs",
+        "value": 87209007,
+        "source": "inec_annexure2"
+      },
+      {
+        "unit": "national_declaration",
+        "metric": "accredited",
+        "value": 25286616,
+        "source": "inec_annexure2"
+      },
+      {
+        "unit": "national_declaration",
+        "metric": "votes_cast",
+        "value": 24965218,
+        "source": "inec_annexure2"
+      },
+      {
+        "unit": "national_declaration",
+        "metric": "valid",
+        "value": 24025940,
+        "source": "inec_annexure2"
+      },
+      {
+        "unit": "national_declaration",
+        "metric": "rejected",
+        "value": 939278,
+        "source": "inec_annexure2"
+      }
+    ],
+    "checks": [
+      {
+        "id": "ballot_accounting",
+        "unit": "national_declaration",
+        "op": "sum_eq",
+        "inputs": [
+          "valid",
+          "rejected",
+          "votes_cast"
+        ]
+      },
+      {
+        "id": "cast_le_accredited",
+        "unit": "national_declaration",
+        "op": "le",
+        "inputs": [
+          "votes_cast",
+          "accredited"
+        ]
+      },
+      {
+        "id": "accredited_le_registered",
+        "unit": "national_declaration",
+        "op": "le",
+        "inputs": [
+          "accredited",
+          "registered"
+        ]
+      },
+      {
+        "id": "turnout_printed_denominator",
+        "unit": "national_declaration",
+        "op": "percent_eq",
+        "inputs": [
+          "accredited",
+          "collected_pvcs"
+        ],
+        "decimals": 2,
+        "reported_scaled": 2705
+      },
+      {
+        "id": "alternative_registered_denominator",
+        "unit": "national_declaration",
+        "op": "percent_eq",
+        "inputs": [
+          "accredited",
+          "registered"
+        ],
+        "decimals": 2,
+        "reported_scaled": 2705
+      }
+    ]
+  },
+  "result": {
+    "scope": "Nigeria 2023 presidential election national declaration, Annexure 2; documentary arithmetic only",
+    "roster_complete_declared": true,
+    "units": 1,
+    "declared_provenance_roots": {
+      "inec_annexure2": [
+        "declared:INEC 2023 general election report"
+      ]
+    },
+    "aggregate_bounds": {
+      "accredited": {
+        "min": 25286616,
+        "max": 25286616,
+        "reported_exact_units": 1,
+        "missing_units": 0,
+        "conflicting_units": 0
+      },
+      "collected_pvcs": {
+        "min": 87209007,
+        "max": 87209007,
+        "reported_exact_units": 1,
+        "missing_units": 0,
+        "conflicting_units": 0
+      },
+      "registered": {
+        "min": 93469008,
+        "max": 93469008,
+        "reported_exact_units": 1,
+        "missing_units": 0,
+        "conflicting_units": 0
+      },
+      "rejected": {
+        "min": 939278,
+        "max": 939278,
+        "reported_exact_units": 1,
+        "missing_units": 0,
+        "conflicting_units": 0
+      },
+      "valid": {
+        "min": 24025940,
+        "max": 24025940,
+        "reported_exact_units": 1,
+        "missing_units": 0,
+        "conflicting_units": 0
+      },
+      "votes_cast": {
+        "min": 24965218,
+        "max": 24965218,
+        "reported_exact_units": 1,
+        "missing_units": 0,
+        "conflicting_units": 0
+      }
+    },
+    "conflicts": [],
+    "reconciliations": [],
+    "checks": [
+      {
+        "id": "ballot_accounting",
+        "unit": "national_declaration",
+        "op": "sum_eq",
+        "input_metrics": [
+          "valid",
+          "rejected",
+          "votes_cast"
+        ],
+        "operands": [
+          24025940,
+          939278,
+          24965218
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 24965218,
+        "reported_or_limit": 24965218
+      },
+      {
+        "id": "cast_le_accredited",
+        "unit": "national_declaration",
+        "op": "le",
+        "input_metrics": [
+          "votes_cast",
+          "accredited"
+        ],
+        "operands": [
+          24965218,
+          25286616
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 24965218,
+        "reported_or_limit": 25286616
+      },
+      {
+        "id": "accredited_le_registered",
+        "unit": "national_declaration",
+        "op": "le",
+        "input_metrics": [
+          "accredited",
+          "registered"
+        ],
+        "operands": [
+          25286616,
+          93469008
+        ],
+        "status": "arithmetic_reconciles",
+        "computed": 25286616,
+        "reported_or_limit": 93469008
+      },
+      {
+        "id": "turnout_printed_denominator",
+        "unit": "national_declaration",
+        "op": "percent_eq",
+        "input_metrics": [
+          "accredited",
+          "collected_pvcs"
+        ],
+        "operands": [
+          25286616,
+          87209007
+        ],
+        "status": "documentary_inconsistency",
+        "computed_scaled": 2900,
+        "reported_scaled": 2705,
+        "decimals": 2
+      },
+      {
+        "id": "alternative_registered_denominator",
+        "unit": "national_declaration",
+        "op": "percent_eq",
+        "input_metrics": [
+          "accredited",
+          "registered"
+        ],
+        "operands": [
+          25286616,
+          93469008
+        ],
+        "status": "arithmetic_reconciles",
+        "computed_scaled": 2705,
+        "reported_scaled": 2705,
+        "decimals": 2
+      }
+    ],
+    "limitations": [
+      "All conclusions are conditional on supplied records, scope, units and assumptions.",
+      "Provenance roots are declared, not authenticated. Distinct roots do not prove independent acquisition.",
+      "A digest proves content consistency only; externally retained digests are required to detect wholesale replacement.",
+      "Missing or conflicting observations are unknown, never assumed zero.",
+      "No conclusion about intent, electoral outcome, legal compliance or physical ballots is made."
+    ]
+  },
+  "sha256": "d93e5c369ce3842a8314b1f47c429da568b07b9b65135c7da5ef456aaa75cf20"
+}

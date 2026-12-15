@@ -1,0 +1,614 @@
+{
+  "schema": "civiclens.hierarchy.v1",
+  "scope": "canada_2021",
+  "sources": [
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovr2021app/53/table3E.html",
+      "locator": "Table 3",
+      "origin": "Elections Canada",
+      "capture": "manual web transcription"
+    }
+  ],
+  "variables": [
+    {
+      "id": "NL::registered",
+      "min": 418226,
+      "max": 418226
+    },
+    {
+      "id": "NL::valid",
+      "min": 217916,
+      "max": 217916
+    },
+    {
+      "id": "NL::rejected",
+      "min": 2715,
+      "max": 2715
+    },
+    {
+      "id": "NL::cast",
+      "min": 220631,
+      "max": 220631
+    },
+    {
+      "id": "PE::registered",
+      "min": 118964,
+      "max": 118964
+    },
+    {
+      "id": "PE::valid",
+      "min": 84462,
+      "max": 84462
+    },
+    {
+      "id": "PE::rejected",
+      "min": 815,
+      "max": 815
+    },
+    {
+      "id": "PE::cast",
+      "min": 85277,
+      "max": 85277
+    },
+    {
+      "id": "NS::registered",
+      "min": 779247,
+      "max": 779247
+    },
+    {
+      "id": "NS::valid",
+      "min": 488907,
+      "max": 488907
+    },
+    {
+      "id": "NS::rejected",
+      "min": 3833,
+      "max": 3833
+    },
+    {
+      "id": "NS::cast",
+      "min": 492740,
+      "max": 492740
+    },
+    {
+      "id": "NB::registered",
+      "min": 622974,
+      "max": 622974
+    },
+    {
+      "id": "NB::valid",
+      "min": 397801,
+      "max": 397801
+    },
+    {
+      "id": "NB::rejected",
+      "min": 3100,
+      "max": 3100
+    },
+    {
+      "id": "NB::cast",
+      "min": 400901,
+      "max": 400901
+    },
+    {
+      "id": "QC::registered",
+      "min": 6508575,
+      "max": 6508575
+    },
+    {
+      "id": "QC::valid",
+      "min": 4053241,
+      "max": 4053241
+    },
+    {
+      "id": "QC::rejected",
+      "min": 79026,
+      "max": 79026
+    },
+    {
+      "id": "QC::cast",
+      "min": 4132267,
+      "max": 4132267
+    },
+    {
+      "id": "ON::registered",
+      "min": 10492441,
+      "max": 10492441
+    },
+    {
+      "id": "ON::valid",
+      "min": 6454558,
+      "max": 6454558
+    },
+    {
+      "id": "ON::rejected",
+      "min": 51011,
+      "max": 51011
+    },
+    {
+      "id": "ON::cast",
+      "min": 6505569,
+      "max": 6505569
+    },
+    {
+      "id": "MB::registered",
+      "min": 931927,
+      "max": 931927
+    },
+    {
+      "id": "MB::valid",
+      "min": 573170,
+      "max": 573170
+    },
+    {
+      "id": "MB::rejected",
+      "min": 4407,
+      "max": 4407
+    },
+    {
+      "id": "MB::cast",
+      "min": 577577,
+      "max": 577577
+    },
+    {
+      "id": "SK::registered",
+      "min": 808175,
+      "max": 808175
+    },
+    {
+      "id": "SK::valid",
+      "min": 515824,
+      "max": 515824
+    },
+    {
+      "id": "SK::rejected",
+      "min": 3089,
+      "max": 3089
+    },
+    {
+      "id": "SK::cast",
+      "min": 518913,
+      "max": 518913
+    },
+    {
+      "id": "AB::registered",
+      "min": 3033419,
+      "max": 3033419
+    },
+    {
+      "id": "AB::valid",
+      "min": 1943089,
+      "max": 1943089
+    },
+    {
+      "id": "AB::rejected",
+      "min": 11821,
+      "max": 11821
+    },
+    {
+      "id": "AB::cast",
+      "min": 1954910,
+      "max": 1954910
+    },
+    {
+      "id": "BC::registered",
+      "min": 3713048,
+      "max": 3713048
+    },
+    {
+      "id": "BC::valid",
+      "min": 2264585,
+      "max": 2264585
+    },
+    {
+      "id": "BC::rejected",
+      "min": 15376,
+      "max": 15376
+    },
+    {
+      "id": "BC::cast",
+      "min": 2279961,
+      "max": 2279961
+    },
+    {
+      "id": "YT::registered",
+      "min": 30482,
+      "max": 30482
+    },
+    {
+      "id": "YT::valid",
+      "min": 19406,
+      "max": 19406
+    },
+    {
+      "id": "YT::rejected",
+      "min": 142,
+      "max": 142
+    },
+    {
+      "id": "YT::cast",
+      "min": 19548,
+      "max": 19548
+    },
+    {
+      "id": "NT::registered",
+      "min": 30519,
+      "max": 30519
+    },
+    {
+      "id": "NT::valid",
+      "min": 14095,
+      "max": 14095
+    },
+    {
+      "id": "NT::rejected",
+      "min": 155,
+      "max": 155
+    },
+    {
+      "id": "NT::cast",
+      "min": 14250,
+      "max": 14250
+    },
+    {
+      "id": "NU::registered",
+      "min": 21499,
+      "max": 21499
+    },
+    {
+      "id": "NU::valid",
+      "min": 7189,
+      "max": 7189
+    },
+    {
+      "id": "NU::rejected",
+      "min": 78,
+      "max": 78
+    },
+    {
+      "id": "NU::cast",
+      "min": 7267,
+      "max": 7267
+    },
+    {
+      "id": "National::registered",
+      "min": 27509496,
+      "max": 27509496
+    },
+    {
+      "id": "National::valid",
+      "min": 17034243,
+      "max": 17034243
+    },
+    {
+      "id": "National::rejected",
+      "min": 175568,
+      "max": 175568
+    },
+    {
+      "id": "National::cast",
+      "min": 17209811,
+      "max": 17209811
+    }
+  ],
+  "constraints": [
+    {
+      "id": "NL:ballots",
+      "op": "eq",
+      "terms": {
+        "NL::valid": 1,
+        "NL::rejected": 1,
+        "NL::cast": -1
+      }
+    },
+    {
+      "id": "NL:cast<=registered",
+      "op": "le",
+      "terms": {
+        "NL::cast": 1,
+        "NL::registered": -1
+      }
+    },
+    {
+      "id": "PE:ballots",
+      "op": "eq",
+      "terms": {
+        "PE::valid": 1,
+        "PE::rejected": 1,
+        "PE::cast": -1
+      }
+    },
+    {
+      "id": "PE:cast<=registered",
+      "op": "le",
+      "terms": {
+        "PE::cast": 1,
+        "PE::registered": -1
+      }
+    },
+    {
+      "id": "NS:ballots",
+      "op": "eq",
+      "terms": {
+        "NS::valid": 1,
+        "NS::rejected": 1,
+        "NS::cast": -1
+      }
+    },
+    {
+      "id": "NS:cast<=registered",
+      "op": "le",
+      "terms": {
+        "NS::cast": 1,
+        "NS::registered": -1
+      }
+    },
+    {
+      "id": "NB:ballots",
+      "op": "eq",
+      "terms": {
+        "NB::valid": 1,
+        "NB::rejected": 1,
+        "NB::cast": -1
+      }
+    },
+    {
+      "id": "NB:cast<=registered",
+      "op": "le",
+      "terms": {
+        "NB::cast": 1,
+        "NB::registered": -1
+      }
+    },
+    {
+      "id": "QC:ballots",
+      "op": "eq",
+      "terms": {
+        "QC::valid": 1,
+        "QC::rejected": 1,
+        "QC::cast": -1
+      }
+    },
+    {
+      "id": "QC:cast<=registered",
+      "op": "le",
+      "terms": {
+        "QC::cast": 1,
+        "QC::registered": -1
+      }
+    },
+    {
+      "id": "ON:ballots",
+      "op": "eq",
+      "terms": {
+        "ON::valid": 1,
+        "ON::rejected": 1,
+        "ON::cast": -1
+      }
+    },
+    {
+      "id": "ON:cast<=registered",
+      "op": "le",
+      "terms": {
+        "ON::cast": 1,
+        "ON::registered": -1
+      }
+    },
+    {
+      "id": "MB:ballots",
+      "op": "eq",
+      "terms": {
+        "MB::valid": 1,
+        "MB::rejected": 1,
+        "MB::cast": -1
+      }
+    },
+    {
+      "id": "MB:cast<=registered",
+      "op": "le",
+      "terms": {
+        "MB::cast": 1,
+        "MB::registered": -1
+      }
+    },
+    {
+      "id": "SK:ballots",
+      "op": "eq",
+      "terms": {
+        "SK::valid": 1,
+        "SK::rejected": 1,
+        "SK::cast": -1
+      }
+    },
+    {
+      "id": "SK:cast<=registered",
+      "op": "le",
+      "terms": {
+        "SK::cast": 1,
+        "SK::registered": -1
+      }
+    },
+    {
+      "id": "AB:ballots",
+      "op": "eq",
+      "terms": {
+        "AB::valid": 1,
+        "AB::rejected": 1,
+        "AB::cast": -1
+      }
+    },
+    {
+      "id": "AB:cast<=registered",
+      "op": "le",
+      "terms": {
+        "AB::cast": 1,
+        "AB::registered": -1
+      }
+    },
+    {
+      "id": "BC:ballots",
+      "op": "eq",
+      "terms": {
+        "BC::valid": 1,
+        "BC::rejected": 1,
+        "BC::cast": -1
+      }
+    },
+    {
+      "id": "BC:cast<=registered",
+      "op": "le",
+      "terms": {
+        "BC::cast": 1,
+        "BC::registered": -1
+      }
+    },
+    {
+      "id": "YT:ballots",
+      "op": "eq",
+      "terms": {
+        "YT::valid": 1,
+        "YT::rejected": 1,
+        "YT::cast": -1
+      }
+    },
+    {
+      "id": "YT:cast<=registered",
+      "op": "le",
+      "terms": {
+        "YT::cast": 1,
+        "YT::registered": -1
+      }
+    },
+    {
+      "id": "NT:ballots",
+      "op": "eq",
+      "terms": {
+        "NT::valid": 1,
+        "NT::rejected": 1,
+        "NT::cast": -1
+      }
+    },
+    {
+      "id": "NT:cast<=registered",
+      "op": "le",
+      "terms": {
+        "NT::cast": 1,
+        "NT::registered": -1
+      }
+    },
+    {
+      "id": "NU:ballots",
+      "op": "eq",
+      "terms": {
+        "NU::valid": 1,
+        "NU::rejected": 1,
+        "NU::cast": -1
+      }
+    },
+    {
+      "id": "NU:cast<=registered",
+      "op": "le",
+      "terms": {
+        "NU::cast": 1,
+        "NU::registered": -1
+      }
+    },
+    {
+      "id": "National:ballots",
+      "op": "eq",
+      "terms": {
+        "National::valid": 1,
+        "National::rejected": 1,
+        "National::cast": -1
+      }
+    },
+    {
+      "id": "National:cast<=registered",
+      "op": "le",
+      "terms": {
+        "National::cast": 1,
+        "National::registered": -1
+      }
+    },
+    {
+      "id": "National:sum:registered",
+      "op": "eq",
+      "terms": {
+        "National::registered": -1,
+        "NL::registered": 1,
+        "PE::registered": 1,
+        "NS::registered": 1,
+        "NB::registered": 1,
+        "QC::registered": 1,
+        "ON::registered": 1,
+        "MB::registered": 1,
+        "SK::registered": 1,
+        "AB::registered": 1,
+        "BC::registered": 1,
+        "YT::registered": 1,
+        "NT::registered": 1,
+        "NU::registered": 1
+      }
+    },
+    {
+      "id": "National:sum:valid",
+      "op": "eq",
+      "terms": {
+        "National::valid": -1,
+        "NL::valid": 1,
+        "PE::valid": 1,
+        "NS::valid": 1,
+        "NB::valid": 1,
+        "QC::valid": 1,
+        "ON::valid": 1,
+        "MB::valid": 1,
+        "SK::valid": 1,
+        "AB::valid": 1,
+        "BC::valid": 1,
+        "YT::valid": 1,
+        "NT::valid": 1,
+        "NU::valid": 1
+      }
+    },
+    {
+      "id": "National:sum:rejected",
+      "op": "eq",
+      "terms": {
+        "National::rejected": -1,
+        "NL::rejected": 1,
+        "PE::rejected": 1,
+        "NS::rejected": 1,
+        "NB::rejected": 1,
+        "QC::rejected": 1,
+        "ON::rejected": 1,
+        "MB::rejected": 1,
+        "SK::rejected": 1,
+        "AB::rejected": 1,
+        "BC::rejected": 1,
+        "YT::rejected": 1,
+        "NT::rejected": 1,
+        "NU::rejected": 1
+      }
+    },
+    {
+      "id": "National:sum:cast",
+      "op": "eq",
+      "terms": {
+        "National::cast": -1,
+        "NL::cast": 1,
+        "PE::cast": 1,
+        "NS::cast": 1,
+        "NB::cast": 1,
+        "QC::cast": 1,
+        "ON::cast": 1,
+        "MB::cast": 1,
+        "SK::cast": 1,
+        "AB::cast": 1,
+        "BC::cast": 1,
+        "YT::cast": 1,
+        "NT::cast": 1,
+        "NU::cast": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,318 @@
+{
+  "sources": [
+    {
+      "repo": "https://github.com/anndawn/Nigeria-2023-election/blob/main/LGALevelResult.csv",
+      "git_blob_sha": "f0e9f7751517e61ca57277b4de64bb9f71323609"
+    },
+    {
+      "repo": "https://github.com/nigeria2/data-ng-election-2023/blob/main/presidential-elections-results-inec-announced.csv",
+      "git_blob_sha": "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+    }
+  ],
+  "lga_rows": 774,
+  "unique_state_lga_labels": 774,
+  "states": [
+    {
+      "state": "EKITI",
+      "lga_rows": 16,
+      "lga_four_party_sum": 302718,
+      "state_four_party_sum": 302709,
+      "delta": 9,
+      "status": "source_difference"
+    },
+    {
+      "state": "KWARA",
+      "lga_rows": 16,
+      "lga_four_party_sum": 434788,
+      "state_four_party_sum": 434789,
+      "delta": -1,
+      "status": "source_difference"
+    },
+    {
+      "state": "OSUN",
+      "lga_rows": 30,
+      "lga_four_party_sum": 722307,
+      "state_four_party_sum": 722307,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "ONDO",
+      "lga_rows": 18,
+      "lga_four_party_sum": 533664,
+      "state_four_party_sum": 530722,
+      "delta": 2942,
+      "status": "source_difference"
+    },
+    {
+      "state": "OGUN",
+      "lga_rows": 20,
+      "lga_four_party_sum": 553414,
+      "state_four_party_sum": null,
+      "delta": null,
+      "status": "unparsed"
+    },
+    {
+      "state": "OYO",
+      "lga_rows": 33,
+      "lga_four_party_sum": 736067,
+      "state_four_party_sum": 736066,
+      "delta": 1,
+      "status": "source_difference"
+    },
+    {
+      "state": "YOBE",
+      "lga_rows": 17,
+      "lga_four_party_sum": 370702,
+      "state_four_party_sum": 370702,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "ENUGU",
+      "lga_rows": 17,
+      "lga_four_party_sum": 450969,
+      "state_four_party_sum": 450969,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "LAGOS",
+      "lga_rows": 20,
+      "lga_four_party_sum": 1239252,
+      "state_four_party_sum": null,
+      "delta": null,
+      "status": "unparsed"
+    },
+    {
+      "state": "GOMBE",
+      "lga_rows": 11,
+      "lga_four_party_sum": 502780,
+      "state_four_party_sum": null,
+      "delta": null,
+      "status": "unparsed"
+    },
+    {
+      "state": "ADAMAWA",
+      "lga_rows": 21,
+      "lga_four_party_sum": 714146,
+      "state_four_party_sum": 714146,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "KATSINA",
+      "lga_rows": 34,
+      "lga_four_party_sum": 1047088,
+      "state_four_party_sum": 1047090,
+      "delta": -2,
+      "status": "source_difference"
+    },
+    {
+      "state": "JIGAWA",
+      "lga_rows": 27,
+      "lga_four_party_sum": 908100,
+      "state_four_party_sum": 908100,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "NASARAWA",
+      "lga_rows": 13,
+      "lga_four_party_sum": 524097,
+      "state_four_party_sum": 524091,
+      "delta": 6,
+      "status": "source_difference"
+    },
+    {
+      "state": "NIGER",
+      "lga_rows": 25,
+      "lga_four_party_sum": 762367,
+      "state_four_party_sum": null,
+      "delta": null,
+      "status": "unparsed"
+    },
+    {
+      "state": "BENUE",
+      "lga_rows": 23,
+      "lga_four_party_sum": 753661,
+      "state_four_party_sum": 753661,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "FCT",
+      "lga_rows": 6,
+      "lga_four_party_sum": 451330,
+      "state_four_party_sum": 451330,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "AKWAIBOM",
+      "lga_rows": 31,
+      "lga_four_party_sum": 514393,
+      "state_four_party_sum": 515111,
+      "delta": -718,
+      "status": "source_difference"
+    },
+    {
+      "state": "EDO",
+      "lga_rows": 18,
+      "lga_four_party_sum": 567962,
+      "state_four_party_sum": 567962,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "ABIA",
+      "lga_rows": 17,
+      "lga_four_party_sum": 359924,
+      "state_four_party_sum": 359924,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "KOGI",
+      "lga_rows": 21,
+      "lga_four_party_sum": 446310,
+      "state_four_party_sum": 446310,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "BAUCHI",
+      "lga_rows": 20,
+      "lga_four_party_sum": 842777,
+      "state_four_party_sum": 842777,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "PLATEAU",
+      "lga_rows": 17,
+      "lga_four_party_sum": 1026126,
+      "state_four_party_sum": 1026144,
+      "delta": -18,
+      "status": "source_difference"
+    },
+    {
+      "state": "BAYELSA",
+      "lga_rows": 8,
+      "lga_four_party_sum": 161905,
+      "state_four_party_sum": null,
+      "delta": null,
+      "status": "unparsed"
+    },
+    {
+      "state": "KADUNA",
+      "lga_rows": 23,
+      "lga_four_party_sum": 1341116,
+      "state_four_party_sum": 1341116,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "KEBBI",
+      "lga_rows": 21,
+      "lga_four_party_sum": 548983,
+      "state_four_party_sum": 548983,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "KANO",
+      "lga_rows": 44,
+      "lga_four_party_sum": 1674845,
+      "state_four_party_sum": 1674849,
+      "delta": -4,
+      "status": "source_difference"
+    },
+    {
+      "state": "ZAMFARA",
+      "lga_rows": 14,
+      "lga_four_party_sum": 498092,
+      "state_four_party_sum": 498078,
+      "delta": 14,
+      "status": "source_difference"
+    },
+    {
+      "state": "SOKOTO",
+      "lga_rows": 23,
+      "lga_four_party_sum": 581991,
+      "state_four_party_sum": 581991,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "CROSSRIVER",
+      "lga_rows": 18,
+      "lga_four_party_sum": 407506,
+      "state_four_party_sum": 407506,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "DELTA",
+      "lga_rows": 25,
+      "lga_four_party_sum": 596774,
+      "state_four_party_sum": 596771,
+      "delta": 3,
+      "status": "source_difference"
+    },
+    {
+      "state": "EBONYI",
+      "lga_rows": 13,
+      "lga_four_party_sum": 317310,
+      "state_four_party_sum": 318304,
+      "delta": -994,
+      "status": "source_difference"
+    },
+    {
+      "state": "ANAMBRA",
+      "lga_rows": 21,
+      "lga_four_party_sum": 600735,
+      "state_four_party_sum": 600735,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "TARABA",
+      "lga_rows": 16,
+      "lga_four_party_sum": 483315,
+      "state_four_party_sum": 483315,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "BORNO",
+      "lga_rows": 27,
+      "lga_four_party_sum": 455034,
+      "state_four_party_sum": 455034,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "RIVERS",
+      "lga_rows": 23,
+      "lga_four_party_sum": 496452,
+      "state_four_party_sum": 496452,
+      "delta": 0,
+      "status": "reconciles"
+    },
+    {
+      "state": "IMO",
+      "lga_rows": 27,
+      "lga_four_party_sum": 458691,
+      "state_four_party_sum": 458687,
+      "delta": 4,
+      "status": "source_difference"
+    }
+  ],
+  "status_counts": {
+    "source_difference": 13,
+    "reconciles": 19,
+    "unparsed": 5
+  },
+  "limitations": "Four-party subtotals only, not total valid ballots. Derived state aggregates from GitHub connector; original CSVs not bundled. Source A is a transcription of FOIA records per CCIJ methodology, not authenticated originals. Source B is a secondary transcription. No independent acquisition or intent is established. Malformed numeric text retained as missing, not fixed. Source scope, revisions, and transcription differences require review."
+}

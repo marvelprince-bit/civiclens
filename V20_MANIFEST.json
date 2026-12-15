@@ -1,0 +1,17 @@
+{
+  "baseline_v18_sha256": "be9e6a9dff67c46b3417757ea1b7f6517e527827ff39b41a78e198c431de8e63",
+  "v19_original_files_unchanged": 191,
+  "v19_archive_sha256": "da93b737481b118b17f1db3aeafcac2ef29411c4fd04c0de5ebe13aab4ffa69d",
+  "new_files": {
+    "V20_ANCHOR_RETRY.txt": "1f2f1adf2660cd4846d587b5d13055388252399870e9ab560f44d0d162161484",
+    "V20_ENVIRONMENT.txt": "d425c4ab8bc152954dd1188af9c96f58c4942f4bac7825ae361adb26b53defaf",
+    "V20_LEGACY_RESULTS.txt": "22616e48a9d7221981194c8b5dd078b347897aa9f933e0b0b214e755a4644187",
+    "V20_PILOT.md": "e6895ee18bb1377cd341523cec189d1a395ef61fb26e20f4d705e9450ac85c4c",
+    "V20_PILOT_TEST_RESULTS.txt": "0e73fa0b7b97d4ee6d28623a7d70ae43e6554d439b18088ade3f84f21cc20e88",
+    "evidence_workflow.py": "62198622301e3a687048cb8e308fd8becb6481d2e1c5d948af82c487e75bee37",
+    "pilot_demo.py": "ac50ce869945cb3e3603056fec2eadebffc9605422d71dfd969a1cb426784b72",
+    "research/v20_demo/synthetic_coverage.html": "6b63430f90b4c48810b9b85c19d27b4c0a1a7e75e4ffe2485e42bff0cad7deb1",
+    "research/v20_demo/synthetic_results.json": "e922e579956ea8ea73637b434a6954133825632fff654d8396c032d203553ca0",
+    "test_evidence_workflow.py": "41dd488854250c6350249472049791708bc2062ed0180c71a4a21f5eb9c4fa3d"
+  }
+}

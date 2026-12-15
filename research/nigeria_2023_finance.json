@@ -1,0 +1,182 @@
+{
+  "scope": "Nigeria-2023-general-election-funding",
+  "currency": "NGN",
+  "sources": {
+    "inec-report": {
+      "url": "https://wp1.inecnigeria.org/wp-content/uploads/2024/02/2023-GENERAL-ELECTION-REPORT-1.pdf",
+      "locator": "Printed pp. 100\u2013102, Table 8.1 and funding narrative. Indexed text only; screenshot failed."
+    }
+  },
+  "records": [
+    {
+      "id": "proposed",
+      "stage": "proposal",
+      "amount": "305001824846.49",
+      "source": "inec-report",
+      "locator": "Box 12",
+      "as_of": "2023-10-31"
+    },
+    {
+      "id": "original",
+      "stage": "appropriation",
+      "amount": "303179019018.36",
+      "source": "inec-report",
+      "locator": "Table 8.1 row 1",
+      "as_of": "2023-10-31"
+    },
+    {
+      "id": "supplement",
+      "stage": "appropriation",
+      "amount": "52119179322.11",
+      "source": "inec-report",
+      "locator": "Table 8.1 row 2",
+      "as_of": "2023-10-31"
+    },
+    {
+      "id": "approved-total",
+      "stage": "appropriation",
+      "amount": "355298198340.47",
+      "source": "inec-report",
+      "locator": "Table 8.1 row 3",
+      "as_of": "2023-10-31"
+    },
+    {
+      "id": "release-first",
+      "stage": "release",
+      "amount": "293480619640.29",
+      "source": "inec-report",
+      "locator": "Table 8.1 row 4 (through February 2023)",
+      "as_of": "2023-02-28"
+    },
+    {
+      "id": "release-later",
+      "stage": "release",
+      "amount": "20000000000.00",
+      "source": "inec-report",
+      "locator": "Table 8.1 row 5 (August\u2013September)",
+      "as_of": "2023-09-30"
+    },
+    {
+      "id": "release-total",
+      "stage": "release",
+      "amount": "313480619640.29",
+      "source": "inec-report",
+      "locator": "Table 8.1 row 6",
+      "as_of": "2023-09-30"
+    },
+    {
+      "id": "balance-table",
+      "stage": "reported_balance",
+      "amount": "41817578700.18",
+      "source": "inec-report",
+      "locator": "Table 8.1 row 7",
+      "as_of": "2023-10-31"
+    },
+    {
+      "id": "balance-narrative",
+      "stage": "reported_balance",
+      "amount": "61817578700.18",
+      "source": "inec-report",
+      "locator": "Printed page 101 (as of October 2023)",
+      "as_of": "2023-10-31"
+    }
+  ],
+  "checks": [
+    {
+      "id": "approved-sum",
+      "left": [
+        [
+          "original",
+          1
+        ],
+        [
+          "supplement",
+          1
+        ]
+      ],
+      "right": [
+        [
+          "approved-total",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "release-sum",
+      "left": [
+        [
+          "release-first",
+          1
+        ],
+        [
+          "release-later",
+          1
+        ]
+      ],
+      "right": [
+        [
+          "release-total",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "table-balance",
+      "left": [
+        [
+          "approved-total",
+          1
+        ],
+        [
+          "release-total",
+          -1
+        ]
+      ],
+      "right": [
+        [
+          "balance-table",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "narrative-balance",
+      "left": [
+        [
+          "approved-total",
+          1
+        ],
+        [
+          "release-total",
+          -1
+        ]
+      ],
+      "right": [
+        [
+          "balance-narrative",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "narrative-before-later-release",
+      "left": [
+        [
+          "approved-total",
+          1
+        ],
+        [
+          "release-first",
+          -1
+        ]
+      ],
+      "right": [
+        [
+          "balance-narrative",
+          1
+        ]
+      ]
+    }
+  ],
+  "scenarios": []
+}

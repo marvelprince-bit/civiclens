@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Pull the newest CivicLens from GitHub, test it, switch to it; roll back automatically if the tests or the restart fail.
+set -euo pipefail
+APP=/opt/civiclens; SRC=$APP/src; BRANCH="${CIVICLENS_BRANCH:-main}"
+[ "$(id -u)" = 0 ] || { echo "Run with sudo."; exit 1; }
+OLD="$(git -C "$SRC" rev-parse HEAD)"
+git -C "$SRC" fetch -q origin "$BRANCH"
+NEW="$(git -C "$SRC" rev-parse "origin/$BRANCH")"
+[ "$OLD" = "$NEW" ] && { echo "Already up to date ($OLD)."; exit 0; }
+git -C "$SRC" reset -q --hard "$NEW"
+"$APP/venv/bin/pip" install -q cryptography pillow numpy
+rollback() { echo "FAILED: rolling back to $OLD"; git -C "$SRC" reset -q --hard "$OLD"; systemctl restart civiclens-capture; exit 1; }
+( cd "$SRC" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal >/tmp/civiclens-update-tests.log 2>&1 ) || { tail -20 /tmp/civiclens-update-tests.log; rollback; }
+install -m 755 "$SRC/deploy/civiclens-update" /usr/local/bin/civiclens-update
+install -m 755 "$SRC/deploy/civiclens-status" /usr/local/bin/civiclens-status
+install -m 755 "$SRC/deploy/civiclens-backup" /usr/local/bin/civiclens-backup
+systemctl restart civiclens-capture; sleep 3
+curl -fsS http://127.0.0.1:8090/healthz >/dev/null || rollback
+echo "Updated $OLD -> $NEW"
+git -C "$SRC" log --oneline "$OLD..$NEW" | head -20

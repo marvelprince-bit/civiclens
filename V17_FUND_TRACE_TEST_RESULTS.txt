@@ -1,0 +1,13 @@
+test_conflict (test_fund_trace.TestFundTrace.test_conflict) ... ok
+test_duplicate (test_fund_trace.TestFundTrace.test_duplicate) ... ok
+test_duplicate_identity (test_fund_trace.TestFundTrace.test_duplicate_identity) ... ok
+test_link (test_fund_trace.TestFundTrace.test_link) ... ok
+test_missing_link (test_fund_trace.TestFundTrace.test_missing_link) ... ok
+test_overallocation (test_fund_trace.TestFundTrace.test_overallocation) ... ok
+test_real (test_fund_trace.TestFundTrace.test_real) ... ok
+test_wrong_fund (test_fund_trace.TestFundTrace.test_wrong_fund) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.003s
+
+OK

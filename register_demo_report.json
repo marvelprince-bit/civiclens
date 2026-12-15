@@ -1,0 +1,248 @@
+{
+  "schema": "civiclens-register-0.1",
+  "dataset": "SYNTHETIC demo register",
+  "input_sha256": "8975abe3e731521d61b857ba1b831e9a76d32ea68dab3774ec01b162c1a5f605",
+  "config": {
+    "robust_z_cut": 4.0,
+    "min_group": 8,
+    "years": 3.5,
+    "adult_death_rate": 0.008
+  },
+  "coverage": {
+    "lgas_loaded": 726,
+    "rows_rejected": 0,
+    "rejected_rows": [],
+    "lgas_with_adult_pop": 726,
+    "lgas_with_deceased_count": 726
+  },
+  "national": {
+    "totals": {
+      "registered_prev": 156446098,
+      "added": 21156768,
+      "removed": 3100051,
+      "registered_now": 174502815
+    },
+    "roll_forward_gap": 0,
+    "mortality_benchmark": {
+      "deceased_removed": 861,
+      "expected_deaths_among_registrants": 4380491,
+      "ratio": 0.0002,
+      "assumptions": {
+        "years": 3.5,
+        "annual_adult_death_rate": 0.008
+      },
+      "note": "The expected figure rests on the stated rate, which is an assumption; use a demographer's age-adjusted figure. Low removal may reflect slow death reporting, not manipulation."
+    }
+  },
+  "check_counts": {
+    "R1": 0,
+    "R2": 12,
+    "R3": 12,
+    "R4": 7
+  },
+  "flagged_lgas": [
+    {
+      "state": "STATE02",
+      "lga": "LGA02_07",
+      "codes": [
+        "R2",
+        "R3"
+      ],
+      "details": [
+        "registered 132438 > adult population 125451",
+        "growth 35.6%, 12.1 robust SD above state median"
+      ]
+    },
+    {
+      "state": "STATE04",
+      "lga": "LGA04_11",
+      "codes": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "details": [
+        "registered 101834 > adult population 95013",
+        "growth 35.9%, 11.7 robust SD above state median",
+        "coverage 1.07, robust z 4.3"
+      ]
+    },
+    {
+      "state": "STATE05",
+      "lga": "LGA05_06",
+      "codes": [
+        "R2",
+        "R3"
+      ],
+      "details": [
+        "registered 310625 > adult population 293930",
+        "growth 39.8%, 14.4 robust SD above state median"
+      ]
+    },
+    {
+      "state": "STATE05",
+      "lga": "LGA05_09",
+      "codes": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "details": [
+        "registered 383760 > adult population 351754",
+        "growth 36.6%, 12.8 robust SD above state median",
+        "coverage 1.09, robust z 4.7"
+      ]
+    },
+    {
+      "state": "STATE09",
+      "lga": "LGA09_01",
+      "codes": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "details": [
+        "registered 388828 > adult population 347332",
+        "growth 39.0%, 13.6 robust SD above state median",
+        "coverage 1.12, robust z 5.2"
+      ]
+    },
+    {
+      "state": "STATE09",
+      "lga": "LGA09_10",
+      "codes": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "details": [
+        "registered 350873 > adult population 325527",
+        "growth 34.7%, 11.5 robust SD above state median",
+        "coverage 1.08, robust z 4.4"
+      ]
+    },
+    {
+      "state": "STATE11",
+      "lga": "LGA11_19",
+      "codes": [
+        "R2"
+      ],
+      "details": [
+        "registered 110085 > adult population 110078"
+      ]
+    },
+    {
+      "state": "STATE14",
+      "lga": "LGA14_06",
+      "codes": [
+        "R3"
+      ],
+      "details": [
+        "growth 36.4%, 12.5 robust SD above state median"
+      ]
+    },
+    {
+      "state": "STATE23",
+      "lga": "LGA23_09",
+      "codes": [
+        "R2",
+        "R3"
+      ],
+      "details": [
+        "registered 84504 > adult population 81865",
+        "growth 35.9%, 12.0 robust SD above state median"
+      ]
+    },
+    {
+      "state": "STATE23",
+      "lga": "LGA23_15",
+      "codes": [
+        "R2",
+        "R3"
+      ],
+      "details": [
+        "registered 362108 > adult population 354055",
+        "growth 36.2%, 12.1 robust SD above state median"
+      ]
+    },
+    {
+      "state": "STATE24",
+      "lga": "LGA24_03",
+      "codes": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "details": [
+        "registered 179319 > adult population 162809",
+        "growth 36.9%, 13.5 robust SD above state median",
+        "coverage 1.10, robust z 4.9"
+      ]
+    },
+    {
+      "state": "STATE29",
+      "lga": "LGA29_04",
+      "codes": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "details": [
+        "registered 339051 > adult population 305747",
+        "growth 35.9%, 12.4 robust SD above state median",
+        "coverage 1.11, robust z 5.0"
+      ]
+    },
+    {
+      "state": "STATE33",
+      "lga": "LGA33_04",
+      "codes": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "details": [
+        "registered 411257 > adult population 361852",
+        "growth 38.2%, 13.7 robust SD above state median",
+        "coverage 1.14, robust z 5.5"
+      ]
+    }
+  ],
+  "review_queue": [
+    {
+      "code": "R2",
+      "description": "Registered voters exceed projected adult population",
+      "lgas": 12,
+      "status": "REVIEW REQUIRED",
+      "alternative_explanation": "Projection is out of date or undercounts a fast-growing area; migration.",
+      "required_evidence": "Latest population estimate and its method.",
+      "publication": "Descriptive aggregate only; no fraud determination"
+    },
+    {
+      "code": "R3",
+      "description": "Register growth is an extreme outlier within the state",
+      "lgas": 12,
+      "status": "REVIEW REQUIRED",
+      "alternative_explanation": "Real settlement growth, new polling units, registration drives, displaced populations returning.",
+      "required_evidence": "Registration centre records and unit allocation documents for the LGA.",
+      "publication": "Descriptive aggregate only; no fraud determination"
+    },
+    {
+      "code": "R4",
+      "description": "Registered-to-adult-population ratio is an extreme outlier nationally",
+      "lgas": 7,
+      "status": "REVIEW REQUIRED",
+      "alternative_explanation": "Population projection error for that LGA.",
+      "required_evidence": "Alternative population estimates (NPC, WorldPop).",
+      "publication": "Descriptive aggregate only; no fraud determination"
+    }
+  ],
+  "cannot_detect": [
+    "Duplicate or fictitious individual records that do not move LGA-level aggregates.",
+    "Records inflated in step with real population growth.",
+    "Anything below LGA level; request ward and polling-unit aggregates.",
+    "Whether any individual registrant is eligible; this tool never looks at individuals."
+  ],
+  "interpretation": "Outliers are leads for requesting documents, not findings of wrongdoing.",
+  "sha256": "05c935829630d70fcbc4efd20290fd655727b951ba5c5cee57d2f9b55a7a9381"
+}

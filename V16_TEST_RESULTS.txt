@@ -1,0 +1,105 @@
+test_bad_counts (test_v16.ResearchLab.test_bad_counts) ... ok
+test_bad_roster (test_v16.ResearchLab.test_bad_roster) ... ok
+test_cancelled_deltas (test_v16.ResearchLab.test_cancelled_deltas) ... ok
+test_council (test_v16.ResearchLab.test_council) ... ok
+test_invalid_agent (test_v16.ResearchLab.test_invalid_agent) ... ok
+test_partial (test_v16.ResearchLab.test_partial) ... ok
+test_plans_strict (test_v16.ResearchLab.test_plans_strict) ... ok
+test_real_cells (test_v16.ResearchLab.test_real_cells) ... ok
+test_repeated_provider (test_v16.ResearchLab.test_repeated_provider) ... ok
+test_atomic_lock (test_v15.SecurityV15.test_atomic_lock) ... ok
+test_provider_redirect_is_refused (test_v15.SecurityV15.test_provider_redirect_is_refused) ... ok
+test_dashboard_opt_in_and_removal (test_v15.V15.test_dashboard_opt_in_and_removal) ... /mnt/data/v16_work/civiclens_toolchain/test_investigator.py:20: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9ehx8jzm/sources.json' mode='w' encoding='utf-8'>
+  json.dump({"publisher": publisher, "sources": sources}, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v16_work/civiclens_toolchain/test_site.py:22: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9ehx8jzm/sources.json' mode='r' encoding='utf-8'>
+  conf = json.load(open(os.path.join(ws.d, "sources.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v16_work/civiclens_toolchain/test_site.py:28: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9ehx8jzm/sources.json' mode='w' encoding='utf-8'>
+  json.dump(conf, open(os.path.join(ws.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/tempfile.py:1131: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/tmp9ehx8jzm'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_replay (test_v15.V15.test_replay) ... ok
+test_roster (test_v15.V15.test_roster) ... ok
+test_tamper (test_v15.V15.test_tamper) ... ok
+test_a_provider_without_accept_text_is_never_sent_the_figures (test_deepdiscovery.Run.test_a_provider_without_accept_text_is_never_sent_the_figures) ... /mnt/data/v16_work/civiclens_toolchain/test_investigator.py:20: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpfihtm6cj/sources.json' mode='w' encoding='utf-8'>
+  json.dump({"publisher": publisher, "sources": sources}, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v16_work/civiclens_toolchain/test_results.py:38: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpfihtm6cj/sources.json' mode='r' encoding='utf-8'>
+  conf = json.load(open(os.path.join(self.d, "sources.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v16_work/civiclens_toolchain/test_results.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpfihtm6cj/sources.json' mode='w' encoding='utf-8'>
+  json.dump(conf, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_reply_that_is_not_json_is_counted_and_nothing_is_stored (test_deepdiscovery.Run.test_a_reply_that_is_not_json_is_counted_and_nothing_is_stored) ... /mnt/data/v16_work/civiclens_toolchain/test_investigator.py:20: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpsjyl68ll/sources.json' mode='w' encoding='utf-8'>
+  json.dump({"publisher": publisher, "sources": sources}, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v16_work/civiclens_toolchain/test_results.py:38: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpsjyl68ll/sources.json' mode='r' encoding='utf-8'>
+  conf = json.load(open(os.path.join(self.d, "sources.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v16_work/civiclens_toolchain/test_results.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpsjyl68ll/sources.json' mode='w' encoding='utf-8'>
+  json.dump(conf, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_page_labels_it_preliminary_and_never_accuses (test_deepdiscovery.Run.test_page_labels_it_preliminary_and_never_accuses) ... /mnt/data/v16_work/civiclens_toolchain/test_investigator.py:20: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpz83l8kbc/sources.json' mode='w' encoding='utf-8'>
+  json.dump({"publisher": publisher, "sources": sources}, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v16_work/civiclens_toolchain/test_results.py:38: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpz83l8kbc/sources.json' mode='r' encoding='utf-8'>
+  conf = json.load(open(os.path.join(self.d, "sources.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v16_work/civiclens_toolchain/test_results.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpz83l8kbc/sources.json' mode='w' encoding='utf-8'>
+  json.dump(conf, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_proposals_are_verified_invented_ones_are_thrown_away_and_a_second_service_gives_other_views (test_deepdiscovery.Run.test_proposals_are_verified_invented_ones_are_thrown_away_and_a_second_service_gives_other_views) ... /mnt/data/v16_work/civiclens_toolchain/test_investigator.py:20: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpihqmrk91/sources.json' mode='w' encoding='utf-8'>
+  json.dump({"publisher": publisher, "sources": sources}, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v16_work/civiclens_toolchain/test_results.py:38: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpihqmrk91/sources.json' mode='r' encoding='utf-8'>
+  conf = json.load(open(os.path.join(self.d, "sources.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v16_work/civiclens_toolchain/test_results.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpihqmrk91/sources.json' mode='w' encoding='utf-8'>
+  json.dump(conf, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_the_prompt_carries_figures_and_titles_but_no_excerpts_and_repeats_are_not_stored_twice (test_deepdiscovery.Run.test_the_prompt_carries_figures_and_titles_but_no_excerpts_and_repeats_are_not_stored_twice) ... /mnt/data/v16_work/civiclens_toolchain/test_investigator.py:20: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpc31m3e9j/sources.json' mode='w' encoding='utf-8'>
+  json.dump({"publisher": publisher, "sources": sources}, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v16_work/civiclens_toolchain/test_results.py:38: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpc31m3e9j/sources.json' mode='r' encoding='utf-8'>
+  conf = json.load(open(os.path.join(self.d, "sources.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v16_work/civiclens_toolchain/test_results.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpc31m3e9j/sources.json' mode='w' encoding='utf-8'>
+  json.dump(conf, open(os.path.join(self.d, "sources.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_anything_malformed_or_invented_is_refused (test_deepdiscovery.Verify.test_anything_malformed_or_invented_is_refused) ... ok
+test_equals_sum_and_percent_are_computed_by_the_engine (test_deepdiscovery.Verify.test_equals_sum_and_percent_are_computed_by_the_engine) ... ok
+test_archive (test_v14.V14.test_archive) ... ok
+test_cycle (test_v14.V14.test_cycle) ... ok
+test_error (test_v14.V14.test_error) ... ok
+test_exhaustive_small_oracle (test_v14.V14.test_exhaustive_small_oracle) ... ok
+test_historical (test_v14.V14.test_historical) ... ok
+test_joint_contradiction (test_v14.V14.test_joint_contradiction) ... ok
+test_lga_proofs (test_v14.V14.test_lga_proofs) ... /mnt/data/v16_work/civiclens_toolchain/integrity.py:208: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f6ae77f5a80>
+  def pairs(items):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v16_work/civiclens_toolchain/integrity.py:208: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f6ae77f6020>
+  def pairs(items):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v16_work/civiclens_toolchain/integrity.py:208: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f6ae77f5e40>
+  def pairs(items):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/v16_work/civiclens_toolchain/integrity.py:208: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f6ae77f62f0>
+  def pairs(items):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_missing (test_v14.V14.test_missing) ... ok
+test_tamper (test_v14.V14.test_tamper) ... ok
+test_undetermined (test_v14.V14.test_undetermined) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 3.798s
+
+OK

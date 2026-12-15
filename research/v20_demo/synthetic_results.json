@@ -1,0 +1,414 @@
+{
+  "scope": "synthetic only; no human or live AI review",
+  "coverage": {
+    "schema": "civiclens-pilot-coverage-1",
+    "polling_unit_coverage_by_state": {
+      "STATE-01": {
+        "reviewed_reconciled": 1,
+        "reviewed_inconsistent": 1,
+        "reviewed_incomplete": 1,
+        "conflicting_submissions": 1,
+        "unavailable_reported": 1,
+        "missing": 1
+      }
+    },
+    "as_of": "2026-12-15T15:44:52.121817+00:00",
+    "scope": "SYNTHETIC-DEMO",
+    "roster_completeness_claimed": true,
+    "coverage_by_level": {
+      "pu": {
+        "reviewed_reconciled": 1,
+        "reviewed_inconsistent": 1,
+        "reviewed_incomplete": 1,
+        "conflicting_submissions": 1,
+        "unavailable_reported": 1,
+        "missing": 1
+      },
+      "ward": {
+        "reviewed_reconciled": 1
+      },
+      "lga": {
+        "missing": 1
+      },
+      "state": {
+        "missing": 1
+      },
+      "national": {
+        "missing": 1
+      }
+    },
+    "check_counts": {
+      "reconciled": 20,
+      "inconsistent": 1,
+      "undetermined": 21
+    },
+    "limits": "SYNTHETIC DEMO ONLY. Coverage of supplied roster only. Reviewed/reconciled refers to internal checks, not all cross-level checks. Human review verifies transcription, not source authenticity or election outcome. No fraud determinations. No independent source verification.",
+    "supersedes_publication": null,
+    "publication_id": "713c9740958848498dc9d70eb3374482"
+  },
+  "checks": [
+    {
+      "node": "PU-01",
+      "check": "party_sum",
+      "status": "reconciled",
+      "values": [
+        10,
+        0,
+        10
+      ]
+    },
+    {
+      "node": "PU-01",
+      "check": "used_accounting",
+      "status": "reconciled",
+      "values": [
+        10,
+        0,
+        10
+      ]
+    },
+    {
+      "node": "PU-01",
+      "check": "accreditation",
+      "status": "reconciled",
+      "values": [
+        10,
+        10
+      ]
+    },
+    {
+      "node": "PU-01",
+      "check": "registration",
+      "status": "reconciled",
+      "values": [
+        10,
+        15
+      ]
+    },
+    {
+      "node": "PU-01",
+      "check": "valid_boxes",
+      "status": "reconciled",
+      "values": [
+        10,
+        10
+      ]
+    },
+    {
+      "node": "PU-01",
+      "check": "ballot_inventory",
+      "status": "reconciled",
+      "values": [
+        15,
+        5,
+        0,
+        10
+      ]
+    },
+    {
+      "node": "PU-02",
+      "check": "party_sum",
+      "status": "reconciled",
+      "values": [
+        12,
+        0,
+        12
+      ]
+    },
+    {
+      "node": "PU-02",
+      "check": "used_accounting",
+      "status": "reconciled",
+      "values": [
+        12,
+        0,
+        12
+      ]
+    },
+    {
+      "node": "PU-02",
+      "check": "accreditation",
+      "status": "reconciled",
+      "values": [
+        12,
+        12
+      ]
+    },
+    {
+      "node": "PU-02",
+      "check": "registration",
+      "status": "reconciled",
+      "values": [
+        12,
+        17
+      ]
+    },
+    {
+      "node": "PU-02",
+      "check": "valid_boxes",
+      "status": "inconsistent",
+      "values": [
+        13,
+        12
+      ],
+      "hypotheses": [
+        {
+          "kind": "one digit",
+          "detail": "only the units digit differs (13 against 12)"
+        },
+        {
+          "kind": "small",
+          "detail": "gap of 1, at most 5 votes or 0.05 percent; magnitude is not a causal explanation",
+          "status": "magnitude_only"
+        }
+      ],
+      "follow_up": "Inspect original fields, source scope and any documented corrections; no causal inference."
+    },
+    {
+      "node": "PU-02",
+      "check": "ballot_inventory",
+      "status": "reconciled",
+      "values": [
+        17,
+        5,
+        0,
+        12
+      ]
+    },
+    {
+      "node": "PU-03",
+      "check": "party_sum",
+      "status": "undetermined",
+      "values": [
+        8,
+        null,
+        8
+      ]
+    },
+    {
+      "node": "PU-03",
+      "check": "used_accounting",
+      "status": "reconciled",
+      "values": [
+        8,
+        0,
+        8
+      ]
+    },
+    {
+      "node": "PU-03",
+      "check": "accreditation",
+      "status": "reconciled",
+      "values": [
+        8,
+        8
+      ]
+    },
+    {
+      "node": "PU-03",
+      "check": "registration",
+      "status": "reconciled",
+      "values": [
+        8,
+        13
+      ]
+    },
+    {
+      "node": "PU-03",
+      "check": "valid_boxes",
+      "status": "reconciled",
+      "values": [
+        8,
+        8
+      ]
+    },
+    {
+      "node": "PU-03",
+      "check": "ballot_inventory",
+      "status": "reconciled",
+      "values": [
+        13,
+        5,
+        0,
+        8
+      ]
+    },
+    {
+      "node": "WARD-01",
+      "check": "party_sum",
+      "status": "reconciled",
+      "values": [
+        35,
+        0,
+        35
+      ]
+    },
+    {
+      "node": "WARD-01",
+      "check": "used_accounting",
+      "status": "reconciled",
+      "values": [
+        35,
+        0,
+        35
+      ]
+    },
+    {
+      "node": "WARD-01",
+      "check": "accreditation",
+      "status": "reconciled",
+      "values": [
+        35,
+        35
+      ]
+    },
+    {
+      "node": "WARD-01",
+      "check": "registration",
+      "status": "reconciled",
+      "values": [
+        35,
+        40
+      ]
+    },
+    {
+      "node": "WARD-01",
+      "check": "collation:valid_bottom",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "WARD-01",
+      "check": "collation:used",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "WARD-01",
+      "check": "collation:rejected",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "WARD-01",
+      "check": "collation:party:X",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "WARD-01",
+      "check": "collation:party:Y",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "LGA-01",
+      "check": "collation:valid_bottom",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "LGA-01",
+      "check": "collation:used",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "LGA-01",
+      "check": "collation:rejected",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "LGA-01",
+      "check": "collation:party:X",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "LGA-01",
+      "check": "collation:party:Y",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "STATE-01",
+      "check": "collation:valid_bottom",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "STATE-01",
+      "check": "collation:used",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "STATE-01",
+      "check": "collation:rejected",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "STATE-01",
+      "check": "collation:party:X",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "STATE-01",
+      "check": "collation:party:Y",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "NATIONAL",
+      "check": "collation:valid_bottom",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "NATIONAL",
+      "check": "collation:used",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "NATIONAL",
+      "check": "collation:rejected",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "NATIONAL",
+      "check": "collation:party:X",
+      "status": "undetermined",
+      "values": []
+    },
+    {
+      "node": "NATIONAL",
+      "check": "collation:party:Y",
+      "status": "undetermined",
+      "values": []
+    }
+  ],
+  "status_by_node": {
+    "PU-01": "reviewed_reconciled",
+    "PU-02": "reviewed_inconsistent",
+    "PU-03": "reviewed_incomplete",
+    "PU-04": "conflicting_submissions",
+    "PU-05": "unavailable_reported",
+    "PU-06": "missing",
+    "WARD-01": "reviewed_reconciled",
+    "LGA-01": "missing",
+    "STATE-01": "missing",
+    "NATIONAL": "missing"
+  },
+  "integrity": {
+    "events": 55,
+    "objects": 6,
+    "head": "4f33011805e79395e09164ffc226a99184eb3957320c03b7ee339b90145f14e3",
+    "valid": true
+  },
+  "backup_replay_matches": true
+}

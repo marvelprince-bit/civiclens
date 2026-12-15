@@ -1,0 +1,121 @@
+{
+  "scope": "Nigeria-2015-election-special-fund-research",
+  "currency": "NGN",
+  "sources": {
+    "augf2014": {
+      "url": "https://oaugf.ng/images/Reports/annual_report_AuGF_Nigeria_2014.pdf",
+      "locator": "Printed p.12, sections 2.16\u20132.17; visually checked",
+      "type": "official_audit"
+    },
+    "augf2015": {
+      "url": "https://oaugf.ng/images/downloads/OAuGF%20Annual%20Report%202015%20%28Part%202%29.pdf",
+      "locator": "Table preceding section 5.32; indexed text, screenshot failed",
+      "type": "official_audit"
+    },
+    "neiti": {
+      "url": "https://neiti.gov.ng/cms/wp-content/uploads/2021/10/FASD-2012-2016-Natural-Res-Dev-Report-1.pdf",
+      "locator": "Section 3.8, Table 12, printed p.17; indexed text, screenshot failed; underlying CBN statement and OAGF ledger cited, not acquired",
+      "type": "official_audit"
+    }
+  },
+  "funds": {
+    "brown-rice": {
+      "name": "25% Husked Brown Rice Levy",
+      "intended_purpose": "Support domestic brown rice production",
+      "source": "augf2014"
+    },
+    "ciss": {
+      "name": "1% Comprehensive Import Supervision Scheme levy",
+      "intended_purpose": "Fund destination inspection services",
+      "source": "augf2014"
+    },
+    "rice10": {
+      "name": "10% Rice Levy",
+      "intended_purpose": "Special-purpose rice levy; exact governing instrument to obtain",
+      "source": "augf2015"
+    },
+    "natural": {
+      "name": "Development of Natural Resources Fund",
+      "intended_purpose": "Natural resource development; exact governing instrument to obtain",
+      "source": "neiti"
+    }
+  },
+  "observations": [
+    {
+      "id": "brown2015",
+      "kind": "fund_release",
+      "fund": "brown-rice",
+      "sender": "25% Husked Brown Rice Levy",
+      "recipient": "INEC",
+      "amount": "922429782",
+      "purpose": "2015 general election financing",
+      "mandate": "FD/LP2014/57/I/82/DF",
+      "date_literal": "12 January 2015",
+      "source": "augf2014",
+      "locator": "section 2.16",
+      "authorization": "mandate cited; underlying authority not verified",
+      "audit_position": "Auditor-General questioned consistency with fund purpose"
+    },
+    {
+      "id": "ciss2015",
+      "kind": "fund_release",
+      "fund": "ciss",
+      "sender": "1% Comprehensive Import Supervision Scheme levy",
+      "recipient": "INEC",
+      "amount": "7000000000",
+      "purpose": "2015 general election financing",
+      "mandate": "FD/LP2014/57/I/82/DF",
+      "date_literal": "12 January 2015",
+      "source": "augf2014",
+      "locator": "section 2.17",
+      "authorization": "mandate cited; underlying authority not verified",
+      "audit_position": "Auditor-General questioned consistency with fund purpose"
+    },
+    {
+      "id": "rice2015",
+      "kind": "fund_release",
+      "fund": "rice10",
+      "sender": "10% Rice Levy",
+      "recipient": "INEC",
+      "amount": "10000000000",
+      "purpose": "2015 general election financing",
+      "mandate": "FD/LP2014/57/I/82/DF",
+      "date_literal": "12/01/2015",
+      "source": "augf2015",
+      "locator": "table before section 5.32",
+      "authorization": "mandate cited; underlying authority not verified",
+      "audit_position": "Auditor-General questioned consistency with fund purpose"
+    },
+    {
+      "id": "natural2014",
+      "kind": "fund_release",
+      "fund": "natural",
+      "sender": "Development of Natural Resources Fund",
+      "recipient": "INEC",
+      "amount": "10000000000",
+      "purpose": "2015 general election financing",
+      "mandate": "FD/FA/124/Vol.XIII/191/DF",
+      "date_literal": "09/01/2014 (as printed; date convention unresolved)",
+      "source": "neiti",
+      "locator": "Table 12 row 1",
+      "authorization": "presidential approval reported; legal authority not verified",
+      "audit_position": "loan reported; final legal determination not established"
+    },
+    {
+      "id": "natural2015",
+      "kind": "fund_release",
+      "fund": "natural",
+      "sender": "Development of Natural Resources Fund",
+      "recipient": "INEC",
+      "amount": "20000000000",
+      "purpose": "2015 general election financing",
+      "mandate": "FD/FA/124/VOL.XIV/283/DF",
+      "date_literal": "01/12/2015 (as printed; date convention unresolved)",
+      "source": "neiti",
+      "locator": "Table 12 row 2",
+      "authorization": "presidential approval reported; legal authority not verified",
+      "audit_position": "loan reported; final legal determination not established"
+    }
+  ],
+  "links": []
+}

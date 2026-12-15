@@ -1,0 +1,7 @@
+{
+  "scenarios": 250,
+  "passed": 250,
+  "task_placements": 31250,
+  "seed": 172026,
+  "limitations": "Simulated council proposals and failures only; no external AI calls or evidence acquisition."
+}

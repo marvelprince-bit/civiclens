@@ -1,0 +1,1 @@
+{"scope":"Nigeria-election-spending-review", "currency":"NGN", "source_id":"treasury-export-1", "source":{"url":"https://www.govspend.ng/download/","locator":"reviewed local export, record-level references"},"columns":{"id":"transaction_id","stage":"stage","amount":"amount_ngn","as_of":"date","account":"agency_id","contract":"contract_id","category":"category_id"}}

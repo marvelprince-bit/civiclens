@@ -1,0 +1,2308 @@
+{
+  "schema": "civiclens-ec8a-0.1",
+  "dataset": "SYNTHETIC demo, not real INEC data",
+  "input_sha256": "6d80a5a6642d7df02eb909ea4ce923007665d57b3a7eba18814367263b129bc5",
+  "config": {
+    "polls_close": "2000-01-01T14:30:00"
+  },
+  "coverage": {
+    "forms_loaded": 3000,
+    "rows_rejected": 0,
+    "rejected_rows": [],
+    "warnings": {},
+    "field_counts": {
+      "valid_words": 3000,
+      "stamp": 3000,
+      "signature": 3000,
+      "upload_ts": 3000,
+      "image_sha256": 3000,
+      "bvas_accredited": 3000
+    },
+    "checks_unavailable": []
+  },
+  "form_check_counts": {
+    "A1": 33,
+    "A2": 0,
+    "A3": 30,
+    "A4": 0,
+    "A6": 30,
+    "A7": 0,
+    "D1": 114,
+    "D2": 72,
+    "D3": 30,
+    "D4": 60,
+    "D5": 0,
+    "D6": 0,
+    "X1": 30
+  },
+  "tier1_flagged_forms": 150,
+  "tier1_flag_rate_pct": 5.0,
+  "state_table": [
+    {
+      "state": "STATE01",
+      "forms": 241,
+      "tier1_flagged": 12,
+      "rate_pct": 4.98,
+      "ci95_pct": [
+        2.87,
+        8.5
+      ]
+    },
+    {
+      "state": "STATE02",
+      "forms": 238,
+      "tier1_flagged": 12,
+      "rate_pct": 5.04,
+      "ci95_pct": [
+        2.91,
+        8.6
+      ]
+    },
+    {
+      "state": "STATE03",
+      "forms": 244,
+      "tier1_flagged": 13,
+      "rate_pct": 5.33,
+      "ci95_pct": [
+        3.14,
+        8.9
+      ]
+    },
+    {
+      "state": "STATE04",
+      "forms": 251,
+      "tier1_flagged": 10,
+      "rate_pct": 3.98,
+      "ci95_pct": [
+        2.18,
+        7.18
+      ]
+    },
+    {
+      "state": "STATE05",
+      "forms": 255,
+      "tier1_flagged": 9,
+      "rate_pct": 3.53,
+      "ci95_pct": [
+        1.87,
+        6.57
+      ]
+    },
+    {
+      "state": "STATE06",
+      "forms": 249,
+      "tier1_flagged": 20,
+      "rate_pct": 8.03,
+      "ci95_pct": [
+        5.26,
+        12.08
+      ]
+    },
+    {
+      "state": "STATE07",
+      "forms": 242,
+      "tier1_flagged": 16,
+      "rate_pct": 6.61,
+      "ci95_pct": [
+        4.11,
+        10.47
+      ]
+    },
+    {
+      "state": "STATE08",
+      "forms": 252,
+      "tier1_flagged": 15,
+      "rate_pct": 5.95,
+      "ci95_pct": [
+        3.64,
+        9.59
+      ]
+    },
+    {
+      "state": "STATE09",
+      "forms": 271,
+      "tier1_flagged": 9,
+      "rate_pct": 3.32,
+      "ci95_pct": [
+        1.76,
+        6.19
+      ]
+    },
+    {
+      "state": "STATE10",
+      "forms": 261,
+      "tier1_flagged": 10,
+      "rate_pct": 3.83,
+      "ci95_pct": [
+        2.09,
+        6.91
+      ]
+    },
+    {
+      "state": "STATE11",
+      "forms": 254,
+      "tier1_flagged": 12,
+      "rate_pct": 4.72,
+      "ci95_pct": [
+        2.72,
+        8.08
+      ]
+    },
+    {
+      "state": "STATE12",
+      "forms": 242,
+      "tier1_flagged": 12,
+      "rate_pct": 4.96,
+      "ci95_pct": [
+        2.86,
+        8.47
+      ]
+    }
+  ],
+  "dataset_tests": {
+    "S1": {
+      "test": "S1",
+      "n": 3000,
+      "observed": 38,
+      "expected": 36.29,
+      "z": 0.298,
+      "p": 0.38269869125566575
+    },
+    "S2": {
+      "test": "S2",
+      "n": 8758,
+      "excess_at_multiples_of_5": -56.5,
+      "z": -1.266,
+      "p": 0.8972491767676167
+    },
+    "S4": {
+      "test": "S4",
+      "states_tested": 12,
+      "rows": [
+        {
+          "state": "STATE01",
+          "n": 241,
+          "leader": "LP",
+          "r": 0.1192,
+          "p": 0.06468018002892062,
+          "p_adjusted": 0.7761621603470474
+        },
+        {
+          "state": "STATE02",
+          "n": 238,
+          "leader": "LP",
+          "r": 0.004,
+          "p": 0.9508811552792792,
+          "p_adjusted": 1.0
+        },
+        {
+          "state": "STATE03",
+          "n": 244,
+          "leader": "NNPP",
+          "r": 0.0276,
+          "p": 0.6681826581858099,
+          "p_adjusted": 1.0
+        },
+        {
+          "state": "STATE04",
+          "n": 251,
+          "leader": "LP",
+          "r": 0.0319,
+          "p": 0.6157112485101649,
+          "p_adjusted": 1.0
+        },
+        {
+          "state": "STATE05",
+          "n": 255,
+          "leader": "APC",
+          "r": 0.0031,
+          "p": 0.9601883523999161,
+          "p_adjusted": 1.0
+        },
+        {
+          "state": "STATE06",
+          "n": 249,
+          "leader": "LP",
+          "r": 0.0848,
+          "p": 0.18244882111918329,
+          "p_adjusted": 1.0
+        },
+        {
+          "state": "STATE07",
+          "n": 242,
+          "leader": "APC",
+          "r": 0.1001,
+          "p": 0.12052925582090315,
+          "p_adjusted": 1.0
+        },
+        {
+          "state": "STATE08",
+          "n": 252,
+          "leader": "PDP",
+          "r": 0.0184,
+          "p": 0.771152648005268,
+          "p_adjusted": 1.0
+        },
+        {
+          "state": "STATE09",
+          "n": 271,
+          "leader": "LP",
+          "r": -0.0213,
+          "p": 0.7273029548865628,
+          "p_adjusted": 1.0
+        },
+        {
+          "state": "STATE10",
+          "n": 261,
+          "leader": "LP",
+          "r": 0.0344,
+          "p": 0.579919602127682,
+          "p_adjusted": 1.0
+        },
+        {
+          "state": "STATE11",
+          "n": 254,
+          "leader": "APC",
+          "r": -0.0162,
+          "p": 0.7974216815652169,
+          "p_adjusted": 1.0
+        },
+        {
+          "state": "STATE12",
+          "n": 242,
+          "leader": "NNPP",
+          "r": -0.0092,
+          "p": 0.8863858133409694,
+          "p_adjusted": 1.0
+        }
+      ],
+      "min_p_adjusted": 0.7761621603470474
+    }
+  },
+  "dataset_test_notes": {
+    "S1": "Share of units with exactly integer-percent turnout, tested against the share expected given each unit's register size.",
+    "S2": "Heaping: excess of party vote counts at multiples of 5 relative to neighbouring values (counts of 20 or more). Counting in bundles can also cause it.",
+    "S4": "Within-state correlation between turnout and the leading party's share; legitimate mobilisation and geography can also produce it."
+  },
+  "flagged_forms": [
+    {
+      "pu_code": "PU000016",
+      "state": "STATE06",
+      "lga": "LGA16",
+      "ward": "W16",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000031",
+      "state": "STATE08",
+      "lga": "LGA31",
+      "ward": "W31",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 121 > accredited 48",
+        "digits 120, words 46"
+      ]
+    },
+    {
+      "pu_code": "PU000068",
+      "state": "STATE03",
+      "lga": "LGA28",
+      "ward": "W68",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 104, BVAS 103"
+      ]
+    },
+    {
+      "pu_code": "PU000096",
+      "state": "STATE01",
+      "lga": "LGA16",
+      "ward": "W96",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 123, BVAS 121"
+      ]
+    },
+    {
+      "pu_code": "PU000101",
+      "state": "STATE06",
+      "lga": "LGA21",
+      "ward": "W101",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 232 > accredited 193",
+        "digits 226, words 187"
+      ]
+    },
+    {
+      "pu_code": "PU000103",
+      "state": "STATE03",
+      "lga": "LGA23",
+      "ward": "W103",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image a081d318eb78... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000118",
+      "state": "STATE11",
+      "lga": "LGA38",
+      "ward": "W118",
+      "codes": [
+        "D1",
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "no stamp",
+        "image a139e9c222b4... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000120",
+      "state": "STATE12",
+      "lga": "LGA0",
+      "ward": "W120",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image a8bbb32e79ad... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000125",
+      "state": "STATE06",
+      "lga": "LGA5",
+      "ward": "W125",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 246, valid 243"
+      ]
+    },
+    {
+      "pu_code": "PU000128",
+      "state": "STATE11",
+      "lga": "LGA8",
+      "ward": "W128",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 412 > accredited 334",
+        "digits 405, words 327"
+      ]
+    },
+    {
+      "pu_code": "PU000181",
+      "state": "STATE06",
+      "lga": "LGA21",
+      "ward": "W181",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 232, valid 230"
+      ]
+    },
+    {
+      "pu_code": "PU000186",
+      "state": "STATE07",
+      "lga": "LGA26",
+      "ward": "W186",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 127 > accredited 52",
+        "digits 126, words 51"
+      ]
+    },
+    {
+      "pu_code": "PU000210",
+      "state": "STATE09",
+      "lga": "LGA10",
+      "ward": "W10",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 322 > accredited 223",
+        "digits 314, words 215"
+      ]
+    },
+    {
+      "pu_code": "PU000216",
+      "state": "STATE09",
+      "lga": "LGA16",
+      "ward": "W16",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 107, BVAS 106"
+      ]
+    },
+    {
+      "pu_code": "PU000223",
+      "state": "STATE08",
+      "lga": "LGA23",
+      "ward": "W23",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 7d604d5aca34... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000227",
+      "state": "STATE07",
+      "lga": "LGA27",
+      "ward": "W27",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 551, valid 548"
+      ]
+    },
+    {
+      "pu_code": "PU000245",
+      "state": "STATE03",
+      "lga": "LGA5",
+      "ward": "W45",
+      "codes": [
+        "D1",
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "no stamp",
+        "image a139e9c222b4... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000252",
+      "state": "STATE06",
+      "lga": "LGA12",
+      "ward": "W52",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 134, valid 133"
+      ]
+    },
+    {
+      "pu_code": "PU000268",
+      "state": "STATE07",
+      "lga": "LGA28",
+      "ward": "W68",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000327",
+      "state": "STATE01",
+      "lga": "LGA7",
+      "ward": "W127",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 91, BVAS 90"
+      ]
+    },
+    {
+      "pu_code": "PU000373",
+      "state": "STATE12",
+      "lga": "LGA13",
+      "ward": "W173",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 159, valid 157"
+      ]
+    },
+    {
+      "pu_code": "PU000403",
+      "state": "STATE03",
+      "lga": "LGA3",
+      "ward": "W3",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000412",
+      "state": "STATE08",
+      "lga": "LGA12",
+      "ward": "W12",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 438, BVAS 439"
+      ]
+    },
+    {
+      "pu_code": "PU000466",
+      "state": "STATE03",
+      "lga": "LGA26",
+      "ward": "W66",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 181, BVAS 179"
+      ]
+    },
+    {
+      "pu_code": "PU000502",
+      "state": "STATE05",
+      "lga": "LGA22",
+      "ward": "W102",
+      "codes": [
+        "A1",
+        "D4"
+      ],
+      "details": [
+        "party votes sum 151, valid 148",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000514",
+      "state": "STATE10",
+      "lga": "LGA34",
+      "ward": "W114",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 691 > accredited 583",
+        "digits 662, words 554"
+      ]
+    },
+    {
+      "pu_code": "PU000531",
+      "state": "STATE08",
+      "lga": "LGA11",
+      "ward": "W131",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 69, valid 66"
+      ]
+    },
+    {
+      "pu_code": "PU000532",
+      "state": "STATE01",
+      "lga": "LGA12",
+      "ward": "W132",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 266, valid 264"
+      ]
+    },
+    {
+      "pu_code": "PU000589",
+      "state": "STATE11",
+      "lga": "LGA29",
+      "ward": "W189",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 507 > accredited 451",
+        "digits 485, words 428"
+      ]
+    },
+    {
+      "pu_code": "PU000595",
+      "state": "STATE08",
+      "lga": "LGA35",
+      "ward": "W195",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image f73fe8be78bc... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000638",
+      "state": "STATE09",
+      "lga": "LGA38",
+      "ward": "W38",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 92, valid 91"
+      ]
+    },
+    {
+      "pu_code": "PU000661",
+      "state": "STATE09",
+      "lga": "LGA21",
+      "ward": "W61",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 195 > accredited 93",
+        "digits 192, words 87"
+      ]
+    },
+    {
+      "pu_code": "PU000698",
+      "state": "STATE07",
+      "lga": "LGA18",
+      "ward": "W98",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000700",
+      "state": "STATE04",
+      "lga": "LGA20",
+      "ward": "W100",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 157 > accredited 76",
+        "digits 154, words 73"
+      ]
+    },
+    {
+      "pu_code": "PU000707",
+      "state": "STATE10",
+      "lga": "LGA27",
+      "ward": "W107",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 171 > accredited 98",
+        "digits 168, words 95"
+      ]
+    },
+    {
+      "pu_code": "PU000711",
+      "state": "STATE02",
+      "lga": "LGA31",
+      "ward": "W111",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 121, BVAS 119"
+      ]
+    },
+    {
+      "pu_code": "PU000734",
+      "state": "STATE08",
+      "lga": "LGA14",
+      "ward": "W134",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 160, valid 159"
+      ]
+    },
+    {
+      "pu_code": "PU000737",
+      "state": "STATE03",
+      "lga": "LGA17",
+      "ward": "W137",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 380 > accredited 327",
+        "digits 373, words 319"
+      ]
+    },
+    {
+      "pu_code": "PU000761",
+      "state": "STATE04",
+      "lga": "LGA1",
+      "ward": "W161",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 664, valid 662"
+      ]
+    },
+    {
+      "pu_code": "PU000775",
+      "state": "STATE10",
+      "lga": "LGA15",
+      "ward": "W175",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 456, BVAS 454"
+      ]
+    },
+    {
+      "pu_code": "PU000784",
+      "state": "STATE01",
+      "lga": "LGA24",
+      "ward": "W184",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 223, valid 220"
+      ]
+    },
+    {
+      "pu_code": "PU000787",
+      "state": "STATE02",
+      "lga": "LGA27",
+      "ward": "W187",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 34a04ba19509... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000804",
+      "state": "STATE09",
+      "lga": "LGA4",
+      "ward": "W4",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image f86e4896a8c6... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000859",
+      "state": "STATE07",
+      "lga": "LGA19",
+      "ward": "W59",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 101, BVAS 102"
+      ]
+    },
+    {
+      "pu_code": "PU000866",
+      "state": "STATE06",
+      "lga": "LGA26",
+      "ward": "W66",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image a081d318eb78... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000870",
+      "state": "STATE05",
+      "lga": "LGA30",
+      "ward": "W70",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image ac24411a2cb5... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000871",
+      "state": "STATE07",
+      "lga": "LGA31",
+      "ward": "W71",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 180, valid 178"
+      ]
+    },
+    {
+      "pu_code": "PU000880",
+      "state": "STATE01",
+      "lga": "LGA0",
+      "ward": "W80",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 578 > accredited 497",
+        "digits 554, words 473"
+      ]
+    },
+    {
+      "pu_code": "PU000912",
+      "state": "STATE08",
+      "lga": "LGA32",
+      "ward": "W112",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 9c0bddcb385e... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU000979",
+      "state": "STATE06",
+      "lga": "LGA19",
+      "ward": "W179",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 267, BVAS 269"
+      ]
+    },
+    {
+      "pu_code": "PU001007",
+      "state": "STATE08",
+      "lga": "LGA7",
+      "ward": "W7",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 162, BVAS 164"
+      ]
+    },
+    {
+      "pu_code": "PU001015",
+      "state": "STATE11",
+      "lga": "LGA15",
+      "ward": "W15",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 122, valid 121"
+      ]
+    },
+    {
+      "pu_code": "PU001054",
+      "state": "STATE05",
+      "lga": "LGA14",
+      "ward": "W54",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 142, BVAS 143"
+      ]
+    },
+    {
+      "pu_code": "PU001069",
+      "state": "STATE10",
+      "lga": "LGA29",
+      "ward": "W69",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 273 > accredited 174",
+        "digits 271, words 171"
+      ]
+    },
+    {
+      "pu_code": "PU001070",
+      "state": "STATE11",
+      "lga": "LGA30",
+      "ward": "W70",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001081",
+      "state": "STATE07",
+      "lga": "LGA1",
+      "ward": "W81",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 7d604d5aca34... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001091",
+      "state": "STATE03",
+      "lga": "LGA11",
+      "ward": "W91",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001100",
+      "state": "STATE08",
+      "lga": "LGA20",
+      "ward": "W100",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 90, BVAS 92"
+      ]
+    },
+    {
+      "pu_code": "PU001151",
+      "state": "STATE04",
+      "lga": "LGA31",
+      "ward": "W151",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 536 > accredited 481",
+        "digits 514, words 459"
+      ]
+    },
+    {
+      "pu_code": "PU001230",
+      "state": "STATE02",
+      "lga": "LGA30",
+      "ward": "W30",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 308 > accredited 241",
+        "digits 298, words 231"
+      ]
+    },
+    {
+      "pu_code": "PU001250",
+      "state": "STATE10",
+      "lga": "LGA10",
+      "ward": "W50",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 110, BVAS 111"
+      ]
+    },
+    {
+      "pu_code": "PU001252",
+      "state": "STATE01",
+      "lga": "LGA12",
+      "ward": "W52",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001256",
+      "state": "STATE06",
+      "lga": "LGA16",
+      "ward": "W56",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001272",
+      "state": "STATE04",
+      "lga": "LGA32",
+      "ward": "W72",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image a8bbb32e79ad... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001338",
+      "state": "STATE01",
+      "lga": "LGA18",
+      "ward": "W138",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 394, valid 391"
+      ]
+    },
+    {
+      "pu_code": "PU001359",
+      "state": "STATE02",
+      "lga": "LGA39",
+      "ward": "W159",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 84 > accredited 47",
+        "digits 82, words 42"
+      ]
+    },
+    {
+      "pu_code": "PU001375",
+      "state": "STATE10",
+      "lga": "LGA15",
+      "ward": "W175",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 62ca26df8acf... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001390",
+      "state": "STATE06",
+      "lga": "LGA30",
+      "ward": "W190",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 436, valid 434"
+      ]
+    },
+    {
+      "pu_code": "PU001395",
+      "state": "STATE12",
+      "lga": "LGA35",
+      "ward": "W195",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 324, valid 322"
+      ]
+    },
+    {
+      "pu_code": "PU001398",
+      "state": "STATE05",
+      "lga": "LGA38",
+      "ward": "W198",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001408",
+      "state": "STATE10",
+      "lga": "LGA8",
+      "ward": "W8",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 1158 > accredited 1069",
+        "digits 1142, words 1052"
+      ]
+    },
+    {
+      "pu_code": "PU001426",
+      "state": "STATE10",
+      "lga": "LGA26",
+      "ward": "W26",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 115, valid 113"
+      ]
+    },
+    {
+      "pu_code": "PU001487",
+      "state": "STATE08",
+      "lga": "LGA7",
+      "ward": "W87",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 218 > accredited 127",
+        "digits 216, words 124"
+      ]
+    },
+    {
+      "pu_code": "PU001496",
+      "state": "STATE12",
+      "lga": "LGA16",
+      "ward": "W96",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001503",
+      "state": "STATE07",
+      "lga": "LGA23",
+      "ward": "W103",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 02a407fdaaa9... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001507",
+      "state": "STATE04",
+      "lga": "LGA27",
+      "ward": "W107",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001513",
+      "state": "STATE07",
+      "lga": "LGA33",
+      "ward": "W113",
+      "codes": [
+        "A1",
+        "X1"
+      ],
+      "details": [
+        "party votes sum 258, valid 256",
+        "accredited 259, BVAS 260"
+      ]
+    },
+    {
+      "pu_code": "PU001517",
+      "state": "STATE06",
+      "lga": "LGA37",
+      "ward": "W117",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 365, BVAS 364"
+      ]
+    },
+    {
+      "pu_code": "PU001519",
+      "state": "STATE12",
+      "lga": "LGA39",
+      "ward": "W119",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001574",
+      "state": "STATE06",
+      "lga": "LGA14",
+      "ward": "W174",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 582 > accredited 530",
+        "digits 575, words 522"
+      ]
+    },
+    {
+      "pu_code": "PU001577",
+      "state": "STATE05",
+      "lga": "LGA17",
+      "ward": "W177",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001596",
+      "state": "STATE04",
+      "lga": "LGA36",
+      "ward": "W196",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 164, BVAS 162"
+      ]
+    },
+    {
+      "pu_code": "PU001621",
+      "state": "STATE07",
+      "lga": "LGA21",
+      "ward": "W21",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001655",
+      "state": "STATE05",
+      "lga": "LGA15",
+      "ward": "W55",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001676",
+      "state": "STATE02",
+      "lga": "LGA36",
+      "ward": "W76",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 264, valid 262"
+      ]
+    },
+    {
+      "pu_code": "PU001683",
+      "state": "STATE04",
+      "lga": "LGA3",
+      "ward": "W83",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001746",
+      "state": "STATE12",
+      "lga": "LGA26",
+      "ward": "W146",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 85, BVAS 84"
+      ]
+    },
+    {
+      "pu_code": "PU001749",
+      "state": "STATE12",
+      "lga": "LGA29",
+      "ward": "W149",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image f86e4896a8c6... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001769",
+      "state": "STATE06",
+      "lga": "LGA9",
+      "ward": "W169",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 730d7a243fbc... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001780",
+      "state": "STATE11",
+      "lga": "LGA20",
+      "ward": "W180",
+      "codes": [
+        "A1",
+        "D4"
+      ],
+      "details": [
+        "party votes sum 151, valid 148",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001786",
+      "state": "STATE02",
+      "lga": "LGA26",
+      "ward": "W186",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 104, valid 103"
+      ]
+    },
+    {
+      "pu_code": "PU001803",
+      "state": "STATE05",
+      "lga": "LGA3",
+      "ward": "W3",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001806",
+      "state": "STATE04",
+      "lga": "LGA6",
+      "ward": "W6",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 210, valid 207"
+      ]
+    },
+    {
+      "pu_code": "PU001815",
+      "state": "STATE10",
+      "lga": "LGA15",
+      "ward": "W15",
+      "codes": [
+        "D2",
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "no signature",
+        "image 730d7a243fbc... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001824",
+      "state": "STATE06",
+      "lga": "LGA24",
+      "ward": "W24",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 42, valid 39"
+      ]
+    },
+    {
+      "pu_code": "PU001864",
+      "state": "STATE07",
+      "lga": "LGA24",
+      "ward": "W64",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 157 > accredited 61",
+        "digits 154, words 57"
+      ]
+    },
+    {
+      "pu_code": "PU001878",
+      "state": "STATE05",
+      "lga": "LGA38",
+      "ward": "W78",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 336, BVAS 334"
+      ]
+    },
+    {
+      "pu_code": "PU001952",
+      "state": "STATE12",
+      "lga": "LGA32",
+      "ward": "W152",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU001953",
+      "state": "STATE06",
+      "lga": "LGA33",
+      "ward": "W153",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 266, BVAS 265"
+      ]
+    },
+    {
+      "pu_code": "PU001969",
+      "state": "STATE09",
+      "lga": "LGA9",
+      "ward": "W169",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 344 > accredited 287",
+        "digits 331, words 272"
+      ]
+    },
+    {
+      "pu_code": "PU001976",
+      "state": "STATE01",
+      "lga": "LGA16",
+      "ward": "W176",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 150, BVAS 148"
+      ]
+    },
+    {
+      "pu_code": "PU001990",
+      "state": "STATE03",
+      "lga": "LGA30",
+      "ward": "W190",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 157, BVAS 155"
+      ]
+    },
+    {
+      "pu_code": "PU002008",
+      "state": "STATE07",
+      "lga": "LGA8",
+      "ward": "W8",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002019",
+      "state": "STATE09",
+      "lga": "LGA19",
+      "ward": "W19",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 585 > accredited 534",
+        "digits 568, words 517"
+      ]
+    },
+    {
+      "pu_code": "PU002038",
+      "state": "STATE12",
+      "lga": "LGA38",
+      "ward": "W38",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002043",
+      "state": "STATE09",
+      "lga": "LGA3",
+      "ward": "W43",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 9c0bddcb385e... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002052",
+      "state": "STATE03",
+      "lga": "LGA12",
+      "ward": "W52",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 275, BVAS 276"
+      ]
+    },
+    {
+      "pu_code": "PU002064",
+      "state": "STATE02",
+      "lga": "LGA24",
+      "ward": "W64",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002089",
+      "state": "STATE12",
+      "lga": "LGA9",
+      "ward": "W89",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 310, BVAS 312"
+      ]
+    },
+    {
+      "pu_code": "PU002132",
+      "state": "STATE08",
+      "lga": "LGA12",
+      "ward": "W132",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 118, valid 116"
+      ]
+    },
+    {
+      "pu_code": "PU002139",
+      "state": "STATE11",
+      "lga": "LGA19",
+      "ward": "W139",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 186, BVAS 188"
+      ]
+    },
+    {
+      "pu_code": "PU002161",
+      "state": "STATE09",
+      "lga": "LGA1",
+      "ward": "W161",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 1a9314a93fe8... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002176",
+      "state": "STATE02",
+      "lga": "LGA16",
+      "ward": "W176",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002182",
+      "state": "STATE07",
+      "lga": "LGA22",
+      "ward": "W182",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 784, BVAS 785"
+      ]
+    },
+    {
+      "pu_code": "PU002205",
+      "state": "STATE01",
+      "lga": "LGA5",
+      "ward": "W5",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002222",
+      "state": "STATE11",
+      "lga": "LGA22",
+      "ward": "W22",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002243",
+      "state": "STATE11",
+      "lga": "LGA3",
+      "ward": "W43",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 246, valid 243"
+      ]
+    },
+    {
+      "pu_code": "PU002244",
+      "state": "STATE10",
+      "lga": "LGA4",
+      "ward": "W44",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002265",
+      "state": "STATE02",
+      "lga": "LGA25",
+      "ward": "W65",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 161 > accredited 115",
+        "digits 159, words 112"
+      ]
+    },
+    {
+      "pu_code": "PU002268",
+      "state": "STATE02",
+      "lga": "LGA28",
+      "ward": "W68",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 7e73b2ff5773... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002271",
+      "state": "STATE12",
+      "lga": "LGA31",
+      "ward": "W71",
+      "codes": [
+        "D1",
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "no stamp",
+        "image 62ca26df8acf... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002300",
+      "state": "STATE01",
+      "lga": "LGA20",
+      "ward": "W100",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 164 > accredited 132",
+        "digits 159, words 127"
+      ]
+    },
+    {
+      "pu_code": "PU002322",
+      "state": "STATE08",
+      "lga": "LGA2",
+      "ward": "W122",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 02a407fdaaa9... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002334",
+      "state": "STATE06",
+      "lga": "LGA14",
+      "ward": "W134",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002335",
+      "state": "STATE06",
+      "lga": "LGA15",
+      "ward": "W135",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 78, valid 75"
+      ]
+    },
+    {
+      "pu_code": "PU002369",
+      "state": "STATE03",
+      "lga": "LGA9",
+      "ward": "W169",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 160, valid 157"
+      ]
+    },
+    {
+      "pu_code": "PU002383",
+      "state": "STATE03",
+      "lga": "LGA23",
+      "ward": "W183",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002384",
+      "state": "STATE11",
+      "lga": "LGA24",
+      "ward": "W184",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 186 > accredited 121",
+        "digits 182, words 115"
+      ]
+    },
+    {
+      "pu_code": "PU002410",
+      "state": "STATE07",
+      "lga": "LGA10",
+      "ward": "W10",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 348, BVAS 347"
+      ]
+    },
+    {
+      "pu_code": "PU002413",
+      "state": "STATE12",
+      "lga": "LGA13",
+      "ward": "W13",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 231, BVAS 232"
+      ]
+    },
+    {
+      "pu_code": "PU002484",
+      "state": "STATE06",
+      "lga": "LGA4",
+      "ward": "W84",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 148, valid 145"
+      ]
+    },
+    {
+      "pu_code": "PU002495",
+      "state": "STATE03",
+      "lga": "LGA15",
+      "ward": "W95",
+      "codes": [
+        "A3",
+        "A6",
+        "D2"
+      ],
+      "details": [
+        "cast 189 > accredited 126",
+        "digits 184, words 121",
+        "no signature"
+      ]
+    },
+    {
+      "pu_code": "PU002510",
+      "state": "STATE08",
+      "lga": "LGA30",
+      "ward": "W110",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image ac24411a2cb5... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002521",
+      "state": "STATE08",
+      "lga": "LGA1",
+      "ward": "W121",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 188, BVAS 187"
+      ]
+    },
+    {
+      "pu_code": "PU002540",
+      "state": "STATE05",
+      "lga": "LGA20",
+      "ward": "W140",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 1a9314a93fe8... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002563",
+      "state": "STATE06",
+      "lga": "LGA3",
+      "ward": "W163",
+      "codes": [
+        "D4"
+      ],
+      "details": [
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002567",
+      "state": "STATE07",
+      "lga": "LGA7",
+      "ward": "W167",
+      "codes": [
+        "X1"
+      ],
+      "details": [
+        "accredited 248, BVAS 250"
+      ]
+    },
+    {
+      "pu_code": "PU002574",
+      "state": "STATE02",
+      "lga": "LGA14",
+      "ward": "W174",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 377, valid 376"
+      ]
+    },
+    {
+      "pu_code": "PU002635",
+      "state": "STATE06",
+      "lga": "LGA35",
+      "ward": "W35",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 7e73b2ff5773... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002647",
+      "state": "STATE03",
+      "lga": "LGA7",
+      "ward": "W47",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image f73fe8be78bc... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002662",
+      "state": "STATE04",
+      "lga": "LGA22",
+      "ward": "W62",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 34a04ba19509... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002702",
+      "state": "STATE01",
+      "lga": "LGA22",
+      "ward": "W102",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 419, valid 416"
+      ]
+    },
+    {
+      "pu_code": "PU002708",
+      "state": "STATE01",
+      "lga": "LGA28",
+      "ward": "W108",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 403 > accredited 375",
+        "digits 399, words 369"
+      ]
+    },
+    {
+      "pu_code": "PU002834",
+      "state": "STATE04",
+      "lga": "LGA34",
+      "ward": "W34",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 257, valid 254"
+      ]
+    },
+    {
+      "pu_code": "PU002883",
+      "state": "STATE08",
+      "lga": "LGA3",
+      "ward": "W83",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 251 > accredited 219",
+        "digits 248, words 216"
+      ]
+    },
+    {
+      "pu_code": "PU002891",
+      "state": "STATE11",
+      "lga": "LGA11",
+      "ward": "W91",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 6ea969698843... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    },
+    {
+      "pu_code": "PU002900",
+      "state": "STATE11",
+      "lga": "LGA20",
+      "ward": "W100",
+      "codes": [
+        "A1"
+      ],
+      "details": [
+        "party votes sum 104, valid 101"
+      ]
+    },
+    {
+      "pu_code": "PU002924",
+      "state": "STATE02",
+      "lga": "LGA4",
+      "ward": "W124",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 174 > accredited 65",
+        "digits 171, words 62"
+      ]
+    },
+    {
+      "pu_code": "PU002940",
+      "state": "STATE07",
+      "lga": "LGA20",
+      "ward": "W140",
+      "codes": [
+        "A3",
+        "A6"
+      ],
+      "details": [
+        "cast 441 > accredited 363",
+        "digits 426, words 348"
+      ]
+    },
+    {
+      "pu_code": "PU002956",
+      "state": "STATE06",
+      "lga": "LGA36",
+      "ward": "W156",
+      "codes": [
+        "D3",
+        "D4"
+      ],
+      "details": [
+        "image 6ea969698843... shared by 2 forms",
+        "identical vector at 2 units"
+      ]
+    }
+  ],
+  "flagged_forms_truncated": false,
+  "review_queue": [
+    {
+      "code": "A1",
+      "description": "Party votes do not sum to valid votes",
+      "forms": 33,
+      "status": "REVIEW REQUIRED",
+      "alternative_explanation": "Transcription or coding error; clerical slip at the polling unit.",
+      "required_evidence": "Original paper form and the coder's record.",
+      "publication": "Descriptive aggregate only; no fraud determination"
+    },
+    {
+      "code": "A3",
+      "description": "Votes cast exceed accredited voters",
+      "forms": 30,
+      "status": "REVIEW REQUIRED",
+      "alternative_explanation": "Counting or accreditation recording error; late accreditation not logged.",
+      "required_evidence": "BVAS accreditation log and presiding officer account.",
+      "publication": "Descriptive aggregate only; no fraud determination"
+    },
+    {
+      "code": "A6",
+      "description": "Valid votes in digits differ from valid votes in words",
+      "forms": 30,
+      "status": "REVIEW REQUIRED",
+      "alternative_explanation": "Coder misread the words, or the officer corrected one field only.",
+      "required_evidence": "Original form, second independent coding.",
+      "publication": "Descriptive aggregate only; no fraud determination"
+    },
+    {
+      "code": "D1",
+      "description": "Form not stamped",
+      "forms": 114,
+      "status": "REVIEW REQUIRED",
+      "alternative_explanation": "Stamp missing for procedural reasons or illegible in the photo.",
+      "required_evidence": "Higher resolution image or the paper original.",
+      "publication": "Descriptive aggregate only; no fraud determination"
+    },
+    {
+      "code": "D2",
+      "description": "Form not signed",
+      "forms": 72,
+      "status": "REVIEW REQUIRED",
+      "alternative_explanation": "Signature missing or illegible in the photo.",
+      "required_evidence": "Paper original; party agent copies.",
+      "publication": "Descriptive aggregate only; no fraud determination"
+    },
+    {
+      "code": "D3",
+      "description": "Same image hash used for different polling units",
+      "forms": 30,
+      "status": "REVIEW REQUIRED",
+      "alternative_explanation": "Upload error or re-use of a test image.",
+      "required_evidence": "Upload logs; original paper forms for both units.",
+      "publication": "Descriptive aggregate only; no fraud determination"
+    },
+    {
+      "code": "D4",
+      "description": "Identical result vector at different polling units",
+      "forms": 60,
+      "status": "REVIEW REQUIRED",
+      "alternative_explanation": "Coincidence is unlikely above the size threshold but possible; data entry copy-paste.",
+      "required_evidence": "Paper originals for both units.",
+      "publication": "Descriptive aggregate only; no fraud determination"
+    },
+    {
+      "code": "X1",
+      "description": "Accredited count differs from BVAS count",
+      "forms": 30,
+      "status": "REVIEW REQUIRED",
+      "alternative_explanation": "Manual accreditation allowed by law, or BVAS sync gap.",
+      "required_evidence": "BVAS logs and the officer's incident record.",
+      "publication": "Descriptive aggregate only; no fraud determination"
+    }
+  ],
+  "cannot_detect": [
+    "Stuffing that keeps every figure on the form internally consistent and matches BVAS (or where BVAS is not available).",
+    "Fabricated forms with consistent arithmetic and unique images.",
+    "Manipulation before the polling unit (registration, voter suppression, intimidation).",
+    "Anything outside the forms supplied; the audit reports on the file given, not on the election."
+  ],
+  "interpretation": "Flags are review items. Clerical errors produce many of them. Tier 1 means arithmetic impossibility, duplication or cross-source mismatch; it does not mean fraud.",
+  "sha256": "253fdf69f9d81b4e99865a7eb5f440b6cb042fd7f277f2ebfc28c1dda42fe343"
+}

@@ -1,0 +1,568 @@
+test_agreements_are_kept_disagreements_open_and_reopen_when_a_list_changes_and_resolve_when_equal (test_agreements.T.test_agreements_are_kept_disagreements_open_and_reopen_when_a_list_changes_and_resolve_when_equal) ... ok
+test_the_reference_table_and_unit_number_gaps_are_checked_and_explanations_are_searched (test_agreements.T.test_the_reference_table_and_unit_number_gaps_are_checked_and_explanations_are_searched) ... ok
+test_a_changed_form_lists_previous_and_current_values_and_nothing_else (test_alerts.Alerts.test_a_changed_form_lists_previous_and_current_values_and_nothing_else) ... ok
+test_empty_ledger_gives_an_honest_empty_page (test_alerts.Alerts.test_empty_ledger_gives_an_honest_empty_page) ... ok
+test_ids_are_stable_and_files_are_written (test_alerts.Alerts.test_ids_are_stable_and_files_are_written) ... ok
+test_other_sources_and_versioned_records_alert_too (test_alerts.Alerts.test_other_sources_and_versioned_records_alert_too) ... ok
+test_page_and_feed_are_on_the_site_and_never_call_or_rank_anything (test_alerts.Alerts.test_page_and_feed_are_on_the_site_and_never_call_or_rank_anything) ... ok
+test_party_votes_are_listed_per_party (test_alerts.Alerts.test_party_votes_are_listed_per_party) ... ok
+test_new_and_replaced_irev_forms_are_alerts (test_alerts.IrevAlerts.test_new_and_replaced_irev_forms_are_alerts) ... ok
+test_request_is_valid_der_and_carries_the_digest (test_anchor.T.test_request_is_valid_der_and_carries_the_digest) ... ok
+test_stamp_stores_the_token_and_it_verifies_against_the_authoritys_certificate (test_anchor.T.test_stamp_stores_the_token_and_it_verifies_against_the_authoritys_certificate) ... ok
+test_without_an_authority_or_with_a_failing_one_nothing_breaks (test_anchor.T.test_without_an_authority_or_with_a_failing_one_nothing_breaks) ... ok
+test_a_changed_key_is_refused (test_benchmark.Blind.test_a_changed_key_is_refused) ... ok
+test_blind_dataset_key_fingerprint_and_scoring_by_type (test_benchmark.Blind.test_blind_dataset_key_fingerprint_and_scoring_by_type) ... ok
+test_exact_match_confident_errors_and_catches_are_counted_separately (test_benchmark.Reading.test_exact_match_confident_errors_and_catches_are_counted_separately) ... ok
+test_publish_writes_a_file_under_public_validation (test_benchmark.Reading.test_publish_writes_a_file_under_public_validation) ... ok
+test_known_items_are_matched_by_unit_and_extras_are_listed_not_condemned (test_benchmark.Rediscovery.test_known_items_are_matched_by_unit_and_extras_are_listed_not_condemned) ... ok
+test_a_photo_that_reads_differently_is_flagged_c1_and_one_that_matches_is_not (test_citizen_runner.Citizen.test_a_photo_that_reads_differently_is_flagged_c1_and_one_that_matches_is_not) ... ok
+test_matching_photo_and_unreadable_photo (test_citizen_runner.Citizen.test_matching_photo_and_unreadable_photo) ... ok
+test_without_any_provider_the_photo_is_recorded_unreadable_not_matched (test_citizen_runner.Citizen.test_without_any_provider_the_photo_is_recorded_unreadable_not_matched) ... ok
+test_a_photo_that_reads_differently_is_flagged_c1_and_one_that_matches_is_not (test_citizen_runner.CitizenV13.test_a_photo_that_reads_differently_is_flagged_c1_and_one_that_matches_is_not) ... ok
+test_matching_photo_and_unreadable_photo (test_citizen_runner.CitizenV13.test_matching_photo_and_unreadable_photo) ... ok
+test_partial_photo_is_not_a_full_match (test_citizen_runner.CitizenV13.test_partial_photo_is_not_a_full_match) ... ok
+test_recompare_after_portal_update (test_citizen_runner.CitizenV13.test_recompare_after_portal_update) ... ok
+test_without_any_provider_the_photo_is_recorded_unreadable_not_matched (test_citizen_runner.CitizenV13.test_without_any_provider_the_photo_is_recorded_unreadable_not_matched) ... ok
+test_wrong_unit_never_matches (test_citizen_runner.CitizenV13.test_wrong_unit_never_matches) ... ok
+test_gaps_are_logged_even_before_any_figures_exist (test_citizen_runner.Defects.test_gaps_are_logged_even_before_any_figures_exist) ... ok
+test_only_posted_form_photos_count_as_a_second_copy (test_citizen_runner.Defects.test_only_posted_form_photos_count_as_a_second_copy) ... ok
+test_a_cycle_runs_every_stage_skips_what_is_not_configured_and_survives_a_failure (test_citizen_runner.Runner.test_a_cycle_runs_every_stage_skips_what_is_not_configured_and_survives_a_failure) ... ok
+test_signs_a_checkpoint_only_when_the_key_is_set_and_blocks_a_second_cycle (test_citizen_runner.Runner.test_signs_a_checkpoint_only_when_the_key_is_set_and_blocks_a_second_cycle) ... ok
+test_files_only_with_the_flag_and_a_record_not_yet_checkpointed_is_refused (test_courtpack.T.test_files_only_with_the_flag_and_a_record_not_yet_checkpointed_is_refused) ... ok
+test_pack_verifies_offline_and_detects_tampering (test_courtpack.T.test_pack_verifies_offline_and_detects_tampering) ... ok
+test_state_rows_show_not_examined_and_do_not_infer_independence (test_coverage_state.ByState.test_state_rows_show_not_examined_and_do_not_infer_independence) ... ok
+test_no_site_flag_skips_the_website (test_crawler.AutoModeTests.test_no_site_flag_skips_the_website) ... 2026-12-15T14:42:02+00:00 crawled 4 unchanged 0 queued 0 new 4 changed 0 {"published": 4, "withheld": 0, "superseded": 0, "preliminary": 0, "established": 4}
+ok
+test_one_pass_crawls_investigates_publishes_and_builds_the_site (test_crawler.AutoModeTests.test_one_pass_crawls_investigates_publishes_and_builds_the_site) ... 2026-12-15T14:42:03+00:00 crawled 4 unchanged 0 queued 0 new 4 changed 0 {"published": 4, "withheld": 0, "superseded": 0, "preliminary": 0, "established": 4} site pages 56
+ok
+test_context_depth_and_page_limit (test_crawler.ContextTierTests.test_context_depth_and_page_limit) ... ok
+test_context_pages_are_archived_but_never_read_for_figures_or_copied_public (test_crawler.ContextTierTests.test_context_pages_are_archived_but_never_read_for_figures_or_copied_public) ... ok
+test_evidence_page_labels_context_and_figures_never_come_from_it (test_crawler.ContextTierTests.test_evidence_page_labels_context_and_figures_never_come_from_it) ... ok
+test_discovered_documents_flow_into_investigator (test_crawler.CrawlTests.test_discovered_documents_flow_into_investigator) ... ok
+test_follows_links_respects_robots_depth_allowlist_and_never_guesses (test_crawler.CrawlTests.test_follows_links_respects_robots_depth_allowlist_and_never_guesses) ... ok
+test_robots_unreachable_means_do_not_crawl (test_crawler.CrawlTests.test_robots_unreachable_means_do_not_crawl) ... ok
+test_selfcheck_reports_all_toolchain_files (test_crawler.CrawlTests.test_selfcheck_reports_all_toolchain_files) ... ok
+test_sitemap_urls_are_used (test_crawler.CrawlTests.test_sitemap_urls_are_used) ... ok
+test_unlisted_host_and_insecure_scheme_refused (test_crawler.CrawlTests.test_unlisted_host_and_insecure_scheme_refused) ... ok
+test_every_version_survives_even_when_the_site_changes_twice_between_investigator_runs (test_crawler.EvidenceTests.test_every_version_survives_even_when_the_site_changes_twice_between_investigator_runs) ... ok
+test_objects_are_write_once (test_crawler.EvidenceTests.test_objects_are_write_once) ... ok
+test_voter_roll_found_by_the_crawler_is_not_kept_or_published (test_crawler.PrivacyTests.test_voter_roll_found_by_the_crawler_is_not_kept_or_published) ... ok
+test_a_crawl_that_hits_the_page_limit_resumes_instead_of_restarting (test_crawler.ProgressTests.test_a_crawl_that_hits_the_page_limit_resumes_instead_of_restarting) ... ok
+test_conditional_requests_use_etag_and_unchanged_pages_are_not_reprocessed (test_crawler.ProgressTests.test_conditional_requests_use_etag_and_unchanged_pages_are_not_reprocessed) ... ok
+test_repeated_failures_back_off (test_crawler.ProgressTests.test_repeated_failures_back_off) ... ok
+test_state_survives_a_crash_mid_crawl (test_crawler.ProgressTests.test_state_survives_a_crash_mid_crawl) ... ok
+test_advisory_questions_from_a_file_only_change_order (test_crawler.QuestionTests.test_advisory_questions_from_a_file_only_change_order) ... ok
+test_question_closes_when_the_finding_is_confirmed (test_crawler.QuestionTests.test_question_closes_when_the_finding_is_confirmed) ... ok
+test_unconfirmed_discrepancy_creates_a_question_that_steers_the_crawl (test_crawler.QuestionTests.test_unconfirmed_discrepancy_creates_a_question_that_steers_the_crawl) ... ok
+test_https_to_http_downgrade_is_refused (test_crawler.RedirectTests.test_https_to_http_downgrade_is_refused) ... ok
+test_permitted_redirect_is_followed_recorded_and_not_fetched_twice (test_crawler.RedirectTests.test_permitted_redirect_is_followed_recorded_and_not_fetched_twice) ... ok
+test_redirect_into_a_robots_disallowed_path_is_refused (test_crawler.RedirectTests.test_redirect_into_a_robots_disallowed_path_is_refused) ... ok
+test_redirect_to_unlisted_host_is_refused_and_logged (test_crawler.RedirectTests.test_redirect_to_unlisted_host_is_refused_and_logged) ... ok
+test_a_provider_without_accept_text_is_never_sent_the_figures (test_deepdiscovery.Run.test_a_provider_without_accept_text_is_never_sent_the_figures) ... ok
+test_a_reply_that_is_not_json_is_counted_and_nothing_is_stored (test_deepdiscovery.Run.test_a_reply_that_is_not_json_is_counted_and_nothing_is_stored) ... ok
+test_page_labels_it_preliminary_and_never_accuses (test_deepdiscovery.Run.test_page_labels_it_preliminary_and_never_accuses) ... ok
+test_proposals_are_verified_invented_ones_are_thrown_away_and_a_second_service_gives_other_views (test_deepdiscovery.Run.test_proposals_are_verified_invented_ones_are_thrown_away_and_a_second_service_gives_other_views) ... ok
+test_the_prompt_carries_figures_and_titles_but_no_excerpts_and_repeats_are_not_stored_twice (test_deepdiscovery.Run.test_the_prompt_carries_figures_and_titles_but_no_excerpts_and_repeats_are_not_stored_twice) ... ok
+test_anything_malformed_or_invented_is_refused (test_deepdiscovery.Verify.test_anything_malformed_or_invented_is_refused) ... ok
+test_equals_sum_and_percent_are_computed_by_the_engine (test_deepdiscovery.Verify.test_equals_sum_and_percent_are_computed_by_the_engine) ... ok
+test_a_package_with_a_phone_number_in_it_is_blocked_and_cannot_be_released (test_disclosure.Package.test_a_package_with_a_phone_number_in_it_is_blocked_and_cannot_be_released) ... ok
+test_it_holds_everything_about_the_named_unit_and_nothing_about_the_other (test_disclosure.Package.test_it_holds_everything_about_the_named_unit_and_nothing_about_the_other) ... ok
+test_nothing_personal_transcripts_are_left_out_and_checkers_are_codes (test_disclosure.Package.test_nothing_personal_transcripts_are_left_out_and_checkers_are_codes) ... ok
+test_the_manifest_lets_anyone_check_every_file (test_disclosure.Package.test_the_manifest_lets_anyone_check_every_file) ... ok
+test_a_tampered_package_file_is_refused (test_disclosure.Release.test_a_tampered_package_file_is_refused) ... ok
+test_public_flag_publishes_the_package_and_the_page_lists_it_without_naming_anyone (test_disclosure.Release.test_public_flag_publishes_the_package_and_the_page_lists_it_without_naming_anyone) ... ok
+test_release_needs_a_prepared_package_and_a_named_approver_and_is_logged_with_the_fingerprint (test_disclosure.Release.test_release_needs_a_prepared_package_and_a_named_approver_and_is_logged_with_the_fingerprint) ... ok
+test_validation_and_a_public_record_that_names_no_person (test_disclosure.Request.test_validation_and_a_public_record_that_names_no_person) ... ok
+test_a_part_one_person_excludes_is_removed_and_the_withholding_is_public (test_disclosure.Review.test_a_part_one_person_excludes_is_removed_and_the_withholding_is_public) ... ok
+test_review_needs_a_name_a_real_part_and_a_prepared_package (test_disclosure.Review.test_review_needs_a_name_a_real_part_and_a_prepared_package) ... ok
+test_two_reviewers_can_be_required_and_one_exclusion_beats_an_inclusion (test_disclosure.Review.test_two_reviewers_can_be_required_and_one_exclusion_beats_an_inclusion) ... ok
+test_clean_worlds_rarely_flag (test_ec8a.DatasetTests.test_clean_worlds_rarely_flag) ... ok
+test_heaping_detects_rounding (test_ec8a.DatasetTests.test_heaping_detects_rounding) ... ok
+test_integer_turnout_detects_fabrication (test_ec8a.DatasetTests.test_integer_turnout_detects_fabrication) ... ok
+test_clean_form_has_no_flags (test_ec8a.FormChecks.test_clean_form_has_no_flags) ... ok
+test_cross_form (test_ec8a.FormChecks.test_cross_form) ... ok
+test_each_arithmetic_check (test_ec8a.FormChecks.test_each_arithmetic_check) ... ok
+test_procedural_and_xsrc (test_ec8a.FormChecks.test_procedural_and_xsrc) ... ok
+test_consistent_stuffing_needs_bvas (test_ec8a.Harness.test_consistent_stuffing_needs_bvas) ... ok
+test_naive_stuffing_caught_without_bvas (test_ec8a.Harness.test_naive_stuffing_caught_without_bvas) ... ok
+test_perfect_forms_have_no_tier1_flags (test_ec8a.Harness.test_perfect_forms_have_no_tier1_flags) ... ok
+test_world_is_deterministic (test_ec8a.Harness.test_world_is_deterministic) ... ok
+test_bad_rows_reported_not_dropped_silently (test_ec8a.Loading.test_bad_rows_reported_not_dropped_silently) ... ok
+test_missing_columns_raise (test_ec8a.Loading.test_missing_columns_raise) ... ok
+test_thousands_separators (test_ec8a.Loading.test_thousands_separators) ... ok
+test_end_to_end_and_tamper_detection (test_ec8a.ReportAndCLI.test_end_to_end_and_tamper_detection) ... ok
+test_known_values (test_ec8a.Stats.test_known_values) ... ok
+test_wilson_bounds (test_ec8a.Stats.test_wilson_bounds) ... ok
+test_find_and_public_counts_carry_no_unit_codes (test_flagarchive.Archive.test_find_and_public_counts_carry_no_unit_codes) ... ok
+test_flags_are_kept_after_they_stop_being_raised_and_runs_are_recorded (test_flagarchive.Archive.test_flags_are_kept_after_they_stop_being_raised_and_runs_are_recorded) ... ok
+test_units_with_no_copy_or_one_copy_are_flagged_as_coverage_gaps_and_kept (test_flagarchive.Gaps.test_units_with_no_copy_or_one_copy_are_flagged_as_coverage_gaps_and_kept) ... ok
+test_snapshot_counts_and_page_say_what_is_missing (test_gateway.Coverage.test_snapshot_counts_and_page_say_what_is_missing) ... ok
+test_site_has_the_coverage_page_and_file (test_gateway.CoverageSite.test_site_has_the_coverage_page_and_file) ... ok
+test_a_provider_that_keeps_failing_rests (test_gateway.Gateway.test_a_provider_that_keeps_failing_rests) ... ok
+test_all_providers_failing_raises_with_reasons (test_gateway.Gateway.test_all_providers_failing_raises_with_reasons) ... ok
+test_an_unreadable_reply_counts_as_a_failure_and_the_next_provider_is_tried (test_gateway.Gateway.test_an_unreadable_reply_counts_as_a_failure_and_the_next_provider_is_tried) ... ok
+test_cache_means_a_form_is_never_paid_for_twice (test_gateway.Gateway.test_cache_means_a_form_is_never_paid_for_twice) ... ok
+test_falls_over_to_the_next_provider_and_logs_who_answered (test_gateway.Gateway.test_falls_over_to_the_next_provider_and_logs_who_answered) ... ok
+test_independent_passes_use_different_services (test_gateway.Gateway.test_independent_passes_use_different_services) ... ok
+test_no_consent_no_key_no_vision_means_no_images_are_sent (test_gateway.Gateway.test_no_consent_no_key_no_vision_means_no_images_are_sent) ... ok
+test_the_key_never_reaches_the_ledger (test_gateway.Gateway.test_the_key_never_reaches_the_ledger) ... ok
+test_reader_runs_through_the_gateway_and_records_which_service_read_each_pass (test_gateway.GatewayEndToEnd.test_reader_runs_through_the_gateway_and_records_which_service_read_each_pass) ... ok
+test_a_cached_reading_from_the_same_service_is_not_reused_for_the_second_pass (test_gateway.Independence.test_a_cached_reading_from_the_same_service_is_not_reused_for_the_second_pass) ... ok
+test_a_provider_that_keeps_failing_rests (test_gateway.Independence.test_a_provider_that_keeps_failing_rests) ... ok
+test_all_providers_failing_raises_with_reasons (test_gateway.Independence.test_all_providers_failing_raises_with_reasons) ... ok
+test_an_unreadable_reply_counts_as_a_failure_and_the_next_provider_is_tried (test_gateway.Independence.test_an_unreadable_reply_counts_as_a_failure_and_the_next_provider_is_tried) ... ok
+test_cache_means_a_form_is_never_paid_for_twice (test_gateway.Independence.test_cache_means_a_form_is_never_paid_for_twice) ... ok
+test_falls_over_to_the_next_provider_and_logs_who_answered (test_gateway.Independence.test_falls_over_to_the_next_provider_and_logs_who_answered) ... ok
+test_independent_passes_never_let_one_service_read_a_form_twice (test_gateway.Independence.test_independent_passes_never_let_one_service_read_a_form_twice) ... ok
+test_independent_passes_use_different_services (test_gateway.Independence.test_independent_passes_use_different_services) ... ok
+test_key_env_must_be_a_name_and_one_provider_cannot_be_independent (test_gateway.Independence.test_key_env_must_be_a_name_and_one_provider_cannot_be_independent) ... ok
+test_no_consent_no_key_no_vision_means_no_images_are_sent (test_gateway.Independence.test_no_consent_no_key_no_vision_means_no_images_are_sent) ... ok
+test_the_key_never_reaches_the_ledger (test_gateway.Independence.test_the_key_never_reaches_the_ledger) ... ok
+test_a_provider_failure_adds_nothing_and_does_not_crash (test_hypotheses.T.test_a_provider_failure_adds_nothing_and_does_not_crash) ... ok
+test_proposals_sees_only_schema_runs_are_kept_and_a_changed_answer_is_recorded (test_hypotheses.T.test_proposals_sees_only_schema_runs_are_kept_and_a_changed_answer_is_recorded) ... ok
+test_sandbox_refuses_writes_private_tables_and_extra_statements (test_hypotheses.T.test_sandbox_refuses_writes_private_tables_and_extra_statements) ... ok
+test_a_person_can_send_files_and_check_the_receipt (test_intake.Http.test_a_person_can_send_files_and_check_the_receipt) ... ok
+test_a_refusal_keeps_what_the_person_typed_and_says_why (test_intake.Http.test_a_refusal_keeps_what_the_person_typed_and_says_why) ... ok
+test_daily_limit_per_connection (test_intake.Http.test_daily_limit_per_connection) ... ok
+test_form_page_and_safe_headers (test_intake.Http.test_form_page_and_safe_headers) ... ok
+test_html_in_fields_is_escaped (test_intake.Http.test_html_in_fields_is_escaped) ... ok
+test_no_address_serves_a_stored_file_and_no_network_address_is_stored (test_intake.Http.test_no_address_serves_a_stored_file_and_no_network_address_is_stored) ... ok
+test_too_large_is_refused (test_intake.Http.test_too_large_is_refused) ... ok
+test_a_link_to_a_public_post_can_be_sent_with_or_without_files_and_is_never_fetched (test_intake.Links.test_a_link_to_a_public_post_can_be_sent_with_or_without_files_and_is_never_fetched) ... ok
+test_bad_links_and_empty_submissions_are_refused (test_intake.Links.test_bad_links_and_empty_submissions_are_refused) ... ok
+test_the_link_is_part_of_the_fingerprint_and_is_published_only_after_review (test_intake.Links.test_the_link_is_part_of_the_fingerprint_and_is_published_only_after_review) ... ok
+test_personal_data_in_the_description_is_removed (test_intake.Receive.test_personal_data_in_the_description_is_removed) ... ok
+test_receipt_proves_the_submission_and_only_its_hash_is_stored (test_intake.Receive.test_receipt_proves_the_submission_and_only_its_hash_is_stored) ... ok
+test_refusals_have_plain_reasons (test_intake.Receive.test_refusals_have_plain_reasons) ... ok
+test_sniff_goes_by_content_not_name (test_intake.Receive.test_sniff_goes_by_content_not_name) ... ok
+test_stored_unchanged_fingerprinted_and_only_the_fingerprint_enters_the_history (test_intake.Receive.test_stored_unchanged_fingerprinted_and_only_the_fingerprint_enters_the_history) ... ok
+test_hold_and_reject_do_not_publish (test_intake.Review.test_hold_and_reject_do_not_publish) ... ok
+test_pending_then_publish_shows_the_record_never_the_files (test_intake.Review.test_pending_then_publish_shows_the_record_never_the_files) ... ok
+test_same_form_twice_is_established_only_when_inecs_own_listing_shows_it (test_intake.Review.test_same_form_twice_is_established_only_when_inecs_own_listing_shows_it) ... ok
+test_show_lists_the_files_and_the_published_form_for_comparison (test_intake.Review.test_show_lists_the_files_and_the_published_form_for_comparison) ... ok
+test_two_separate_submissions_are_counted_not_trusted (test_intake.Review.test_two_separate_submissions_are_counted_not_trusted) ... ok
+test_page_exists_with_nothing_submitted (test_intake.SitePage.test_page_exists_with_nothing_submitted) ... ok
+test_page_shows_published_records_and_never_a_file_or_unreviewed_item (test_intake.SitePage.test_page_shows_published_records_and_never_a_file_or_unreviewed_item) ... ok
+test_bad_count_and_duplicate_units (test_integrity.Integrity.test_bad_count_and_duplicate_units) ... ok
+test_bounds_match_exhaustive (test_integrity.Integrity.test_bounds_match_exhaustive) ... ok
+test_complete_scope_required (test_integrity.Integrity.test_complete_scope_required) ... ok
+test_conflict_not_averaged (test_integrity.Integrity.test_conflict_not_averaged) ... ok
+test_conflict_with_bound_never_forces_false_precision (test_integrity.Integrity.test_conflict_with_bound_never_forces_false_precision) ... ok
+test_cycle_and_missing_parent (test_integrity.Integrity.test_cycle_and_missing_parent) ... ok
+test_lineage_and_identical_hash (test_integrity.Integrity.test_lineage_and_identical_hash) ... ok
+test_missing_not_zero (test_integrity.Integrity.test_missing_not_zero) ... ok
+test_outside_bounds (test_integrity.Integrity.test_outside_bounds) ... ok
+test_real_documentary_example (test_integrity.Integrity.test_real_documentary_example) ... ok
+test_tampering_and_external_digest (test_integrity.Integrity.test_tampering_and_external_digest) ... ok
+test_unattributed_roots_not_separate (test_integrity.Integrity.test_unattributed_roots_not_separate) ... ok
+test_wrong_scope (test_integrity.Integrity.test_wrong_scope) ... ok
+test_zero_denominator (test_integrity.Integrity.test_zero_denominator) ... ok
+test_workspace_integration (test_integrity.Workspace.test_workspace_integration) ... ok
+test_import_verified_and_tampered (test_investigator.AuditImport.test_import_verified_and_tampered) ... ok
+test_ambiguous_sentence_is_low_confidence (test_investigator.Extraction.test_ambiguous_sentence_is_low_confidence) ... ok
+test_high_confidence_pairs (test_investigator.Extraction.test_high_confidence_pairs) ... ok
+test_uncollected_not_confused_with_collected (test_investigator.Extraction.test_uncollected_not_confused_with_collected) ... ok
+test_years_and_percentages_ignored (test_investigator.Extraction.test_years_and_percentages_ignored) ... ok
+test_correction_changes_chain_and_stays_intact (test_investigator.HistoryChain.test_correction_changes_chain_and_stays_intact) ... ok
+test_editing_a_line_is_detected (test_investigator.HistoryChain.test_editing_a_line_is_detected) ... ok
+test_full_rewrite_with_recomputed_hashes_is_caught_by_saved_anchors (test_investigator.HistoryChain.test_full_rewrite_with_recomputed_hashes_is_caught_by_saved_anchors) ... ok
+test_history_is_chained_anchored_and_reported_in_feed (test_investigator.HistoryChain.test_history_is_chained_anchored_and_reported_in_feed) ... ok
+test_older_unchained_lines_are_kept_and_chain_continues (test_investigator.HistoryChain.test_older_unchained_lines_are_kept_and_chain_continues) ... ok
+test_removing_a_line_is_detected (test_investigator.HistoryChain.test_removing_a_line_is_detected) ... ok
+test_rerun_without_change_adds_nothing (test_investigator.HistoryChain.test_rerun_without_change_adds_nothing) ... ok
+test_truncated_history_is_caught_by_saved_anchors (test_investigator.HistoryChain.test_truncated_history_is_caught_by_saved_anchors) ... ok
+test_unicode_survives_hashing (test_investigator.HistoryChain.test_unicode_survives_hashing) ... ok
+test_aggregates_are_not_mistaken_for_personal_data (test_investigator.Pipeline.test_aggregates_are_not_mistaken_for_personal_data) ... ok
+test_conflict_between_sources (test_investigator.Pipeline.test_conflict_between_sources) ... ok
+test_corrections_and_replies_append_never_delete (test_investigator.Pipeline.test_corrections_and_replies_append_never_delete) ... ok
+test_digest_states_what_documents_show_without_allegation (test_investigator.Pipeline.test_digest_states_what_documents_show_without_allegation) ... ok
+test_evidence_copies_are_published_and_linked_from_each_operand (test_investigator.Pipeline.test_evidence_copies_are_published_and_linked_from_each_operand) ... ok
+test_html_escapes_titles (test_investigator.Pipeline.test_html_escapes_titles) ... ok
+test_identifiers_in_ordinary_documents_are_redacted_from_excerpts (test_investigator.Pipeline.test_identifiers_in_ordinary_documents_are_redacted_from_excerpts) ... ok
+test_independent_confirmation_upgrades_to_established_and_closes_the_lead (test_investigator.Pipeline.test_independent_confirmation_upgrades_to_established_and_closes_the_lead) ... ok
+test_large_single_origin_gap_is_published_as_preliminary_not_withheld (test_investigator.Pipeline.test_large_single_origin_gap_is_published_as_preliminary_not_withheld) ... ok
+test_missing_document_reported_not_silent (test_investigator.Pipeline.test_missing_document_reported_not_silent) ... ok
+test_reconciling_and_independence (test_investigator.Pipeline.test_reconciling_and_independence) ... ok
+test_signed_off_by_publisher_and_idempotent (test_investigator.Pipeline.test_signed_off_by_publisher_and_idempotent) ... ok
+test_silent_source_change_is_published_and_findings_superseded (test_investigator.Pipeline.test_silent_source_change_is_published_and_findings_superseded) ... ok
+test_small_gap_published_not_hidden (test_investigator.Pipeline.test_small_gap_published_not_hidden) ... ok
+test_voter_level_document_is_quarantined_automatically_and_never_published (test_investigator.Pipeline.test_voter_level_document_is_quarantined_automatically_and_never_published) ... ok
+test_archive_keeps_fingerprinted_copies_and_finds_identical_files (test_irev.Archive.test_archive_keeps_fingerprinted_copies_and_finds_identical_files) ... ok
+test_a_clean_ward_has_nothing_to_report (test_irev.Checks.test_a_clean_ward_has_nothing_to_report) ... ok
+test_one_link_off_the_ward_pattern_is_listed (test_irev.Checks.test_one_link_off_the_ward_pattern_is_listed) ... ok
+test_same_link_and_same_document_on_two_units (test_irev.Checks.test_same_link_and_same_document_on_two_units) ... ok
+test_small_wards_are_not_judged_on_the_pattern (test_irev.Checks.test_small_wards_are_not_judged_on_the_pattern) ... ok
+test_state_number_in_link_differs_from_unit_state (test_irev.Checks.test_state_number_in_link_differs_from_unit_state) ... ok
+test_a_folder_is_accepted (test_irev.Ingest.test_a_folder_is_accepted) ... ok
+test_changed_link_and_reupload_are_new_versions_and_reported (test_irev.Ingest.test_changed_link_and_reupload_are_new_versions_and_reported) ... ok
+test_dataset_is_fingerprinted_and_in_the_history (test_irev.Ingest.test_dataset_is_fingerprinted_and_in_the_history) ... ok
+test_links_on_other_hosts_and_missing_forms_are_not_kept (test_irev.Ingest.test_links_on_other_hosts_and_missing_forms_are_not_kept) ... ok
+test_reads_every_unit_and_keeps_the_saved_file_unchanged (test_irev.Ingest.test_reads_every_unit_and_keeps_the_saved_file_unchanged) ... ok
+test_same_file_twice_changes_nothing (test_irev.Ingest.test_same_file_twice_changes_nothing) ... ok
+test_unreadable_file_is_reported_not_fatal (test_irev.Ingest.test_unreadable_file_is_reported_not_fatal) ... ok
+test_page_exists_when_nothing_is_loaded (test_irev.SitePage.test_page_exists_when_nothing_is_loaded) ... ok
+test_page_lists_units_and_the_checks_and_links_the_csv (test_irev.SitePage.test_page_lists_units_and_the_checks_and_links_the_csv) ... ok
+test_a_bad_round_does_not_stop_the_watch (test_live.Forms.test_a_bad_round_does_not_stop_the_watch) ... folder: /mnt/data/v15_work/civiclens_toolchain
+ok      research_dashboard.py
+ok      archive_coverage.py
+ok      hierarchy.py
+ok      archive_manifest.py
+ok      error_diagnostics.py
+ok      integrity.py
+ok      integrity_workspace.py
+ok      investigator.py
+ok      privacy.py
+ok      crawler.py
+ok      civiclens_site.py
+ok      verify_chain.py
+ok      results.py
+ok      pvc.py
+ok      irev.py
+ok      intake.py
+ok      triage.py
+ok      press.py
+ok      review.py
+ok      live.py
+ok      others.py
+ok      reader.py
+ok      suspect.py
+ok      disc.py
+ok      chain.py
+ok      imgfp.py
+ok      versioned.py
+ok      pulist.py
+ok      declared.py
+ok      legal.py
+ok      dates.py
+ok      incidents.py
+ok      lang.py
+ok      pages_extra.py
+ok      disclosure.py
+ok      alerts.py
+ok      providers.py
+ok      coverage.py
+ok      commitments.py
+ok      newsroom.py
+ok      rules_log.py
+ok      track.py
+ok      deepdiscovery.py
+ok      benchmark.py
+ok      merkle.py
+ok      ed25519.py
+ok      flagarchive.py
+ok      named.py
+ok      runner.py
+ok      citizen.py
+ok      ocds.py
+ok      unitdir.py
+ok      agreements.py
+ok      hypotheses.py
+ok      anchor.py
+ok      courtpack.py
+ok      media.py
+ok      seeds/eu_eom_nigeria_2023_recommendations.csv
+ok      assets/calc.js
+ok      legal.starter.csv
+ok      assets/live.js
+ok      assets/verify.js
+ok      ec8a_audit.py
+ok      register_audit.py
+Wrote SYNTHETIC demo data to /tmp/tmpt45q2tvn/f.csv (800 forms)
+800 forms, 0 rows rejected, 44 Tier 1 flagged (5.50%). Report SHA-256 65f254f31c4a7ca593ff4d6219a2661503a776f7da263538f1b7942da2bee088
+OK: internally consistent (not a signature)
+FAILED: contents do not match recorded checksum
+recorded correct
+/tmp/tmph1x_iuox/public/anchors.txt: 6 entries, head 572e4027a258a362
+  intact
+recorded correct
+recorded correct
+recorded reply
+not done: [Errno 2] No such file or directory: '/tmp/tmpn58v38s4/sources.json'
+not done: [Errno 2] No such file or directory: '/tmp/tmpn58v38s4/sources.json'
+ok
+test_watch_loads_a_saved_file_once_and_counts_the_forms (test_live.Forms.test_watch_loads_a_saved_file_once_and_counts_the_forms) ... 2026-12-15T14:42:45+00:00 snapshot written
+2026-12-15T14:42:45+00:00 snapshot written
+ok
+test_site_has_the_live_page_script_and_data_with_no_inline_script (test_live.Page.test_site_has_the_live_page_script_and_data_with_no_inline_script) ... ok
+test_a_changed_form_is_counted_and_the_latest_figures_are_used (test_live.Snap.test_a_changed_form_is_counted_and_the_latest_figures_are_used) ... ok
+test_a_unit_that_does_not_add_up_is_counted_not_hidden (test_live.Snap.test_a_unit_that_does_not_add_up_is_counted_not_hidden) ... ok
+test_by_state_table_and_history_only_grow_when_numbers_change (test_live.Snap.test_by_state_table_and_history_only_grow_when_numbers_change) ... ok
+test_empty_workspace_gives_an_empty_snapshot (test_live.Snap.test_empty_workspace_gives_an_empty_snapshot) ... ok
+test_figures_not_from_inec_are_left_out_of_the_totals (test_live.Snap.test_figures_not_from_inec_are_left_out_of_the_totals) ... ok
+test_shares_gap_turnout_and_coverage_are_plain_arithmetic_with_coverage_beside_them (test_live.Snap.test_shares_gap_turnout_and_coverage_are_plain_arithmetic_with_coverage_beside_them) ... ok
+test_sums_and_parties_are_plain_and_alphabetical (test_live.Snap.test_sums_and_parties_are_plain_and_alphabetical) ... ok
+test_ties_ties_and_single_party_have_no_invented_leader (test_live.Snap.test_ties_ties_and_single_party_have_no_invented_leader) ... ok
+test_unconfirmed_ai_readings_never_enter_the_shares (test_live.Snap.test_unconfirmed_ai_readings_never_enter_the_shares) ... ok
+test_write_is_atomic_and_valid_json (test_live.Snap.test_write_is_atomic_and_valid_json) ... ok
+test_a_child_found_by_the_scan_is_blurred_automatically (test_media.Children.test_a_child_found_by_the_scan_is_blurred_automatically) ... ok
+test_when_the_check_cannot_be_completed_the_file_is_held_not_released_and_stays_viewable (test_media.Children.test_when_the_check_cannot_be_completed_the_file_is_held_not_released_and_stays_viewable) ... ok
+test_with_no_provider_configured_the_real_scan_holds_the_file (test_media.Children.test_with_no_provider_configured_the_real_scan_holds_the_file) ... ok
+test_it_refuses_without_the_two_confirmations_or_before_review (test_media.Release.test_it_refuses_without_the_two_confirmations_or_before_review) ... ok
+test_page_shows_the_file_and_a_withdrawal_leaves_a_trace (test_media.Release.test_page_shows_the_file_and_a_withdrawal_leaves_a_trace) ... ok
+test_released_photo_has_no_hidden_data_and_keeps_the_original_fingerprint (test_media.Release.test_released_photo_has_no_hidden_data_and_keeps_the_original_fingerprint) ... ok
+test_rfc8032_vector_1 (test_merkle.Ed.test_rfc8032_vector_1) ... ok
+test_rfc8032_vector_2 (test_merkle.Ed.test_rfc8032_vector_2) ... ok
+test_deleting_lines_is_detected (test_merkle.Files.test_deleting_lines_is_detected) ... ok
+test_forged_checkpoint_and_key_change_are_refused (test_merkle.Files.test_forged_checkpoint_and_key_change_are_refused) ... ok
+test_grow_sign_and_verify (test_merkle.Files.test_grow_sign_and_verify) ... ok
+test_key_must_come_from_the_environment (test_merkle.Files.test_key_must_come_from_the_environment) ... ok
+test_page_reports_status (test_merkle.Files.test_page_reports_status) ... ok
+test_rewriting_history_is_detected (test_merkle.Files.test_rewriting_history_is_detected) ... ok
+test_consistency_and_inclusion_for_many_sizes (test_merkle.Tree.test_consistency_and_inclusion_for_many_sizes) ... ok
+test_only_names_that_appear_in_the_document_are_kept_and_nothing_is_published (test_named.Extract.test_only_names_that_appear_in_the_document_are_kept_and_nothing_is_published) ... ok
+test_a_retraction_is_a_new_version_and_the_old_text_stays (test_named.Register.test_a_retraction_is_a_new_version_and_the_old_text_stays) ... ok
+test_public_capacity_is_shown_others_wait_for_a_person_or_a_court_document (test_named.Register.test_public_capacity_is_shown_others_wait_for_a_person_or_a_court_document) ... ok
+test_validation (test_named.Register.test_validation) ... ok
+test_a_changed_date_is_a_new_version_in_the_public_history (test_newdata.Dates.test_a_changed_date_is_a_new_version_in_the_public_history) ... ok
+test_deadlines_are_computed_from_declarations_filings_and_judgments (test_newdata.Dates.test_deadlines_are_computed_from_declarations_filings_and_judgments) ... ok
+test_loads_and_refuses_bad_dates (test_newdata.Dates.test_loads_and_refuses_bad_dates) ... ok
+test_page_labels_computed_dates_cites_the_rule_and_asks_for_a_lawyer (test_newdata.Dates.test_page_labels_computed_dates_cites_the_rule_and_asks_for_a_lawyer) ... ok
+test_a_changed_record_is_a_new_version_and_the_old_one_stays (test_newdata.Declared.test_a_changed_record_is_a_new_version_and_the_old_one_stays) ... ok
+test_an_ai_read_form_is_not_counted_in_the_comparison (test_newdata.Declared.test_an_ai_read_form_is_not_counted_in_the_comparison) ... ok
+test_loads_and_rejects_bad_dates_and_places (test_newdata.Declared.test_loads_and_rejects_bad_dates_and_places) ... ok
+test_page_records_the_statement_and_only_compares_with_confirmed_forms (test_newdata.Declared.test_page_records_the_statement_and_only_compares_with_confirmed_forms) ... ok
+test_a_document_is_kept_privately_and_only_its_fingerprint_is_public (test_newdata.Incidents.test_a_document_is_kept_privately_and_only_its_fingerprint_is_public) ... ok
+test_counts_load_with_versions_and_bad_rows_are_refused (test_newdata.Incidents.test_counts_load_with_versions_and_bad_rows_are_refused) ... ok
+test_notes_lose_phone_numbers_and_the_page_never_adds_sources_together (test_newdata.Incidents.test_notes_lose_phone_numbers_and_the_page_never_adds_sources_together) ... ok
+test_every_language_has_every_text_with_the_same_placeholders_and_no_dashes (test_newdata.Languages.test_every_language_has_every_text_with_the_same_placeholders_and_no_dashes) ... ok
+test_every_page_links_the_four_languages_with_the_right_relative_path (test_newdata.Languages.test_every_page_links_the_four_languages_with_the_right_relative_path) ... ok
+test_export_gives_translators_the_english_beside_the_current_text (test_newdata.Languages.test_export_gives_translators_the_english_beside_the_current_text) ... ok
+test_import_refuses_a_changed_placeholder_an_unknown_id_and_unknown_language (test_newdata.Languages.test_import_refuses_a_changed_placeholder_an_unknown_id_and_unknown_language) ... ok
+test_no_text_names_a_winner_or_a_forecast (test_newdata.Languages.test_no_text_names_a_winner_or_a_forecast) ... ok
+test_pages_say_draft_until_a_named_speaker_checks_and_a_later_edit_undoes_the_check (test_newdata.Languages.test_pages_say_draft_until_a_named_speaker_checks_and_a_later_edit_undoes_the_check) ... ok
+test_pages_stay_light_for_poor_mobile_data (test_newdata.Languages.test_pages_stay_light_for_poor_mobile_data) ... ok
+test_the_stats_line_uses_the_real_confirmed_figures (test_newdata.Languages.test_the_stats_line_uses_the_real_confirmed_figures) ... ok
+test_a_confirmation_does_not_survive_a_change_of_text (test_newdata.Legal.test_a_confirmation_does_not_survive_a_change_of_text) ... ok
+test_other_pages_show_only_confirmed_text_unless_you_switch_it_on (test_newdata.Legal.test_other_pages_show_only_confirmed_text_unless_you_switch_it_on) ... ok
+test_rules_for_loading (test_newdata.Legal.test_rules_for_loading) ... ok
+test_the_starter_list_loads_and_has_no_copied_text_so_nothing_is_invented (test_newdata.Legal.test_the_starter_list_loads_and_has_no_copied_text_so_nothing_is_invented) ... ok
+test_a_form_for_a_unit_missing_from_the_latest_list_is_logged_and_clears_when_the_list_has_it (test_newdata.PuList.test_a_form_for_a_unit_missing_from_the_latest_list_is_logged_and_clears_when_the_list_has_it) ... ok
+test_bad_rows_are_refused_with_a_reason (test_newdata.PuList.test_bad_rows_are_refused_with_a_reason) ... ok
+test_every_kind_of_change_is_logged_with_before_and_after (test_newdata.PuList.test_every_kind_of_change_is_logged_with_before_and_after) ... ok
+test_first_version_has_no_changes_and_the_same_content_twice_is_not_a_new_version (test_newdata.PuList.test_first_version_has_no_changes_and_the_same_content_twice_is_not_a_new_version) ... ok
+test_no_list_loaded_means_no_such_discrepancy (test_newdata.PuList.test_no_list_loaded_means_no_such_discrepancy) ... ok
+test_page_shows_versions_and_changes_and_says_a_change_is_not_a_finding (test_newdata.PuList.test_page_shows_versions_and_changes_and_says_a_change_is_not_a_finding) ... ok
+test_whitespace_and_case_alone_are_not_a_change (test_newdata.PuList.test_whitespace_and_case_alone_are_not_a_change) ... ok
+test_new_pages_are_in_the_nav_and_every_link_works (test_newdata.Site.test_new_pages_are_in_the_nav_and_every_link_works) ... ok
+test_the_method_page_no_longer_says_english_only (test_newdata.Site.test_the_method_page_no_longer_says_english_only) ... ok
+test_page_says_no_document_is_not_a_finding (test_newsroom.Commitments.test_page_says_no_document_is_not_a_finding) ... ok
+test_status_needs_a_document_and_changes_keep_history (test_newsroom.Commitments.test_status_needs_a_document_and_changes_keep_history) ... ok
+test_a_secret_added_later_never_reaches_the_public_history (test_newsroom.Leaks.test_a_secret_added_later_never_reaches_the_public_history) ... ok
+test_credentials_hidden_in_lists_urls_and_bare_values (test_newsroom.Leaks.test_credentials_hidden_in_lists_urls_and_bare_values) ... ok
+test_calculator_arithmetic_runs_in_a_browser_engine (test_newsroom.Newsroom.test_calculator_arithmetic_runs_in_a_browser_engine) ... ok
+test_home_has_the_centre_and_new_pages_exist (test_newsroom.Newsroom.test_home_has_the_centre_and_new_pages_exist) ... ok
+test_the_new_pages_never_call_or_rank_a_result (test_newsroom.Newsroom.test_the_new_pages_never_call_or_rank_a_result) ... ok
+test_a_changed_setting_is_recorded_published_and_alerted_and_secrets_are_hidden (test_newsroom.Rules.test_a_changed_setting_is_recorded_published_and_alerted_and_secrets_are_hidden) ... ok
+test_page_on_site_lists_the_change_history (test_newsroom.Rules.test_page_on_site_lists_the_change_history) ... ok
+test_the_eu_recommendations_seed_loads_all_23_with_six_priorities (test_newsroom.Seed.test_the_eu_recommendations_seed_loads_all_23_with_six_priorities) ... ok
+test_a_new_commitment_is_matched_against_documents_already_kept (test_newsroom.Tracking.test_a_new_commitment_is_matched_against_documents_already_kept) ... ok
+test_documents_are_matched_automatically_and_nothing_is_judged (test_newsroom.Tracking.test_documents_are_matched_automatically_and_nothing_is_judged) ... ok
+test_duplicates_and_outliers_need_the_stated_evidence (test_ocds.Checks.test_duplicates_and_outliers_need_the_stated_evidence) ... ok
+test_each_check_fires_on_its_own_pattern_and_a_clean_record_raises_nothing (test_ocds.Checks.test_each_check_fires_on_its_own_pattern_and_a_clean_record_raises_nothing) ... ok
+test_increase_across_versions_and_no_payment_after_the_wait (test_ocds.Checks.test_increase_across_versions_and_no_payment_after_the_wait) ... ok
+test_other_buyers_are_kept_but_not_checked_when_buyers_are_listed (test_ocds.Checks.test_other_buyers_are_kept_but_not_checked_when_buyers_are_listed) ... ok
+test_flags_are_kept_after_a_later_release_fixes_them_and_the_page_says_so (test_ocds.Keep.test_flags_are_kept_after_a_later_release_fixes_them_and_the_page_says_so) ... ok
+test_imports_are_write_once_and_scan_finds_saved_json_in_the_archive (test_ocds.Keep.test_imports_are_write_once_and_scan_finds_saved_json_in_the_archive) ... ok
+test_party_votes_compare_by_party_code (test_others.Compare.test_party_votes_compare_by_party_code) ... ok
+test_pu_figure_is_set_beside_inecs_form_and_aggregates_are_not_judged (test_others.Compare.test_pu_figure_is_set_beside_inecs_form_and_aggregates_are_not_judged) ... ok
+test_a_document_is_kept_write_once_and_only_its_fingerprint_is_public (test_others.Load.test_a_document_is_kept_write_once_and_only_its_fingerprint_is_public) ... ok
+test_bad_rows_are_refused_with_a_reason_and_good_rows_still_load (test_others.Load.test_bad_rows_are_refused_with_a_reason_and_good_rows_still_load) ... ok
+test_loads_figures_and_publishes_a_csv_in_the_history (test_others.Load.test_loads_figures_and_publishes_a_csv_in_the_history) ... ok
+test_personal_data_in_a_note_is_removed (test_others.Load.test_personal_data_in_a_note_is_removed) ... ok
+test_same_figure_twice_changes_nothing_and_a_new_value_is_a_version (test_others.Load.test_same_figure_twice_changes_nothing_and_a_new_value_is_a_version) ... ok
+test_spreadsheet_formula_cells_are_neutralised_in_the_csv (test_others.Load.test_spreadsheet_formula_cells_are_neutralised_in_the_csv) ... ok
+test_a_hostile_source_name_and_link_cannot_inject_html (test_others.Pages.test_a_hostile_source_name_and_link_cannot_inject_html) ... ok
+test_page_and_live_section_show_sources_and_never_blend_with_inec_totals (test_others.Pages.test_page_and_live_section_show_sources_and_never_blend_with_inec_totals) ... ok
+test_page_exists_when_nothing_is_loaded (test_others.Pages.test_page_exists_when_nothing_is_loaded) ... ok
+test_a_left_page_can_be_kept_from_the_desk (test_press.Desk.test_a_left_page_can_be_kept_from_the_desk) ... ok
+test_files_open_only_behind_a_click_and_only_images_are_shown (test_press.Desk.test_files_open_only_behind_a_click_and_only_images_are_shown) ... ok
+test_hold_and_reject_and_refusals_are_reported_not_fatal (test_press.Desk.test_hold_and_reject_and_refusals_are_reported_not_fatal) ... ok
+test_publish_then_post_to_press_through_the_forms (test_press.Desk.test_publish_then_post_to_press_through_the_forms) ... ok
+test_refuses_without_the_token_and_with_a_foreign_host_header (test_press.Desk.test_refuses_without_the_token_and_with_a_foreign_host_header) ... ok
+test_the_desk_lists_the_submission_and_shows_the_link_as_text (test_press.Desk.test_the_desk_lists_the_submission_and_shows_the_link_as_text) ... ok
+test_a_kept_page_can_be_posted_a_left_page_cannot (test_press.Post.test_a_kept_page_can_be_posted_a_left_page_cannot) ... ok
+test_only_a_published_submission_can_be_posted_and_only_once (test_press.Post.test_only_a_published_submission_can_be_posted_and_only_once) ... ok
+test_posting_changes_nothing_in_the_archive_and_the_history_stays_intact (test_press.Post.test_posting_changes_nothing_in_the_archive_and_the_history_stays_intact) ... ok
+test_press_page_exists_when_empty (test_press.Post.test_press_page_exists_when_empty) ... ok
+test_press_page_shows_items_and_never_files (test_press.Post.test_press_page_shows_items_and_never_files) ... ok
+test_withdrawing_marks_it_and_keeps_the_record (test_press.Post.test_withdrawing_marks_it_and_keeps_the_record) ... ok
+test_page_shows_totals_flagged_rows_and_downloads (test_pvc.Ingest.test_page_shows_totals_flagged_rows_and_downloads) ... ok
+test_scan_and_ingest (test_pvc.Ingest.test_scan_and_ingest) ... ok
+test_non_table_text_gives_nothing (test_pvc.Parse.test_non_table_text_gives_nothing) ... ok
+test_printed_total_reconciliation (test_pvc.Parse.test_printed_total_reconciliation) ... ok
+test_rows_and_arithmetic (test_pvc.Parse.test_rows_and_arithmetic) ... ok
+test_rows_seen_in_real_files (test_pvc.Parse.test_rows_seen_in_real_files) ... ok
+test_trailing_percentage_column (test_pvc.Parse.test_trailing_percentage_column) ... ok
+test_same_unit_code_with_a_different_registered_count_between_documents (test_pvc.RegisteredChanges.test_same_unit_code_with_a_different_registered_count_between_documents) ... ok
+test_no_key_no_run_and_http_is_refused_for_remote_hosts (test_reader.AnthropicBackend.test_no_key_no_run_and_http_is_refused_for_remote_hosts) ... ok
+test_request_shape_key_handling_and_retry (test_reader.AnthropicBackend.test_request_shape_key_handling_and_retry) ... ok
+test_the_key_is_never_written_into_the_ledger_or_files (test_reader.AnthropicBackend.test_the_key_is_never_written_into_the_ledger_or_files) ... ok
+test_a_total_read_by_ai_is_preliminary_until_a_person_confirms_it (test_reader.Chain.test_a_total_read_by_ai_is_preliminary_until_a_person_confirms_it) ... ok
+test_children_against_parent_and_a_total_that_does_not_add_up_itself (test_reader.Chain.test_children_against_parent_and_a_total_that_does_not_add_up_itself) ... ok
+test_matching_ward_total_has_no_discrepancy_and_a_different_one_is_established_once_confirmed (test_reader.Chain.test_matching_ward_total_has_no_discrepancy_and_a_different_one_is_established_once_confirmed) ... ok
+test_missing_units_make_a_place_incomplete_not_a_discrepancy (test_reader.Chain.test_missing_units_make_a_place_incomplete_not_a_discrepancy) ... ok
+test_page_lists_only_places_that_do_not_match (test_reader.Chain.test_page_lists_only_places_that_do_not_match) ... ok
+test_an_entry_without_a_name_is_refused_and_nothing_is_confirmed (test_reader.Desk.test_an_entry_without_a_name_is_refused_and_nothing_is_confirmed) ... ok
+test_dashboard_links_to_the_forms_desk (test_reader.Desk.test_dashboard_links_to_the_forms_desk) ... ok
+test_entering_confirms_reveals_the_ai_reading_and_parses_the_boxes (test_reader.Desk.test_entering_confirms_reveals_the_ai_reading_and_parses_the_boxes) ... ok
+test_everything_needs_the_token_and_the_right_host (test_reader.Desk.test_everything_needs_the_token_and_the_right_host) ... ok
+test_queue_lists_the_waiting_forms_and_the_page_is_blind_until_you_enter (test_reader.Desk.test_queue_lists_the_waiting_forms_and_the_page_is_blind_until_you_enter) ... ok
+test_a_person_who_corrects_the_ai_clears_the_item_and_the_history_keeps_it (test_reader.Discrepancies.test_a_person_who_corrects_the_ai_clears_the_item_and_the_history_keeps_it) ... ok
+test_a_sum_that_does_not_hold_is_logged_preliminary_while_it_rests_on_an_ai_reading (test_reader.Discrepancies.test_a_sum_that_does_not_hold_is_logged_preliminary_while_it_rests_on_an_ai_reading) ... ok
+test_confirmation_by_a_person_who_matches_the_ai_makes_the_sum_item_established (test_reader.Discrepancies.test_confirmation_by_a_person_who_matches_the_ai_makes_the_sum_item_established) ... ok
+test_doc_level_facts_need_no_reading (test_reader.Discrepancies.test_doc_level_facts_need_no_reading) ... ok
+test_evidence_bundle_holds_documents_readings_and_matching_fingerprints_and_stays_private (test_reader.Discrepancies.test_evidence_bundle_holds_documents_readings_and_matching_fingerprints_and_stays_private) ... ok
+test_header_mismatch_is_logged_and_a_person_who_agrees_makes_it_established (test_reader.Discrepancies.test_header_mismatch_is_logged_and_a_person_who_agrees_makes_it_established) ... ok
+test_observations_need_two_people_to_be_established_and_are_neutral (test_reader.Discrepancies.test_observations_need_two_people_to_be_established_and_are_neutral) ... ok
+test_refresh_is_repeatable_and_the_events_are_neutral_and_chained (test_reader.Discrepancies.test_refresh_is_repeatable_and_the_events_are_neutral_and_chained) ... ok
+test_site_pages_and_live_section (test_reader.Discrepancies.test_site_pages_and_live_section) ... ok
+test_the_ai_remarks_alone_are_never_published (test_reader.Discrepancies.test_the_ai_remarks_alone_are_never_published) ... ok
+test_two_people_who_disagree_stay_disputed_until_a_third_matches_one (test_reader.Discrepancies.test_two_people_who_disagree_stay_disputed_until_a_third_matches_one) ... ok
+test_off_by_default_and_near_duplicates_are_found_when_on (test_reader.Images.test_off_by_default_and_near_duplicates_are_found_when_on) ... ok
+test_a_failed_pass_or_wrong_form_is_recorded_not_stored (test_reader.Reading.test_a_failed_pass_or_wrong_form_is_recorded_not_stored) ... ok
+test_agreed_passes_store_unconfirmed_figures_that_stay_out_of_the_live_totals (test_reader.Reading.test_agreed_passes_store_unconfirmed_figures_that_stay_out_of_the_live_totals) ... ok
+test_disagreeing_passes_store_no_figures_and_go_to_the_desk (test_reader.Reading.test_disagreeing_passes_store_no_figures_and_go_to_the_desk) ... ok
+test_the_image_sent_is_the_archived_original_and_large_ones_are_shrunk_for_sending_only (test_reader.Reading.test_the_image_sent_is_the_archived_original_and_large_ones_are_shrunk_for_sending_only) ... ok
+test_token_cap_stops_the_run (test_reader.Reading.test_token_cap_stops_the_run) ... ok
+test_garbage_and_hostile_replies_are_harmless (test_reader.Validate.test_garbage_and_hostile_replies_are_harmless) ... ok
+test_unit_codes_compare_without_leading_zeros_or_spaces (test_reader.Validate.test_unit_codes_compare_without_leading_zeros_or_spaces) ... ok
+test_bad_rows_reported (test_register.Register.test_bad_rows_reported) ... ok
+test_cli (test_register.Register.test_cli) ... ok
+test_coverage_over_100 (test_register.Register.test_coverage_over_100) ... ok
+test_mortality_only_with_stated_assumptions (test_register.Register.test_mortality_only_with_stated_assumptions) ... ok
+test_planted_growth_found_and_clean_quiet (test_register.Register.test_planted_growth_found_and_clean_quiet) ... ok
+test_roll_forward (test_register.Register.test_roll_forward) ... ok
+test_a_form_that_changes_at_the_same_link_becomes_a_new_version (test_results.ArchiveForms.test_a_form_that_changes_at_the_same_link_becomes_a_new_version) ... ok
+test_archives_records_fingerprints_and_reports_failures (test_results.ArchiveForms.test_archives_records_fingerprints_and_reports_failures) ... ok
+test_only_listed_hosts_are_fetched (test_results.ArchiveForms.test_only_listed_hosts_are_fetched) ... ok
+test_cast_above_accredited_and_accredited_above_registered (test_results.Arithmetic.test_cast_above_accredited_and_accredited_above_registered) ... ok
+test_consistent_form_adds_up (test_results.Arithmetic.test_consistent_form_adds_up) ... ok
+test_missing_fields_are_not_checkable_not_failures (test_results.Arithmetic.test_missing_fields_are_not_checkable_not_failures) ... ok
+test_party_votes_not_matching_valid_are_flagged_with_the_difference (test_results.Arithmetic.test_party_votes_not_matching_valid_are_flagged_with_the_difference) ... ok
+test_changes_page_lists_changed_figures_and_failed_arithmetic (test_results.ChangesAndWithdrawn.test_changes_page_lists_changed_figures_and_failed_arithmetic) ... ok
+test_dataset_marks_listing_and_feed_hash_covers_it (test_results.ChangesAndWithdrawn.test_dataset_marks_listing_and_feed_hash_covers_it) ... ok
+test_restored_is_recorded_and_totals_return (test_results.ChangesAndWithdrawn.test_restored_is_recorded_and_totals_return) ... ok
+test_snapshot_records_a_missing_unit_and_excludes_it_from_totals (test_results.ChangesAndWithdrawn.test_snapshot_records_a_missing_unit_and_excludes_it_from_totals) ... ok
+test_without_snapshot_nothing_is_withdrawn (test_results.ChangesAndWithdrawn.test_without_snapshot_nothing_is_withdrawn) ... ok
+test_csv_has_versions_latest_flag_and_formula_guard (test_results.Files.test_csv_has_versions_latest_flag_and_formula_guard) ... ok
+test_state_csv_fingerprint_matches_the_file_the_feed_and_the_chain (test_results.Files.test_state_csv_fingerprint_matches_the_file_the_feed_and_the_chain) ... ok
+test_bad_rows_are_reported_and_never_stop_the_import (test_results.ImportRules.test_bad_rows_are_reported_and_never_stop_the_import) ... ok
+test_duplicate_unit_in_one_file_is_rejected_not_guessed (test_results.ImportRules.test_duplicate_unit_in_one_file_is_rejected_not_guessed) ... ok
+test_host_must_match_exactly_or_be_a_subdomain (test_results.ImportRules.test_host_must_match_exactly_or_be_a_subdomain) ... ok
+test_import_refuses_to_run_without_configured_hosts (test_results.ImportRules.test_import_refuses_to_run_without_configured_hosts) ... ok
+test_json_input_is_accepted (test_results.ImportRules.test_json_input_is_accepted) ... ok
+test_only_totals_per_unit_are_stored_no_person_fields (test_results.ImportRules.test_only_totals_per_unit_are_stored_no_person_fields) ... ok
+test_party_codes_and_text_are_cleaned (test_results.ImportRules.test_party_codes_and_text_are_cleaned) ... ok
+test_rows_without_an_inec_form_link_are_refused (test_results.ImportRules.test_rows_without_an_inec_form_link_are_refused) ... ok
+test_all_levels_exist_and_link_to_each_other (test_results.Pages.test_all_levels_exist_and_link_to_each_other) ... ok
+test_changed_figures_are_listed_with_before_and_after_and_the_form_link_is_kept (test_results.Pages.test_changed_figures_are_listed_with_before_and_after_and_the_form_link_is_kept) ... ok
+test_coverage_uses_the_configured_expected_units_and_states_without_it_show_counts (test_results.Pages.test_coverage_uses_the_configured_expected_units_and_states_without_it_show_counts) ... ok
+test_downloads_have_fingerprints_that_the_verify_page_can_find (test_results.Pages.test_downloads_have_fingerprints_that_the_verify_page_can_find) ... ok
+test_forms_that_do_not_add_up_are_shown_without_accusation (test_results.Pages.test_forms_that_do_not_add_up_are_shown_without_accusation) ... ok
+test_hostile_names_and_urls_cannot_inject (test_results.Pages.test_hostile_names_and_urls_cannot_inject) ... ok
+test_national_totals_equal_the_sum_of_the_latest_unit_figures (test_results.Pages.test_national_totals_equal_the_sum_of_the_latest_unit_figures) ... ok
+test_no_page_calls_a_result_or_ranks_anything (test_results.Pages.test_no_page_calls_a_result_or_ranks_anything) ... ok
+test_pages_stay_small_and_have_no_scripts (test_results.Pages.test_pages_stay_small_and_have_no_scripts) ... ok
+test_parties_are_listed_alphabetically_never_by_votes (test_results.Pages.test_parties_are_listed_alphabetically_never_by_votes) ... ok
+test_results_page_before_any_import_says_nothing_is_shown (test_results.Pages.test_results_page_before_any_import_says_nothing_is_shown) ... ok
+test_the_documented_check_it_yourself_snippet_runs_and_matches_the_page (test_results.Pages.test_the_documented_check_it_yourself_snippet_runs_and_matches_the_page) ... ok
+test_wards_whose_names_collide_do_not_overwrite_each_other (test_results.Pages.test_wards_whose_names_collide_do_not_overwrite_each_other) ... ok
+test_method_page_states_the_principles (test_results.PartySymmetry.test_method_page_states_the_principles) ... ok
+test_renaming_parties_changes_no_check_and_no_flag (test_results.PartySymmetry.test_renaming_parties_changes_no_check_and_no_flag) ... ok
+test_same_file_on_two_units_and_same_figures_are_listed_neutrally (test_results.Repetitions.test_same_file_on_two_units_and_same_figures_are_listed_neutrally) ... ok
+test_withdrawn_units_are_left_out (test_results.Repetitions.test_withdrawn_units_are_left_out) ... ok
+test_change_is_versioned_and_files_are_fingerprinted (test_results.TotalsAndDistributions.test_change_is_versioned_and_files_are_fingerprinted) ... ok
+test_matching_and_differing_totals_and_unmatched_area (test_results.TotalsAndDistributions.test_matching_and_differing_totals_and_unmatched_area) ... ok
+test_pages_show_totals_and_distribution_without_party_figures_or_verdicts (test_results.TotalsAndDistributions.test_pages_show_totals_and_distribution_without_party_figures_or_verdicts) ... ok
+test_totals_follow_the_same_rules_as_units (test_results.TotalsAndDistributions.test_totals_follow_the_same_rules_as_units) ... ok
+test_turnout_bands (test_results.TotalsAndDistributions.test_turnout_bands) ... ok
+test_browser_lookup_recognises_a_results_file_fingerprint (test_results.VerifyFindsDataFiles.test_browser_lookup_recognises_a_results_file_fingerprint) ... ok
+test_history_stays_intact_through_updates (test_results.Versions.test_history_stays_intact_through_updates) ... ok
+test_publishing_time_alone_does_not_create_a_version (test_results.Versions.test_publishing_time_alone_does_not_create_a_version) ... ok
+test_rerun_is_a_noop_and_change_adds_a_version_and_keeps_the_old (test_results.Versions.test_rerun_is_a_noop_and_change_adds_a_version_and_keeps_the_old) ... ok
+test_chain_check_agrees_with_python_including_unicode_and_tampering (test_site.BrowserCodeMatchesPython.test_chain_check_agrees_with_python_including_unicode_and_tampering) ... ok
+test_lookup_finds_documents_and_findings_by_fingerprint (test_site.BrowserCodeMatchesPython.test_lookup_finds_documents_and_findings_by_fingerprint) ... ok
+test_sha256_matches_hashlib_for_edge_lengths (test_site.BrowserCodeMatchesPython.test_sha256_matches_hashlib_for_edge_lengths) ... ok
+test_archived_source_shows_fingerprint_and_no_preliminary_label (test_site.RegisterWatch.test_archived_source_shows_fingerprint_and_no_preliminary_label) ... ok
+test_difference_is_computed_labelled_and_reproducible (test_site.RegisterWatch.test_difference_is_computed_labelled_and_reproducible) ... ok
+test_empty_state_before_the_final_register (test_site.RegisterWatch.test_empty_state_before_the_final_register) ... ok
+test_hostile_labels_and_urls_cannot_inject (test_site.RegisterWatch.test_hostile_labels_and_urls_cannot_inject) ... ok
+test_no_report_total_shows_inputs_but_no_difference (test_site.RegisterWatch.test_no_report_total_shows_inputs_but_no_difference) ... ok
+test_unarchived_figures_make_the_page_preliminary (test_site.RegisterWatch.test_unarchived_figures_make_the_page_preliminary) ... ok
+test_zero_difference_and_negative_difference (test_site.RegisterWatch.test_zero_difference_and_negative_difference) ... ok
+test_corrections_and_official_replies_are_shown_beside_the_finding_never_instead (test_site.SiteTests.test_corrections_and_official_replies_are_shown_beside_the_finding_never_instead) ... ok
+test_countdown_matches_the_official_date (test_site.SiteTests.test_countdown_matches_the_official_date) ... ok
+test_data_downloads_match_the_feed_and_resist_spreadsheet_formulas (test_site.SiteTests.test_data_downloads_match_the_feed_and_resist_spreadsheet_formulas) ... ok
+test_every_published_finding_has_a_permanent_page_with_stable_url (test_site.SiteTests.test_every_published_finding_has_a_permanent_page_with_stable_url) ... ok
+test_evidence_copies_are_published_and_linked (test_site.SiteTests.test_evidence_copies_are_published_and_linked) ... ok
+test_finding_page_carries_source_date_status_and_limitations_and_reproduction (test_site.SiteTests.test_finding_page_carries_source_date_status_and_limitations_and_reproduction) ... ok
+test_hostile_titles_cannot_inject_html (test_site.SiteTests.test_hostile_titles_cannot_inject_html) ... ok
+test_no_voter_level_data_reaches_the_site (test_site.SiteTests.test_no_voter_level_data_reaches_the_site) ... ok
+test_pages_are_light_script_free_and_make_no_third_party_requests (test_site.SiteTests.test_pages_are_light_script_free_and_make_no_third_party_requests) ... ok
+test_planned_features_are_not_presented_as_live (test_site.SiteTests.test_planned_features_are_not_presented_as_live) ... ok
+test_sitemap_lists_permanent_pages (test_site.SiteTests.test_sitemap_lists_permanent_pages) ... ok
+test_the_printed_check_really_gives_the_stated_difference (test_site.SiteTests.test_the_printed_check_really_gives_the_stated_difference) ... ok
+test_whatsapp_link_and_copy_text_keep_status_source_and_limits (test_site.SiteTests.test_whatsapp_link_and_copy_text_keep_status_source_and_limits) ... ok
+test_changed_document_gets_a_page_showing_changed_figures_and_lines (test_site.TimeMachine.test_changed_document_gets_a_page_showing_changed_figures_and_lines) ... ok
+test_index_lists_changed_documents_and_says_when_nothing_changed (test_site.TimeMachine.test_index_lists_changed_documents_and_says_when_nothing_changed) ... ok
+test_page_does_not_claim_who_or_why (test_site.TimeMachine.test_page_does_not_claim_who_or_why) ... ok
+test_personal_data_is_redacted_in_the_displayed_difference (test_site.TimeMachine.test_personal_data_is_redacted_in_the_displayed_difference) ... ok
+test_every_evidence_row_links_to_the_browser_check (test_site.VerifyPage.test_every_evidence_row_links_to_the_browser_check) ... ok
+test_history_and_anchors_are_downloadable_from_the_site (test_site.VerifyPage.test_history_and_anchors_are_downloadable_from_the_site) ... ok
+test_verify_page_and_script_are_published_and_script_is_same_origin_only (test_site.VerifyPage.test_verify_page_and_script_are_published_and_script_is_same_origin_only) ... ok
+test_bundle_carries_the_private_leads_labelled_as_leads (test_suspect.Checks.test_bundle_carries_the_private_leads_labelled_as_leads) ... ok
+test_dismissal_rates_are_known (test_suspect.Checks.test_dismissal_rates_are_known) ... ok
+test_one_person_keeps_it_private_two_make_a_neutral_public_observation (test_suspect.Checks.test_one_person_keeps_it_private_two_make_a_neutral_public_observation) ... ok
+test_statuses_follow_what_people_record (test_suspect.Checks.test_statuses_follow_what_people_record) ... ok
+test_a_rare_style_on_several_units_is_logged_but_a_common_one_is_not_and_small_samples_are_not_judged (test_suspect.Clusters.test_a_rare_style_on_several_units_is_logged_but_a_common_one_is_not_and_small_samples_are_not_judged) ... ok
+test_two_units_are_not_a_cluster (test_suspect.Clusters.test_two_units_are_not_a_cluster) ... ok
+test_a_cluster_page_shows_the_forms_side_by_side (test_suspect.Desk.test_a_cluster_page_shows_the_forms_side_by_side) ... ok
+test_needs_the_token_and_the_queue_page_and_checking_work (test_suspect.Desk.test_needs_the_token_and_the_queue_page_and_checking_work) ... ok
+test_the_form_page_stays_blind_and_shows_the_leads_only_after_you_enter (test_suspect.Desk.test_the_form_page_stays_blind_and_shows_the_leads_only_after_you_enter) ... ok
+test_every_suspicion_from_every_pass_is_logged_even_when_the_passes_disagree (test_suspect.Log.test_every_suspicion_from_every_pass_is_logged_even_when_the_passes_disagree) ... ok
+test_numbers_are_public_by_default_and_carry_no_text_or_codes (test_suspect.Log.test_numbers_are_public_by_default_and_carry_no_text_or_codes) ... ok
+test_numbers_can_be_switched_off (test_suspect.Log.test_numbers_can_be_switched_off) ... ok
+test_the_log_is_private_everywhere_the_public_can_look (test_suspect.Log.test_the_log_is_private_everywhere_the_public_can_look) ... ok
+test_default_is_one_person_and_the_public_label_is_preliminary_until_a_second_agrees (test_suspect.OnePerson.test_default_is_one_person_and_the_public_label_is_preliminary_until_a_second_agrees) ... ok
+test_one_person_not_seeing_it_dismisses_it_and_a_disagreement_is_disputed (test_suspect.OnePerson.test_one_person_not_seeing_it_dismisses_it_and_a_disagreement_is_disputed) ... ok
+test_off_by_default_and_when_on_carries_no_free_text (test_suspect.PublicFlags.test_off_by_default_and_when_on_carries_no_free_text) ... ok
+test_hand_is_limited_to_the_vocabulary_and_concerns_lose_personal_data (test_suspect.Validate.test_hand_is_limited_to_the_vocabulary_and_concerns_lose_personal_data) ... ok
+test_evidence_page_lists_what_was_left_and_why (test_triage.CrawlTriage.test_evidence_page_lists_what_was_left_and_why) ... ok
+test_inec_pages_are_never_triaged (test_triage.CrawlTriage.test_inec_pages_are_never_triaged) ... ok
+test_off_by_default_everything_is_kept_as_before (test_triage.CrawlTriage.test_off_by_default_everything_is_kept_as_before) ... ok
+test_operator_can_overrule_a_left_page_and_it_is_kept_next_crawl (test_triage.CrawlTriage.test_operator_can_overrule_a_left_page_and_it_is_kept_next_crawl) ... ok
+test_relevant_context_page_is_kept_and_gossip_is_left_without_storing_its_bytes (test_triage.CrawlTriage.test_relevant_context_page_is_kept_and_gossip_is_left_without_storing_its_bytes) ... ok
+test_the_decisions_are_published_as_a_fingerprinted_file_and_an_event (test_triage.CrawlTriage.test_the_decisions_are_published_as_a_fingerprinted_file_and_an_event) ... ok
+test_a_relevant_page_is_kept_and_every_point_is_explained (test_triage.Score.test_a_relevant_page_is_kept_and_every_point_is_explained) ... ok
+test_entertainment_and_thin_pages_are_left (test_triage.Score.test_entertainment_and_thin_pages_are_left) ... ok
+test_matches_are_capped_so_repetition_cannot_inflate_a_score (test_triage.Score.test_matches_are_capped_so_repetition_cannot_inflate_a_score) ... ok
+test_the_same_page_always_gets_the_same_score (test_triage.Score.test_the_same_page_always_gets_the_same_score) ... ok
+test_trusted_host_adds_points_the_same_way_everywhere (test_triage.Score.test_trusted_host_adds_points_the_same_way_everywhere) ... ok
+test_an_lga_rename_shows_as_removed_and_added_and_the_page_says_it_cannot_tell (test_unitdir.T.test_an_lga_rename_shows_as_removed_and_added_and_the_page_says_it_cannot_tell) ... ok
+test_codes_make_a_code_keyed_diff (test_unitdir.T.test_codes_make_a_code_keyed_diff) ... ok
+test_load_is_write_once_and_diff_finds_added_units_by_state (test_unitdir.T.test_load_is_write_once_and_diff_finds_added_units_by_state) ... ok
+test_reference_totals_are_compared_and_missing_columns_refuse (test_unitdir.T.test_reference_totals_are_compared_and_missing_columns_refuse) ... ok
+test_archive (test_v14.V14.test_archive) ... ok
+test_cycle (test_v14.V14.test_cycle) ... ok
+test_error (test_v14.V14.test_error) ... ok
+test_exhaustive_small_oracle (test_v14.V14.test_exhaustive_small_oracle) ... ok
+test_historical (test_v14.V14.test_historical) ... ok
+test_joint_contradiction (test_v14.V14.test_joint_contradiction) ... ok
+test_lga_proofs (test_v14.V14.test_lga_proofs) ... ok
+test_missing (test_v14.V14.test_missing) ... ok
+test_tamper (test_v14.V14.test_tamper) ... ok
+test_undetermined (test_v14.V14.test_undetermined) ... ok
+test_atomic_lock (test_v15.SecurityV15.test_atomic_lock) ... ok
+test_provider_redirect_is_refused (test_v15.SecurityV15.test_provider_redirect_is_refused) ... ok
+test_dashboard_opt_in_and_removal (test_v15.V15.test_dashboard_opt_in_and_removal) ... ok
+test_replay (test_v15.V15.test_replay) ... ok
+test_roster (test_v15.V15.test_roster) ... ok
+test_tamper (test_v15.V15.test_tamper) ... ok
+
+----------------------------------------------------------------------
+Ran 479 tests in 103.791s
+
+OK
+Wrote SYNTHETIC demo register to /tmp/tmpn2qdfqk9/x.csv
+726 LGAs, 0 rejected, flags {'R1': 0, 'R2': 12, 'R3': 12, 'R4': 7}. SHA-256 5747c7c46a1e6181432ec8d157bf548683ffa587058c059724e31f43e0d3f0c7
+recorded correct

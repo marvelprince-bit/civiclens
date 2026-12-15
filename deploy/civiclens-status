@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# One screen: is it running, what arrived, is the public history signed, when was the last backup.
+DATA=/var/lib/civiclens; APP=/opt/civiclens
+echo "Address:   https://$(cat /etc/civiclens/domain 2>/dev/null)"
+echo "Version:   $(git -C $APP/src log -1 --format='%h %s (%cr)')"
+echo "Service:   $(systemctl is-active civiclens-capture)   Caddy: $(systemctl is-active caddy)"
+echo "Health:    $(curl -fsS http://127.0.0.1:8090/healthz 2>/dev/null || echo DOWN)"
+sudo -u civiclens "$APP/venv/bin/python" - <<PY
+import sys, os; sys.path.insert(0, "$APP/src")
+import capture as CP, merkle as M
+d = "$DATA"
+db = CP.open_db(d)
+n = db.execute("SELECT COUNT(*) FROM captures").fetchone()[0]
+last = db.execute("SELECT MAX(received_at) FROM captures").fetchone()[0]
+w = db.execute("SELECT COUNT(*) FROM witnesses").fetchone()[0]
+db.close()
+lp, _ = M._paths(d)
+lines = sum(1 for x in open(lp, "rb") if x.strip()) if os.path.exists(lp) else 0
+cps = M.checkpoints(d)
+print("Captures:  %d (last %s), witnesses opted in: %d" % (n, last or "-", w))
+print("History:   %d lines, %d signed checkpoints (last %s)" % (lines, len(cps), cps[-1]["time"] if cps else "-"))
+PY
+echo "Disk:      $(df -h $DATA | awk 'NR==2{print $4" free of "$2}')"
+echo "Backup:    $(ls -1t /var/backups/civiclens 2>/dev/null | head -1 || echo none yet)"

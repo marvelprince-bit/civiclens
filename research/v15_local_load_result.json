@@ -1,0 +1,12 @@
+{
+  "requests": 600,
+  "workers": 12,
+  "byte_verified_successes": 600,
+  "failed": 0,
+  "seconds": 1.438,
+  "requests_per_second": 417.35,
+  "p50_ms": 5.93,
+  "p95_ms": 9.96,
+  "restored_six_sample_files": true,
+  "limits": "Loopback static files, synthetic workspace. Not public infrastructure, upload throughput, full DB recovery, failover, or DDoS validation."
+}

@@ -1,0 +1,1763 @@
+{
+  "audit": {
+    "schema": "civiclens.research_lab.v1",
+    "input_digest": "b032587c8749637caa79a2ce7ee2854429a3ceab3f2085327178426c630ca62b",
+    "sources": [
+      "https://github.com/anndawn/Nigeria-2023-election/blob/main/LGALevelResult.csv",
+      "https://github.com/nigeria2/data-ng-election-2023/blob/main/presidential-elections-results-inec-announced.csv"
+    ],
+    "source_blobs": [
+      "f0e9f7751517e61ca57277b4de64bb9f71323609",
+      "d16c6db4505a4307ae6caaf739c7b130900f2b60"
+    ],
+    "counts": {
+      "different": 19,
+      "equal": 123,
+      "unparsed": 6
+    },
+    "cells": [
+      {
+        "id": "EKITI:APC",
+        "state": "EKITI",
+        "field": "APC",
+        "lga_sum": 201503,
+        "state_raw": "201,494",
+        "state_count": 201494,
+        "delta": 9,
+        "status": "different"
+      },
+      {
+        "id": "EKITI:LP",
+        "state": "EKITI",
+        "field": "LP",
+        "lga_sum": 11397,
+        "state_raw": "11,397",
+        "state_count": 11397,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "EKITI:PDP",
+        "state": "EKITI",
+        "field": "PDP",
+        "lga_sum": 89554,
+        "state_raw": "89,554",
+        "state_count": 89554,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "EKITI:NNPP",
+        "state": "EKITI",
+        "field": "NNPP",
+        "lga_sum": 264,
+        "state_raw": "264",
+        "state_count": 264,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KWARA:APC",
+        "state": "KWARA",
+        "field": "APC",
+        "lga_sum": 263572,
+        "state_raw": "263,572",
+        "state_count": 263572,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KWARA:LP",
+        "state": "KWARA",
+        "field": "LP",
+        "lga_sum": 31166,
+        "state_raw": "31,166",
+        "state_count": 31166,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KWARA:PDP",
+        "state": "KWARA",
+        "field": "PDP",
+        "lga_sum": 136909,
+        "state_raw": "136,909",
+        "state_count": 136909,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KWARA:NNPP",
+        "state": "KWARA",
+        "field": "NNPP",
+        "lga_sum": 3141,
+        "state_raw": "3,142",
+        "state_count": 3142,
+        "delta": -1,
+        "status": "different"
+      },
+      {
+        "id": "OSUN:APC",
+        "state": "OSUN",
+        "field": "APC",
+        "lga_sum": 343945,
+        "state_raw": "343,945",
+        "state_count": 343945,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "OSUN:LP",
+        "state": "OSUN",
+        "field": "LP",
+        "lga_sum": 23283,
+        "state_raw": "23,283",
+        "state_count": 23283,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "OSUN:PDP",
+        "state": "OSUN",
+        "field": "PDP",
+        "lga_sum": 354366,
+        "state_raw": "354,366",
+        "state_count": 354366,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "OSUN:NNPP",
+        "state": "OSUN",
+        "field": "NNPP",
+        "lga_sum": 713,
+        "state_raw": "713",
+        "state_count": 713,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ONDO:APC",
+        "state": "ONDO",
+        "field": "APC",
+        "lga_sum": 369924,
+        "state_raw": "369,924",
+        "state_count": 369924,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ONDO:LP",
+        "state": "ONDO",
+        "field": "LP",
+        "lga_sum": 47347,
+        "state_raw": "44,405",
+        "state_count": 44405,
+        "delta": 2942,
+        "status": "different"
+      },
+      {
+        "id": "ONDO:PDP",
+        "state": "ONDO",
+        "field": "PDP",
+        "lga_sum": 115463,
+        "state_raw": "115,463",
+        "state_count": 115463,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ONDO:NNPP",
+        "state": "ONDO",
+        "field": "NNPP",
+        "lga_sum": 930,
+        "state_raw": "930",
+        "state_count": 930,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "OGUN:APC",
+        "state": "OGUN",
+        "field": "APC",
+        "lga_sum": 341554,
+        "state_raw": "341,554",
+        "state_count": 341554,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "OGUN:LP",
+        "state": "OGUN",
+        "field": "LP",
+        "lga_sum": 85829,
+        "state_raw": "85.829",
+        "state_count": null,
+        "delta": null,
+        "status": "unparsed"
+      },
+      {
+        "id": "OGUN:PDP",
+        "state": "OGUN",
+        "field": "PDP",
+        "lga_sum": 123831,
+        "state_raw": "123,831",
+        "state_count": 123831,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "OGUN:NNPP",
+        "state": "OGUN",
+        "field": "NNPP",
+        "lga_sum": 2200,
+        "state_raw": "2,200",
+        "state_count": 2200,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "OYO:APC",
+        "state": "OYO",
+        "field": "APC",
+        "lga_sum": 449884,
+        "state_raw": "449,884",
+        "state_count": 449884,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "OYO:LP",
+        "state": "OYO",
+        "field": "LP",
+        "lga_sum": 99111,
+        "state_raw": "99,110",
+        "state_count": 99110,
+        "delta": 1,
+        "status": "different"
+      },
+      {
+        "id": "OYO:PDP",
+        "state": "OYO",
+        "field": "PDP",
+        "lga_sum": 182977,
+        "state_raw": "182,977",
+        "state_count": 182977,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "OYO:NNPP",
+        "state": "OYO",
+        "field": "NNPP",
+        "lga_sum": 4095,
+        "state_raw": "4,095",
+        "state_count": 4095,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "YOBE:APC",
+        "state": "YOBE",
+        "field": "APC",
+        "lga_sum": 151459,
+        "state_raw": "151,459",
+        "state_count": 151459,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "YOBE:LP",
+        "state": "YOBE",
+        "field": "LP",
+        "lga_sum": 2406,
+        "state_raw": "2,406",
+        "state_count": 2406,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "YOBE:PDP",
+        "state": "YOBE",
+        "field": "PDP",
+        "lga_sum": 198567,
+        "state_raw": "198,567",
+        "state_count": 198567,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "YOBE:NNPP",
+        "state": "YOBE",
+        "field": "NNPP",
+        "lga_sum": 18270,
+        "state_raw": "18,270",
+        "state_count": 18270,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ENUGU:APC",
+        "state": "ENUGU",
+        "field": "APC",
+        "lga_sum": 4772,
+        "state_raw": "4,772",
+        "state_count": 4772,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ENUGU:LP",
+        "state": "ENUGU",
+        "field": "LP",
+        "lga_sum": 428640,
+        "state_raw": "428,640",
+        "state_count": 428640,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ENUGU:PDP",
+        "state": "ENUGU",
+        "field": "PDP",
+        "lga_sum": 15749,
+        "state_raw": "15,749",
+        "state_count": 15749,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ENUGU:NNPP",
+        "state": "ENUGU",
+        "field": "NNPP",
+        "lga_sum": 1808,
+        "state_raw": "1,808",
+        "state_count": 1808,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "LAGOS:APC",
+        "state": "LAGOS",
+        "field": "APC",
+        "lga_sum": 572606,
+        "state_raw": "572,606",
+        "state_count": 572606,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "LAGOS:LP",
+        "state": "LAGOS",
+        "field": "LP",
+        "lga_sum": 582454,
+        "state_raw": "582,454",
+        "state_count": 582454,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "LAGOS:PDP",
+        "state": "LAGOS",
+        "field": "PDP",
+        "lga_sum": 75750,
+        "state_raw": "75,750",
+        "state_count": 75750,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "LAGOS:NNPP",
+        "state": "LAGOS",
+        "field": "NNPP",
+        "lga_sum": 8442,
+        "state_raw": "8, 442",
+        "state_count": null,
+        "delta": null,
+        "status": "unparsed"
+      },
+      {
+        "id": "GOMBE:APC",
+        "state": "GOMBE",
+        "field": "APC",
+        "lga_sum": 146977,
+        "state_raw": "146,977",
+        "state_count": 146977,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "GOMBE:LP",
+        "state": "GOMBE",
+        "field": "LP",
+        "lga_sum": 26160,
+        "state_raw": "26, 160",
+        "state_count": null,
+        "delta": null,
+        "status": "unparsed"
+      },
+      {
+        "id": "GOMBE:PDP",
+        "state": "GOMBE",
+        "field": "PDP",
+        "lga_sum": 319123,
+        "state_raw": "319,123",
+        "state_count": 319123,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "GOMBE:NNPP",
+        "state": "GOMBE",
+        "field": "NNPP",
+        "lga_sum": 10520,
+        "state_raw": "10,520",
+        "state_count": 10520,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ADAMAWA:APC",
+        "state": "ADAMAWA",
+        "field": "APC",
+        "lga_sum": 182881,
+        "state_raw": "182,881",
+        "state_count": 182881,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ADAMAWA:LP",
+        "state": "ADAMAWA",
+        "field": "LP",
+        "lga_sum": 105648,
+        "state_raw": "105,648",
+        "state_count": 105648,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ADAMAWA:PDP",
+        "state": "ADAMAWA",
+        "field": "PDP",
+        "lga_sum": 417611,
+        "state_raw": "417,611",
+        "state_count": 417611,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ADAMAWA:NNPP",
+        "state": "ADAMAWA",
+        "field": "NNPP",
+        "lga_sum": 8006,
+        "state_raw": "8,006",
+        "state_count": 8006,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KATSINA:APC",
+        "state": "KATSINA",
+        "field": "APC",
+        "lga_sum": 482283,
+        "state_raw": "482,283",
+        "state_count": 482283,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KATSINA:LP",
+        "state": "KATSINA",
+        "field": "LP",
+        "lga_sum": 6376,
+        "state_raw": "6,376",
+        "state_count": 6376,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KATSINA:PDP",
+        "state": "KATSINA",
+        "field": "PDP",
+        "lga_sum": 489045,
+        "state_raw": "489,045",
+        "state_count": 489045,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KATSINA:NNPP",
+        "state": "KATSINA",
+        "field": "NNPP",
+        "lga_sum": 69384,
+        "state_raw": "69,386",
+        "state_count": 69386,
+        "delta": -2,
+        "status": "different"
+      },
+      {
+        "id": "JIGAWA:APC",
+        "state": "JIGAWA",
+        "field": "APC",
+        "lga_sum": 421390,
+        "state_raw": "421,390",
+        "state_count": 421390,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "JIGAWA:LP",
+        "state": "JIGAWA",
+        "field": "LP",
+        "lga_sum": 1889,
+        "state_raw": "1,889",
+        "state_count": 1889,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "JIGAWA:PDP",
+        "state": "JIGAWA",
+        "field": "PDP",
+        "lga_sum": 386587,
+        "state_raw": "386,587",
+        "state_count": 386587,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "JIGAWA:NNPP",
+        "state": "JIGAWA",
+        "field": "NNPP",
+        "lga_sum": 98234,
+        "state_raw": "98,234",
+        "state_count": 98234,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "NASARAWA:APC",
+        "state": "NASARAWA",
+        "field": "APC",
+        "lga_sum": 172922,
+        "state_raw": "172,922",
+        "state_count": 172922,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "NASARAWA:LP",
+        "state": "NASARAWA",
+        "field": "LP",
+        "lga_sum": 191361,
+        "state_raw": "191,361",
+        "state_count": 191361,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "NASARAWA:PDP",
+        "state": "NASARAWA",
+        "field": "PDP",
+        "lga_sum": 147093,
+        "state_raw": "147,093",
+        "state_count": 147093,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "NASARAWA:NNPP",
+        "state": "NASARAWA",
+        "field": "NNPP",
+        "lga_sum": 12721,
+        "state_raw": "12,715",
+        "state_count": 12715,
+        "delta": 6,
+        "status": "different"
+      },
+      {
+        "id": "NIGER:APC",
+        "state": "NIGER",
+        "field": "APC",
+        "lga_sum": 375181,
+        "state_raw": "375, 183",
+        "state_count": null,
+        "delta": null,
+        "status": "unparsed"
+      },
+      {
+        "id": "NIGER:LP",
+        "state": "NIGER",
+        "field": "LP",
+        "lga_sum": 80452,
+        "state_raw": "80,452",
+        "state_count": 80452,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "NIGER:PDP",
+        "state": "NIGER",
+        "field": "PDP",
+        "lga_sum": 284898,
+        "state_raw": "284, 898",
+        "state_count": null,
+        "delta": null,
+        "status": "unparsed"
+      },
+      {
+        "id": "NIGER:NNPP",
+        "state": "NIGER",
+        "field": "NNPP",
+        "lga_sum": 21836,
+        "state_raw": "21,836",
+        "state_count": 21836,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "BENUE:APC",
+        "state": "BENUE",
+        "field": "APC",
+        "lga_sum": 310468,
+        "state_raw": "310,468",
+        "state_count": 310468,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "BENUE:LP",
+        "state": "BENUE",
+        "field": "LP",
+        "lga_sum": 308372,
+        "state_raw": "308,372",
+        "state_count": 308372,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "BENUE:PDP",
+        "state": "BENUE",
+        "field": "PDP",
+        "lga_sum": 130081,
+        "state_raw": "130,081",
+        "state_count": 130081,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "BENUE:NNPP",
+        "state": "BENUE",
+        "field": "NNPP",
+        "lga_sum": 4740,
+        "state_raw": "4,740",
+        "state_count": 4740,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "FCT:APC",
+        "state": "FCT",
+        "field": "APC",
+        "lga_sum": 90902,
+        "state_raw": "90,902",
+        "state_count": 90902,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "FCT:LP",
+        "state": "FCT",
+        "field": "LP",
+        "lga_sum": 281717,
+        "state_raw": "281,717",
+        "state_count": 281717,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "FCT:PDP",
+        "state": "FCT",
+        "field": "PDP",
+        "lga_sum": 74194,
+        "state_raw": "74,194",
+        "state_count": 74194,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "FCT:NNPP",
+        "state": "FCT",
+        "field": "NNPP",
+        "lga_sum": 4517,
+        "state_raw": "4,517",
+        "state_count": 4517,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "AKWAIBOM:APC",
+        "state": "AKWAIBOM",
+        "field": "APC",
+        "lga_sum": 160070,
+        "state_raw": "160,620",
+        "state_count": 160620,
+        "delta": -550,
+        "status": "different"
+      },
+      {
+        "id": "AKWAIBOM:LP",
+        "state": "AKWAIBOM",
+        "field": "LP",
+        "lga_sum": 132483,
+        "state_raw": "132,683",
+        "state_count": 132683,
+        "delta": -200,
+        "status": "different"
+      },
+      {
+        "id": "AKWAIBOM:PDP",
+        "state": "AKWAIBOM",
+        "field": "PDP",
+        "lga_sum": 214012,
+        "state_raw": "214,012",
+        "state_count": 214012,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "AKWAIBOM:NNPP",
+        "state": "AKWAIBOM",
+        "field": "NNPP",
+        "lga_sum": 7828,
+        "state_raw": "7,796",
+        "state_count": 7796,
+        "delta": 32,
+        "status": "different"
+      },
+      {
+        "id": "EDO:APC",
+        "state": "EDO",
+        "field": "APC",
+        "lga_sum": 144471,
+        "state_raw": "144,471",
+        "state_count": 144471,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "EDO:LP",
+        "state": "EDO",
+        "field": "LP",
+        "lga_sum": 331163,
+        "state_raw": "331,163",
+        "state_count": 331163,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "EDO:PDP",
+        "state": "EDO",
+        "field": "PDP",
+        "lga_sum": 89585,
+        "state_raw": "89,585",
+        "state_count": 89585,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "EDO:NNPP",
+        "state": "EDO",
+        "field": "NNPP",
+        "lga_sum": 2743,
+        "state_raw": "2,743",
+        "state_count": 2743,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ABIA:APC",
+        "state": "ABIA",
+        "field": "APC",
+        "lga_sum": 8914,
+        "state_raw": "8,914",
+        "state_count": 8914,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ABIA:LP",
+        "state": "ABIA",
+        "field": "LP",
+        "lga_sum": 327095,
+        "state_raw": "327,095",
+        "state_count": 327095,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ABIA:PDP",
+        "state": "ABIA",
+        "field": "PDP",
+        "lga_sum": 22676,
+        "state_raw": "22,676",
+        "state_count": 22676,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ABIA:NNPP",
+        "state": "ABIA",
+        "field": "NNPP",
+        "lga_sum": 1239,
+        "state_raw": "1,239",
+        "state_count": 1239,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KOGI:APC",
+        "state": "KOGI",
+        "field": "APC",
+        "lga_sum": 240751,
+        "state_raw": "240,751",
+        "state_count": 240751,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KOGI:LP",
+        "state": "KOGI",
+        "field": "LP",
+        "lga_sum": 56217,
+        "state_raw": "56,217",
+        "state_count": 56217,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KOGI:PDP",
+        "state": "KOGI",
+        "field": "PDP",
+        "lga_sum": 145104,
+        "state_raw": "145,104",
+        "state_count": 145104,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KOGI:NNPP",
+        "state": "KOGI",
+        "field": "NNPP",
+        "lga_sum": 4238,
+        "state_raw": "4238",
+        "state_count": 4238,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "BAUCHI:APC",
+        "state": "BAUCHI",
+        "field": "APC",
+        "lga_sum": 316694,
+        "state_raw": "316,694",
+        "state_count": 316694,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "BAUCHI:LP",
+        "state": "BAUCHI",
+        "field": "LP",
+        "lga_sum": 27373,
+        "state_raw": "27,373",
+        "state_count": 27373,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "BAUCHI:PDP",
+        "state": "BAUCHI",
+        "field": "PDP",
+        "lga_sum": 426607,
+        "state_raw": "426,607",
+        "state_count": 426607,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "BAUCHI:NNPP",
+        "state": "BAUCHI",
+        "field": "NNPP",
+        "lga_sum": 72103,
+        "state_raw": "72,103",
+        "state_count": 72103,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "PLATEAU:APC",
+        "state": "PLATEAU",
+        "field": "APC",
+        "lga_sum": 307194,
+        "state_raw": "307,195",
+        "state_count": 307195,
+        "delta": -1,
+        "status": "different"
+      },
+      {
+        "id": "PLATEAU:LP",
+        "state": "PLATEAU",
+        "field": "LP",
+        "lga_sum": 466272,
+        "state_raw": "466,272",
+        "state_count": 466272,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "PLATEAU:PDP",
+        "state": "PLATEAU",
+        "field": "PDP",
+        "lga_sum": 243808,
+        "state_raw": "243,808",
+        "state_count": 243808,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "PLATEAU:NNPP",
+        "state": "PLATEAU",
+        "field": "NNPP",
+        "lga_sum": 8852,
+        "state_raw": "8,869",
+        "state_count": 8869,
+        "delta": -17,
+        "status": "different"
+      },
+      {
+        "id": "BAYELSA:APC",
+        "state": "BAYELSA",
+        "field": "APC",
+        "lga_sum": 42572,
+        "state_raw": "42, 572",
+        "state_count": null,
+        "delta": null,
+        "status": "unparsed"
+      },
+      {
+        "id": "BAYELSA:LP",
+        "state": "BAYELSA",
+        "field": "LP",
+        "lga_sum": 49975,
+        "state_raw": "49,975",
+        "state_count": 49975,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "BAYELSA:PDP",
+        "state": "BAYELSA",
+        "field": "PDP",
+        "lga_sum": 68818,
+        "state_raw": "68,818",
+        "state_count": 68818,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "BAYELSA:NNPP",
+        "state": "BAYELSA",
+        "field": "NNPP",
+        "lga_sum": 540,
+        "state_raw": "540",
+        "state_count": 540,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KADUNA:APC",
+        "state": "KADUNA",
+        "field": "APC",
+        "lga_sum": 399293,
+        "state_raw": "399,293",
+        "state_count": 399293,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KADUNA:LP",
+        "state": "KADUNA",
+        "field": "LP",
+        "lga_sum": 294494,
+        "state_raw": "294,494",
+        "state_count": 294494,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KADUNA:PDP",
+        "state": "KADUNA",
+        "field": "PDP",
+        "lga_sum": 554360,
+        "state_raw": "554,360",
+        "state_count": 554360,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KADUNA:NNPP",
+        "state": "KADUNA",
+        "field": "NNPP",
+        "lga_sum": 92969,
+        "state_raw": "92969",
+        "state_count": 92969,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KEBBI:APC",
+        "state": "KEBBI",
+        "field": "APC",
+        "lga_sum": 248088,
+        "state_raw": "248,088",
+        "state_count": 248088,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KEBBI:LP",
+        "state": "KEBBI",
+        "field": "LP",
+        "lga_sum": 10682,
+        "state_raw": "10,682",
+        "state_count": 10682,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KEBBI:PDP",
+        "state": "KEBBI",
+        "field": "PDP",
+        "lga_sum": 285175,
+        "state_raw": "285,175",
+        "state_count": 285175,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KEBBI:NNPP",
+        "state": "KEBBI",
+        "field": "NNPP",
+        "lga_sum": 5038,
+        "state_raw": "5,038",
+        "state_count": 5038,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KANO:APC",
+        "state": "KANO",
+        "field": "APC",
+        "lga_sum": 517341,
+        "state_raw": "517,341",
+        "state_count": 517341,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KANO:LP",
+        "state": "KANO",
+        "field": "LP",
+        "lga_sum": 28513,
+        "state_raw": "28,513",
+        "state_count": 28513,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "KANO:PDP",
+        "state": "KANO",
+        "field": "PDP",
+        "lga_sum": 131715,
+        "state_raw": "131,716",
+        "state_count": 131716,
+        "delta": -1,
+        "status": "different"
+      },
+      {
+        "id": "KANO:NNPP",
+        "state": "KANO",
+        "field": "NNPP",
+        "lga_sum": 997276,
+        "state_raw": "997,279",
+        "state_count": 997279,
+        "delta": -3,
+        "status": "different"
+      },
+      {
+        "id": "ZAMFARA:APC",
+        "state": "ZAMFARA",
+        "field": "APC",
+        "lga_sum": 298396,
+        "state_raw": "298,396",
+        "state_count": 298396,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ZAMFARA:LP",
+        "state": "ZAMFARA",
+        "field": "LP",
+        "lga_sum": 1662,
+        "state_raw": "1,660",
+        "state_count": 1660,
+        "delta": 2,
+        "status": "different"
+      },
+      {
+        "id": "ZAMFARA:PDP",
+        "state": "ZAMFARA",
+        "field": "PDP",
+        "lga_sum": 193978,
+        "state_raw": "193,978",
+        "state_count": 193978,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ZAMFARA:NNPP",
+        "state": "ZAMFARA",
+        "field": "NNPP",
+        "lga_sum": 4056,
+        "state_raw": "4,044",
+        "state_count": 4044,
+        "delta": 12,
+        "status": "different"
+      },
+      {
+        "id": "SOKOTO:APC",
+        "state": "SOKOTO",
+        "field": "APC",
+        "lga_sum": 285444,
+        "state_raw": "285,444",
+        "state_count": 285444,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "SOKOTO:LP",
+        "state": "SOKOTO",
+        "field": "LP",
+        "lga_sum": 6568,
+        "state_raw": "6,568",
+        "state_count": 6568,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "SOKOTO:PDP",
+        "state": "SOKOTO",
+        "field": "PDP",
+        "lga_sum": 288679,
+        "state_raw": "288,679",
+        "state_count": 288679,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "SOKOTO:NNPP",
+        "state": "SOKOTO",
+        "field": "NNPP",
+        "lga_sum": 1300,
+        "state_raw": "1,300",
+        "state_count": 1300,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "CROSSRIVER:APC",
+        "state": "CROSSRIVER",
+        "field": "APC",
+        "lga_sum": 130520,
+        "state_raw": "130,520",
+        "state_count": 130520,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "CROSSRIVER:LP",
+        "state": "CROSSRIVER",
+        "field": "LP",
+        "lga_sum": 179917,
+        "state_raw": "179,917",
+        "state_count": 179917,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "CROSSRIVER:PDP",
+        "state": "CROSSRIVER",
+        "field": "PDP",
+        "lga_sum": 95425,
+        "state_raw": "95,425",
+        "state_count": 95425,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "CROSSRIVER:NNPP",
+        "state": "CROSSRIVER",
+        "field": "NNPP",
+        "lga_sum": 1644,
+        "state_raw": "1,644",
+        "state_count": 1644,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "DELTA:APC",
+        "state": "DELTA",
+        "field": "APC",
+        "lga_sum": 90186,
+        "state_raw": "90,183",
+        "state_count": 90183,
+        "delta": 3,
+        "status": "different"
+      },
+      {
+        "id": "DELTA:LP",
+        "state": "DELTA",
+        "field": "LP",
+        "lga_sum": 341866,
+        "state_raw": "341,866",
+        "state_count": 341866,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "DELTA:PDP",
+        "state": "DELTA",
+        "field": "PDP",
+        "lga_sum": 161600,
+        "state_raw": "161,600",
+        "state_count": 161600,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "DELTA:NNPP",
+        "state": "DELTA",
+        "field": "NNPP",
+        "lga_sum": 3122,
+        "state_raw": "3,122",
+        "state_count": 3122,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "EBONYI:APC",
+        "state": "EBONYI",
+        "field": "APC",
+        "lga_sum": 42408,
+        "state_raw": "42,402",
+        "state_count": 42402,
+        "delta": 6,
+        "status": "different"
+      },
+      {
+        "id": "EBONYI:LP",
+        "state": "EBONYI",
+        "field": "LP",
+        "lga_sum": 259738,
+        "state_raw": "259,738",
+        "state_count": 259738,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "EBONYI:PDP",
+        "state": "EBONYI",
+        "field": "PDP",
+        "lga_sum": 13503,
+        "state_raw": "13,503",
+        "state_count": 13503,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "EBONYI:NNPP",
+        "state": "EBONYI",
+        "field": "NNPP",
+        "lga_sum": 1661,
+        "state_raw": "2,661",
+        "state_count": 2661,
+        "delta": -1000,
+        "status": "different"
+      },
+      {
+        "id": "ANAMBRA:APC",
+        "state": "ANAMBRA",
+        "field": "APC",
+        "lga_sum": 5111,
+        "state_raw": "5,111",
+        "state_count": 5111,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ANAMBRA:LP",
+        "state": "ANAMBRA",
+        "field": "LP",
+        "lga_sum": 584621,
+        "state_raw": "584,621",
+        "state_count": 584621,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ANAMBRA:PDP",
+        "state": "ANAMBRA",
+        "field": "PDP",
+        "lga_sum": 9036,
+        "state_raw": "9,036",
+        "state_count": 9036,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "ANAMBRA:NNPP",
+        "state": "ANAMBRA",
+        "field": "NNPP",
+        "lga_sum": 1967,
+        "state_raw": "1,967",
+        "state_count": 1967,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "TARABA:APC",
+        "state": "TARABA",
+        "field": "APC",
+        "lga_sum": 135165,
+        "state_raw": "135,165",
+        "state_count": 135165,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "TARABA:LP",
+        "state": "TARABA",
+        "field": "LP",
+        "lga_sum": 146315,
+        "state_raw": "146,315",
+        "state_count": 146315,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "TARABA:PDP",
+        "state": "TARABA",
+        "field": "PDP",
+        "lga_sum": 189017,
+        "state_raw": "189,017",
+        "state_count": 189017,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "TARABA:NNPP",
+        "state": "TARABA",
+        "field": "NNPP",
+        "lga_sum": 12818,
+        "state_raw": "12,818",
+        "state_count": 12818,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "BORNO:APC",
+        "state": "BORNO",
+        "field": "APC",
+        "lga_sum": 252282,
+        "state_raw": "252,282",
+        "state_count": 252282,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "BORNO:LP",
+        "state": "BORNO",
+        "field": "LP",
+        "lga_sum": 7205,
+        "state_raw": "7205",
+        "state_count": 7205,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "BORNO:PDP",
+        "state": "BORNO",
+        "field": "PDP",
+        "lga_sum": 190921,
+        "state_raw": "190,921",
+        "state_count": 190921,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "BORNO:NNPP",
+        "state": "BORNO",
+        "field": "NNPP",
+        "lga_sum": 4626,
+        "state_raw": "4626",
+        "state_count": 4626,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "RIVERS:APC",
+        "state": "RIVERS",
+        "field": "APC",
+        "lga_sum": 231591,
+        "state_raw": "231,591",
+        "state_count": 231591,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "RIVERS:LP",
+        "state": "RIVERS",
+        "field": "LP",
+        "lga_sum": 175071,
+        "state_raw": "175,071",
+        "state_count": 175071,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "RIVERS:PDP",
+        "state": "RIVERS",
+        "field": "PDP",
+        "lga_sum": 88468,
+        "state_raw": "88,468",
+        "state_count": 88468,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "RIVERS:NNPP",
+        "state": "RIVERS",
+        "field": "NNPP",
+        "lga_sum": 1322,
+        "state_raw": "1,322",
+        "state_count": 1322,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "IMO:APC",
+        "state": "IMO",
+        "field": "APC",
+        "lga_sum": 66406,
+        "state_raw": "66406",
+        "state_count": 66406,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "IMO:LP",
+        "state": "IMO",
+        "field": "LP",
+        "lga_sum": 360495,
+        "state_raw": "360,495",
+        "state_count": 360495,
+        "delta": 0,
+        "status": "equal"
+      },
+      {
+        "id": "IMO:PDP",
+        "state": "IMO",
+        "field": "PDP",
+        "lga_sum": 30238,
+        "state_raw": "30,234",
+        "state_count": 30234,
+        "delta": 4,
+        "status": "different"
+      },
+      {
+        "id": "IMO:NNPP",
+        "state": "IMO",
+        "field": "NNPP",
+        "lga_sum": 1552,
+        "state_raw": "1,552",
+        "state_count": 1552,
+        "delta": 0,
+        "status": "equal"
+      }
+    ],
+    "states": [
+      {
+        "state": "EKITI",
+        "subtotal_delta": 9,
+        "field_differences": 1,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "KWARA",
+        "subtotal_delta": -1,
+        "field_differences": 1,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "OSUN",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "ONDO",
+        "subtotal_delta": 2942,
+        "field_differences": 1,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "OGUN",
+        "subtotal_delta": null,
+        "field_differences": 0,
+        "unparsed": 1,
+        "offsetting_differences": false
+      },
+      {
+        "state": "OYO",
+        "subtotal_delta": 1,
+        "field_differences": 1,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "YOBE",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "ENUGU",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "LAGOS",
+        "subtotal_delta": null,
+        "field_differences": 0,
+        "unparsed": 1,
+        "offsetting_differences": false
+      },
+      {
+        "state": "GOMBE",
+        "subtotal_delta": null,
+        "field_differences": 0,
+        "unparsed": 1,
+        "offsetting_differences": false
+      },
+      {
+        "state": "ADAMAWA",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "KATSINA",
+        "subtotal_delta": -2,
+        "field_differences": 1,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "JIGAWA",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "NASARAWA",
+        "subtotal_delta": 6,
+        "field_differences": 1,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "NIGER",
+        "subtotal_delta": null,
+        "field_differences": 0,
+        "unparsed": 2,
+        "offsetting_differences": false
+      },
+      {
+        "state": "BENUE",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "FCT",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "AKWAIBOM",
+        "subtotal_delta": -718,
+        "field_differences": 3,
+        "unparsed": 0,
+        "offsetting_differences": true
+      },
+      {
+        "state": "EDO",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "ABIA",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "KOGI",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "BAUCHI",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "PLATEAU",
+        "subtotal_delta": -18,
+        "field_differences": 2,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "BAYELSA",
+        "subtotal_delta": null,
+        "field_differences": 0,
+        "unparsed": 1,
+        "offsetting_differences": false
+      },
+      {
+        "state": "KADUNA",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "KEBBI",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "KANO",
+        "subtotal_delta": -4,
+        "field_differences": 2,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "ZAMFARA",
+        "subtotal_delta": 14,
+        "field_differences": 2,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "SOKOTO",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "CROSSRIVER",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "DELTA",
+        "subtotal_delta": 3,
+        "field_differences": 1,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "EBONYI",
+        "subtotal_delta": -994,
+        "field_differences": 2,
+        "unparsed": 0,
+        "offsetting_differences": true
+      },
+      {
+        "state": "ANAMBRA",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "TARABA",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "BORNO",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "RIVERS",
+        "subtotal_delta": 0,
+        "field_differences": 0,
+        "unparsed": 0,
+        "offsetting_differences": false
+      },
+      {
+        "state": "IMO",
+        "subtotal_delta": 4,
+        "field_differences": 1,
+        "unparsed": 0,
+        "offsetting_differences": false
+      }
+    ],
+    "limitations": "Derived secondary source cells; no original form authentication, source independence or causal attribution. All 148 prespecified cells compared; no statistical significance claims."
+  }
+}

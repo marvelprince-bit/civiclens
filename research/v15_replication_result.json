@@ -1,0 +1,15 @@
+{
+  "groups": 37,
+  "rows": 774,
+  "status_counts": {
+    "source_difference": 13,
+    "reconciles": 19,
+    "unparsed": 5
+  },
+  "mismatches": [],
+  "input_byte_sha256": [
+    "bfd975b4543771e6b596f97e9bfb9a2ddd0b6ae4fe2dcaf6eb9922c80332663c",
+    "be3435e6177bef69bbec7d499f20bec8e5cc05b6d4e7e5a8b9fec5a5cee25bbf"
+  ],
+  "limits": "Independent code path over same derived records; not an independent data source or external researcher."
+}

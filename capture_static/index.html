@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b5d3b">
+<title>CivicLens: photograph the result form</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg">
+<style>
+:root{--g:#0b5d3b;--ink:#17201b;--mut:#5b665f;--line:#d7ddd9;--warn:#8a5a00;--bad:#a12b2b;--bg:#f7f8f6}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--g);color:#fff;padding:14px 16px}
+header h1{font-size:19px;margin:0}
+header p{margin:4px 0 0;font-size:14px;opacity:.9}
+main{max-width:640px;margin:0 auto;padding:12px 14px 80px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.card h2{font-size:16px;margin:0 0 8px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input[type=text],select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.hint{color:var(--mut);font-size:14px;margin:4px 0}
+.radio label{font-weight:400;display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 14px;cursor:pointer}
+.primary{background:var(--g);color:#fff;width:100%;font-size:17px}
+.secondary{background:#e6efe9;color:var(--g)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.thumbs{list-style:none;padding:0;margin:8px 0}
+.thumbs li{display:flex;gap:10px;border-top:1px solid var(--line);padding:8px 0;align-items:flex-start}
+.thumbs img,.thumbs video{width:96px;height:96px;object-fit:cover;border-radius:6px;background:#ddd}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
+.warn{color:var(--warn);font-size:14px}
+.bad{color:var(--bad)}
+.ok{color:var(--g)}
+.notice{background:#fff7e6;border-color:#f0d9a7}
+.cam{position:fixed;inset:0;background:#000;z-index:10;display:none;flex-direction:column}
+.cam.on{display:flex}
+.cam video{flex:1;width:100%;object-fit:contain;background:#000}
+.frame{position:absolute;left:8%;right:8%;top:10%;bottom:22%;border:3px dashed #ffd54a;border-radius:6px;pointer-events:none}
+.frame span{position:absolute;top:-30px;left:0;right:0;text-align:center;color:#ffd54a;font-size:14px}
+.cambar{display:flex;gap:10px;padding:12px;background:#000}
+.cambar button{flex:1}
+.code{font-size:22px;letter-spacing:1px;background:#eef5f0;padding:10px;border-radius:8px;text-align:center}
+.status{font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Photograph the result form at your polling unit</h1>
+<p>Your photos are kept privately and exactly as taken. A fingerprint and the time go into CivicLens's public record.</p>
+</header>
+<main>
+<div class="card notice">
+<b>Before you start.</b> Photograph only the result form (EC8A) and where it is posted. Never photograph a marked ballot. Avoid people's faces. You do not need an account and we do not ask your name.
+If there is no signal, your capture is saved on this phone and sent automatically later.
+</div>
+
+<form id="f" class="card" novalidate>
+<h2>1. Where</h2>
+<label for="election">Election</label>
+<select id="election" required></select>
+<label for="pu">Polling unit code</label>
+<input id="pu" type="text" inputmode="numeric" autocomplete="off" placeholder="13/02/03/005" required>
+<p class="hint">Written on the form and at the unit: state/LGA/ward/unit.</p>
+<p id="puerr" class="bad" hidden>The code must look like 13/02/03/005.</p>
+
+<h2 style="margin-top:16px">2. How you saw the form</h2>
+<div id="how" class="radio"></div>
+
+<h2 style="margin-top:16px">3. Photos</h2>
+<p class="hint">First the whole form, flat and filling the frame, all four corners visible. Then close-ups of the figures if they are small, and one wider photo showing where it is posted.</p>
+<div class="row">
+<button type="button" id="camBtn" class="secondary">Camera with guide frame</button>
+<button type="button" id="pickBtn" class="secondary">Add photos</button>
+</div>
+<input id="pick" type="file" accept="image/*" capture="environment" multiple hidden>
+<ul id="thumbs" class="thumbs"></ul>
+<p id="nophoto" class="bad" hidden>Add at least one photo of the whole form.</p>
+<button type="button" id="vidBtn" class="secondary" style="margin-top:6px">Add a short video (optional)</button>
+<input id="vid" type="file" accept="video/*" capture="environment" hidden>
+
+<h2 style="margin-top:16px">4. Anything else (optional)</h2>
+<label for="notes">What did you see? Facts only, no names or phone numbers.</label>
+<textarea id="notes" rows="3" maxlength="800"></textarea>
+<label class="radio"><span style="display:flex;gap:8px;font-weight:400"><input type="checkbox" id="loc"> Attach my location. It is kept private and never published.</span></label>
+
+<div id="witnessBox" hidden>
+<h2 style="margin-top:16px">5. Will you stand behind these photos? (optional)</h2>
+<label class="radio"><span style="display:flex;gap:8px;font-weight:400"><input type="checkbox" id="wit"> I took these photos myself and I am willing to make a sworn statement about them if a court needs it.</span></label>
+<div id="witFields" hidden>
+<p class="hint">A photo only counts in a tribunal if the person who took it can say so on oath. Your name and number are locked the moment they arrive so that only the CivicLens review team can open them, kept apart from your photos, and never published. We will ask you before giving them to a lawyer or a court. You can withdraw at any time with your receipt code.</p>
+<label for="wname">Full name, as on your ID</label><input id="wname" type="text" autocomplete="name" maxlength="100">
+<label for="wphone">Phone number</label><input id="wphone" type="text" inputmode="tel" autocomplete="tel" maxlength="20">
+<label for="wemail">Email (optional)</label><input id="wemail" type="text" inputmode="email" autocomplete="email" maxlength="120">
+<label for="wrole">Who are you at this polling unit?</label><select id="wrole"></select>
+<label class="radio"><span style="display:flex;gap:8px;font-weight:400"><input type="checkbox" id="wconsent"> CivicLens may contact me about these photos.</span></label>
+<p id="witerr" class="bad" hidden></p>
+</div>
+</div>
+
+<button type="submit" class="primary" id="send" style="margin-top:14px">Save and send</button>
+<p id="err" class="bad" role="alert"></p>
+</form>
+
+<section id="done" class="card" hidden aria-live="polite">
+<h2 id="doneTitle">Saved</h2>
+<p id="doneState" class="status"></p>
+<p>Your receipt code. Write it down or take a screenshot: it is shown only on this phone and proves what you sent.</p>
+<p id="code" class="code mono"></p>
+<div id="receiptBox" hidden>
+<p class="mono" id="fp"></p>
+<p class="hint" id="signedBy"></p>
+<div class="row"><button type="button" id="dl" class="secondary">Download receipt</button><button type="button" id="again" class="secondary">Capture another unit</button></div>
+</div>
+</section>
+
+<section class="card">
+<h2>Captures on this phone</h2>
+<div id="queueInfo" class="hint"></div>
+<ul id="mine" class="thumbs"></ul>
+</section>
+</main>
+
+<div id="cam" class="cam" aria-modal="true" role="dialog">
+<video id="camv" playsinline muted></video>
+<div class="frame"><span>Fit the whole form inside the frame, flat, no shadow</span></div>
+<div class="cambar"><button type="button" id="shot" class="primary">Take photo</button><button type="button" id="camClose" class="secondary">Close</button></div>
+</div>
+<script src="/queue.js"></script>
+<script src="/capture.js"></script>
+</body>
+</html>
