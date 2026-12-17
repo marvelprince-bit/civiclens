@@ -27,14 +27,14 @@ Nothing is published until the AI accuracy test has passed. Every AI finding is 
 
 ## 2. The server (one evening)
 
-1. **Create a server:**
-   - Ubuntu 24.04, with a public IP address;
-   - for testing: 2 CPUs and 4 GB of memory;
-   - for election week: at least 8 CPUs and 32 GB, billed by the hour, then shrink it afterwards;
-   - choose a region close to Nigeria;
-   - open the firewall for ports 22, 80 and 443.
+1. **Create a server (free: Oracle Cloud Always Free).**
+   - Sign up at cloud.oracle.com/free with home region **South Africa Central (Johannesburg)**. The region cannot be changed later. The card is only checked, not charged.
+   - Compute, Instances, Create: image Ubuntu 24.04; shape Ampere VM.Standard.A1.Flex with 4 OCPUs and 24 GB (the whole free allowance; never go above it); let Oracle generate the SSH keys and save both files.
+   - If it says "out of capacity", try again later or another availability domain.
+   - Networking, the instance's subnet, Default Security List: add ingress rules for TCP 80 and 443 from 0.0.0.0/0 (22 is already open). The install opens them on the server itself.
+   - For election week, run the load test in section 7 on this server first. If 4 cores are not enough, upgrade the account to pay-as-you-go and give the server 8 cores for that fortnight.
 2. **Optional:** point a domain at the server's IP address (an A record).
-3. **Install.** In the server console, paste:
+3. **Install.** Open Cloud Shell in the Oracle console, connect with `ssh -i KEYFILE ubuntu@SERVER_IP`, and paste:
 
        curl -fsSL https://raw.githubusercontent.com/marvelprince-bit/civiclens/main/deploy/install.sh | sudo bash -s -- your-domain.ng
 
