@@ -26,8 +26,10 @@ if [ -n "$existing" ] && [ "$existing" != "null" ]; then
 fi
 
 # 2. SSH key, kept in Cloud Shell's home folder (it stays there between sessions).
-if [ ! -f "$KEY" ]; then
-  mkdir -p "$HOME/.ssh"; ssh-keygen -t ed25519 -N "" -f "$KEY" -C civiclens >/dev/null
+if [ ! -f "$KEY" ] || [ ! -f "$KEY.pub" ]; then
+  mkdir -p "$HOME/.ssh"; rm -f "$KEY" "$KEY.pub"
+  ssh-keygen -t rsa -b 4096 -N "" -f "$KEY" -C civiclens >/dev/null 2>&1   # Cloud Shell runs in FIPS mode: no ed25519
+  [ -f "$KEY.pub" ] || { say "Could not make an SSH key"; exit 1; }
   say "Made a new SSH key in $KEY"
 fi
 
