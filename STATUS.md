@@ -1,0 +1,28 @@
+# Where CivicLens stands (updated 17 Dec 2026, 22:20 UTC)
+
+Read this first when picking the work back up.
+
+## Code
+- Version V29 on `main` (github.com/marvelprince-bit/civiclens). 620 tests pass, self-check 0 missing.
+- V29 added: party-agent channel open to every party; collation sheets EC8B to EC8E checked against unit forms, INEC totals and lower sheets (`ag_sheets.py`); EC8A reference set for the accuracy gate (`refset.py`); fix so a passed accuracy test is actually read.
+- Deploy: `deploy/install.sh` handles Oracle Cloud's firewall; `deploy/oci-free-server.sh` retries for a free Oracle Arm server.
+
+## Servers
+| Server | State | Use |
+|---|---|---|
+| Azure `civiclens-test` (Austria East, 2 vCPU / 4 GB, resource group `civiclens-test`, student credit about $31.50 a month) | Running, installed, live at https://68-210-185-103.sslip.io | Test only. Its witness key was shown in a chat, so no real witness data and no fingerprint publication here. Delete it once Oracle is up. |
+| Oracle Always Free (tenancy `marvelikeme`, home region Johannesburg) | Network built, ports 80/443 open, SSH key in Cloud Shell `~/.ssh/civiclens`. No server yet: "out of capacity". | Final server. In Cloud Shell run `bash oci-free-server.sh` until it prints DONE, then install there and write the witness key on paper only. |
+
+Azure student subscription allows only: Chile Central, Denmark East, Austria East, Germany West Central, North Central US (B2als_v2 unavailable in Germany West Central).
+
+## Next steps, in order
+1. On the Azure test server: `sudo civiclens-status` (capture, autoread, agents should be active).
+2. Add AI provider keys in `/etc/civiclens/civiclens.env` (never in chat or a file in the repo), then `sudo systemctl restart civiclens-capture civiclens-autoread civiclens-agents`.
+3. Accuracy test on real EC8A forms: `refset.py select`, two people transcribe, `refset.py reconcile`, `refset.py benchmark ... --workspace /var/lib/civiclens` (HANDOVER section 4).
+4. When Oracle prints DONE: install there, publish the signing-key fingerprint, delete the Azure test server.
+5. Load-test the Oracle server before January; upgrade to pay-as-you-go for election week if 4 cores are not enough.
+
+## Still open (offered, not started)
+- Launch kit (explainer, press email, outreach emails by group, witness video script, contact tracker).
+- e-EC8A ingestion once INEC publishes the format.
+- International Office email (drafted earlier; check the "modest time" line before sending).
