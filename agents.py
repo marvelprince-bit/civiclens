@@ -11,6 +11,7 @@ The agents (each in its own file, each tested):
   crosscheck  compares, cell by cell, two witnesses' photos of one unit, and a witness photo with the figures CivicLens holds from INEC's own form
   tabulate    reads every form INEC uploads (all versions), in parallel: forms that do not add up, replaced uploads whose figures changed, and an independent
               count of every collated total, see tabulate.py
+  sheets      collation sheets (EC8B to EC8E) photographed at collation centres, against the unit forms below, INEC's totals and the sheets one level down
   audit       risk-limiting audit of the reported order of parties (SHANGRLA assertions, betting test, public seed), see rla.py
   patterns    identical rows across units and ballots above the register (published); digit and distribution tests (file only), see patterns.py
   forensics   metadata, editing software, compression, repeated regions, two-model visual description and field checks, kept as private leads
@@ -49,9 +50,9 @@ import capture as CP
 import investigator as inv
 from evidence_workflow import require
 
-ORDER = ["integrity", "reuse", "challenges", "claims", "tabulate", "crosscheck", "collation", "audit", "patterns", "forensics", "gaps", "news", "coverage", "record", "cases", "bulletin", "broadcast"]
+ORDER = ["integrity", "reuse", "challenges", "claims", "tabulate", "crosscheck", "collation", "sheets", "audit", "patterns", "forensics", "gaps", "news", "coverage", "record", "cases", "bulletin", "broadcast"]
 MODULES = {"integrity": "agents", "reuse": "ag_crosscheck", "crosscheck": "ag_crosscheck", "collation": "ag_collation", "challenges": "ag_claims",
-           "claims": "ag_claims", "tabulate": "tabulate", "audit": "rla", "patterns": "patterns", "forensics": "docforensics", "gaps": "gaps", "record": "record", "news": "ag_news", "coverage": "ag_coverage", "cases": "ag_cases", "bulletin": "ag_bulletin", "broadcast": "ag_broadcast"}
+           "claims": "ag_claims", "tabulate": "tabulate", "sheets": "ag_sheets", "audit": "rla", "patterns": "patterns", "forensics": "docforensics", "gaps": "gaps", "record": "record", "news": "ag_news", "coverage": "ag_coverage", "cases": "ag_cases", "bulletin": "ag_bulletin", "broadcast": "ag_broadcast"}
 BANNED = ("winner", "winning", "won ", "declared", "leading", "ahead", "fraud", "rigged", "rigging", "manipulat", "stole", "stolen", "cheat", "criminal", "guilty", "illegal")
 NOT_CAUSE = "not a statement about cause"
 SCHEMA = """
@@ -151,16 +152,19 @@ def corrections(db):
     return out
 
 
-def readings(db, election=None, include_quarantined=False):
-    """Machine readings of witnesses' form photos, with every public correction applied. One per (submission, photo)."""
+def _reads(db, election, include_quarantined, sheets):
     q = quarantined(db)
     cor = corrections(db)
-    sql = "SELECT id, submission_id, file_sha256, election, pu_code, record, checks, published FROM ai_form_reads WHERE status='read'"
+    sql = ("SELECT r.id, r.submission_id, r.file_sha256, r.election, r.pu_code, r.record, r.checks, r.published, COALESCE(m.form_type,'EC8A') AS form_type, "
+           "COALESCE(m.capacity,'citizen') AS capacity, m.party, c.how_seen FROM ai_form_reads r LEFT JOIN capture_meta m ON m.submission_id=r.submission_id "
+           "LEFT JOIN captures c ON c.submission_id=r.submission_id WHERE r.status='read'")
     args = ()
     if election:
-        sql += " AND election=?"; args = (election,)
+        sql += " AND r.election=?"; args = (election,)
     out = []
-    for r in db.execute(sql + " ORDER BY id", args):
+    for r in db.execute(sql + " ORDER BY r.id", args):
+        if (r["form_type"] != "EC8A") != sheets:
+            continue
         if r["submission_id"] in q and not include_quarantined:
             continue
         rec = json.loads(r["record"])
@@ -173,9 +177,20 @@ def readings(db, election=None, include_quarantined=False):
                 vals[cell.split("|")[0]] = new
         models = [x["model"] for x in rec["readers"]] + ([rec["arbiter"]["model"]] if rec.get("arbiter") else [])
         out.append({"read_id": r["id"], "submission_id": r["submission_id"], "sha": r["file_sha256"], "election": r["election"], "pu_code": r["pu_code"],
-                    "values": vals, "models": models, "checks": chk, "published": r["published"],
+                    "values": vals, "models": models, "checks": chk, "published": r["published"], "form_type": r["form_type"], "capacity": r["capacity"],
+                    "party": r["party"], "how_seen": r["how_seen"],
                     "words": (rec.get("form") or {}).get("words") or {}, "parties_printed": (rec.get("form") or {}).get("parties_printed") or []})
     return out
+
+
+def readings(db, election=None, include_quarantined=False):
+    """Machine readings of polling-unit result forms (EC8A) from witnesses and party agents, with every public correction applied."""
+    return _reads(db, election, include_quarantined, sheets=False)
+
+
+def sheet_readings(db, election=None, include_quarantined=False):
+    """Machine readings of collation sheets (EC8B to EC8E) photographed at collation centres; pu_code holds the area code (13/02/03, 13/02, 13 or NG)."""
+    return _reads(db, election, include_quarantined, sheets=True)
 
 
 def image_of(d, sha):

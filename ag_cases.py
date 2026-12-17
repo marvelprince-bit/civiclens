@@ -32,13 +32,20 @@ def reasons_by_submission(db):
         for c in json.loads(r[1] or "[]"):
             if c["status"] == "fails":
                 why.setdefault(r[0], set()).add("check fails: " + c["check"])
-    for k, kind in db.execute("SELECT key, kind FROM agent_published WHERE key LIKE 'ww:%' OR key LIKE 'wi:%' OR key LIKE 'wu:%' OR key LIKE 'col:%'"):
+    for k, kind in db.execute("SELECT key, kind FROM agent_published WHERE key LIKE 'ww:%' OR key LIKE 'wi:%' OR key LIKE 'wu:%' OR key LIKE 'col:%' OR key LIKE 'cs:%'"):
         p = k.split(":")
         if p[0] == "ww":
             for s in p[1:3]:
                 why.setdefault(int(s), set()).add("two witness photos differ")
         elif p[0] == "wi":
             why.setdefault(int(p[1]), set()).add("photo differs from INEC's form")
+        elif p[0] == "cs":
+            if p[1] == "pair":
+                for s_ in p[2:4]:
+                    why.setdefault(int(s_), set()).add("two photos of a collation sheet differ")
+            else:
+                why.setdefault(int(p[2]), set()).add({"units": "collation sheet cannot be reconciled with the unit forms", "inec": "collation sheet differs from INEC's total",
+                                                      "child": "collation sheet cannot be reconciled with the sheets below it"}.get(p[1], "collation sheet finding"))
         elif p[0] == "wu":
             why.setdefault(int(p[1]), set()).add("posted form differs from the form INEC uploaded")
         else:

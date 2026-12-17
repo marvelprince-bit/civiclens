@@ -61,10 +61,16 @@ If there is no signal, your capture is saved on this phone and sent automaticall
 <h2>1. Where</h2>
 <label for="election">Election</label>
 <select id="election" required></select>
-<label for="pu">Polling unit code</label>
+<label for="ftype">Which form</label>
+<select id="ftype"></select>
+<label for="pu" id="pulabel">Polling unit code</label>
 <input id="pu" type="text" inputmode="numeric" autocomplete="off" placeholder="13/02/03/005" required>
-<p class="hint">Written on the form and at the unit: state/LGA/ward/unit.</p>
+<p class="hint" id="puhint">Written on the form and at the unit: state/LGA/ward/unit.</p>
 <p id="puerr" class="bad" hidden>The code must look like 13/02/03/005.</p>
+<label for="capacity">You are</label>
+<select id="capacity"></select>
+<div id="partyBox" hidden><label for="party">Party you are an accredited agent for</label><select id="party"></select>
+<p class="hint">Open to the agents of every party on the same terms. Your party is kept private; only counts per party are published.</p></div>
 
 <h2 style="margin-top:16px">2. How you saw the form</h2>
 <div id="how" class="radio"></div>

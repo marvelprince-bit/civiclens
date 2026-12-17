@@ -82,16 +82,28 @@ Rules for these settings:
 
 Where this guide writes `python X.py`, run it on the server as `sudo -u civiclens /opt/civiclens/venv/bin/python /opt/civiclens/src/X.py`.
 
-1. **AI accuracy test.** This is required: nothing publishes until it passes. Copy the CCIJ PDF (Evidence 001) to the server and run:
+1. **AI accuracy test on real EC8A forms.** This is required: nothing publishes until it passes.
+   1. Archive one past election's forms from INEC's portal (section 6 commands, for example a 2025 or 2026 off-cycle election), or collect a folder of EC8A images.
+   2. Pick 300 at random:
 
-       pdftoppm -r 300 -f 2 -l 2 -png CCIJ_INEC_HQTRS_Election_Results_Response_Mar182024.pdf page
-       sudo -u civiclens /opt/civiclens/venv/bin/python /opt/civiclens/src/ai_reader.py - benchmark-file research/evidence_001/task_EC8DA-2023-PRES.json --page-image page-02.png --reference research/evidence_001/reference_EC8DA_secondary.json --config /var/lib/civiclens/sources.json --workspace /var/lib/civiclens
+          python refset.py select /var/lib/civiclens refset --election NAME --size 300
 
-   It passes at 99.5% correct or better on at least 100 cells. The result is published whether it passes or fails. If it fails, change models and run it again. Do not lower the threshold.
+      or `python refset.py select-folder FOLDER refset`.
+   3. Two people, working separately, fill in `refset/transcriber_A.csv` and `transcriber_B.csv` following `refset/INSTRUCTIONS.md`. That is about 12 hours each.
+   4. Run `python refset.py reconcile refset`. If it lists disputed cells, a third person fills in `transcriber_C.csv` (only those cells), and you run reconcile again.
+   5. Run:
+
+          python refset.py benchmark refset --config /var/lib/civiclens/sources.json --workspace /var/lib/civiclens
+
+      It passes at 99.5% correct or better, with at least 90% of cells read. The result is recorded whether it passes or fails. If it fails, change models and run it again. Do not lower the threshold.
+
+   The older one-page test on Evidence 001 (`ai_reader.py - benchmark-file ...`) is a quick smoke test only. It uses a state collation sheet, not the forms read on election day.
 2. **Load INEC's polling unit list:** `python pulist.py load /var/lib/civiclens FILE.csv --label "INEC list, <date>" --election pres2027`. Load it for each election key: pres2027, sen2027, rep2027, gov2027, sha2027.
 3. **Optional:** load the names of senatorial districts and constituencies with `python contests.py load /var/lib/civiclens FILE.csv`.
-4. **Recruit witnesses.** Give them the capture link (the live address). They photograph the posted EC8A at their unit after counting. The random sample at `/public/agents/needed_pres2027.csv` lists the units that most need a photo.
-5. **Rehearse once:**
+4. **Invite party agents, on equal terms.** Send the same message to every registered party: their accredited polling and collation agents may send photos of their signed copies, choosing "An accredited polling or collation agent" and their party. Party names are never attached to a published finding; only counts per party are published (`/public/agents/agents_by_party.json`). Agents who consent can be witnesses in a tribunal, and their signed copies carry weight there.
+5. **Collation centres.** INEC will not publish the ward, LGA or state collation sheets (EC8B, EC8C, EC8D) on its portal in 2027. Ask agents, observers and journalists in collation centres to photograph each sheet once it is signed, choosing the form type and the area code (13/02/03 for a ward, 13/02 for an LGA, 13 for a state). CivicLens checks each sheet against the polling-unit forms below it, INEC's published totals, and the sheets one level down.
+6. **Recruit witnesses.** Give them the capture link (the live address). They photograph the posted EC8A at their unit after counting. The random sample at `/public/agents/needed_pres2027.csv` lists the units that most need a photo.
+7. **Rehearse once:**
    - send a test photo;
    - challenge a reading at `/check`;
    - run `sudo civiclens-status`;

@@ -194,6 +194,11 @@ def confirm_diffs(d, db, env, ds, sides):
     return keep, "; ".join(why)
 
 
+def _doc(r):
+    who = {"party_agent": "an accredited party agent's", "observer": "an accredited observer's", "journalist": "an accredited journalist's"}.get(r.get("capacity"), "a witness's")
+    return "%s %s (fingerprint %s)" % (who, "photo of a signed copy" if r.get("how_seen") == "handed" else "photo of the posted form", r["sha"][:16])
+
+
 def _models(r):
     return ", ".join(r["models"])
 
@@ -230,9 +235,11 @@ def crosscheck(d, db, env):
                     total = len(ds)
                 n["witness_pairs_differ"] += 1
                 key = "ww:%d:%d" % (a["submission_id"], b["submission_id"])
-                text = ("Polling unit %s (%s): two witnesses' photos of the result form (fingerprints %s and %s) show different figures in %d place(s): %s. "
+                both_agents = a.get("capacity") == "party_agent" and b.get("capacity") == "party_agent"
+                extra = (" Both are accredited party agents' copies%s." % (" from agents of two different parties" if (a.get("party") and b.get("party") and a["party"] != b["party"]) else "")) if both_agents else ""
+                text = ("Polling unit %s (%s): %s and %s show different figures for the unit's result in %d place(s): %s.%s "
                         "Each difference holds for every possible value of any unclear digit. Machine-read by independent AI models (%s; %s). Two different sheets, or a correction made at the unit, "
-                        "can explain a difference; %s." % (pu, el, a["sha"][:16], b["sha"][:16], total, "; ".join("%s %s against %s" % (k, A.fmt(x), A.fmt(y)) for k, x, y in ds),
+                        "can explain a difference; %s." % (pu, el, _doc(a), _doc(b), total, "; ".join("%s %s against %s" % (k, A.fmt(x), A.fmt(y)) for k, x, y in ds), extra,
                                                          _models(a), _models(b), A.NOT_CAUSE))
                 if gate:
                     n["published"] += A.publish(db, d, "crosscheck", key, "witness_photos_differ", text)

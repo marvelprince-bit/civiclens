@@ -239,7 +239,8 @@ def gate_status(d):
 
 
 def _record_gate(workspace, out, res, g):
-    json.dump(out, open(os.path.join(workspace, "ai_gate.json"), "w"), indent=1)
+    out = dict(out, passed=bool(g["passed"]), measured_at=__import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()))   # gate_status() reads "passed"
+    json.dump(out, open(os.path.join(workspace, "ai_gate.json"), "w"), indent=1, default=str)
     import investigator as inv
     db = inv.open_db(workspace)
     try:

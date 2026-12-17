@@ -60,6 +60,25 @@ DEFAULTS = {
 HOW_SEEN = {"posted": "Posted at the polling unit after counting", "handed": "A copy handed to a party agent or observer",
             "watched": "Photographed while being filled in or announced", "other": "Other (explain in the notes)"}
 ROLES = ("form", "close-up", "angle", "context", "video")
+FORM_TYPES = {"EC8A": "Polling unit result (EC8A)", "EC8B": "Ward collation (EC8B)", "EC8C": "Local government collation (EC8C)",
+              "EC8D": "State collation (EC8D)", "EC8E": "Declaration of result (EC8E)"}
+AREA_PARTS = {"EC8A": 4, "EC8B": 3, "EC8C": 2, "EC8D": 1, "EC8E": 0}
+CAPACITIES = {"citizen": "A voter or member of the public", "party_agent": "An accredited polling or collation agent of a party",
+              "observer": "An accredited election observer", "journalist": "An accredited journalist"}
+AREA_RE = {4: re.compile(r"\d{1,2}/\d{1,2}/\d{1,2}/\d{1,4}"), 3: re.compile(r"\d{1,2}/\d{1,2}/\d{1,2}"), 2: re.compile(r"\d{1,2}/\d{1,2}"), 1: re.compile(r"\d{1,2}"), 0: re.compile(r"NG")}
+META_SCHEMA = """
+CREATE TABLE IF NOT EXISTS capture_meta(submission_id INTEGER PRIMARY KEY, form_type TEXT NOT NULL, capacity TEXT NOT NULL, party TEXT);
+CREATE TRIGGER IF NOT EXISTS capture_meta_no_update BEFORE UPDATE ON capture_meta BEGIN SELECT RAISE(ABORT,'capture_meta is write-once'); END;
+CREATE TRIGGER IF NOT EXISTS capture_meta_no_delete BEFORE DELETE ON capture_meta BEGIN SELECT RAISE(ABORT,'capture_meta is write-once'); END;
+"""
+
+
+def parties_of(d):
+    try:
+        import autoread as _AR
+        return ((inv.load_config(d).get("ai_reader") or {}).get("parties")) or _AR.DEFAULT_PARTIES
+    except Exception:
+        return []
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS captures(id INTEGER PRIMARY KEY AUTOINCREMENT, submission_id INTEGER UNIQUE NOT NULL, receipt_hash TEXT UNIQUE NOT NULL,
   received_at TEXT NOT NULL, phone_time TEXT, clock_skew_seconds REAL, how_seen TEXT NOT NULL, files TEXT NOT NULL, phone_quality TEXT, server_quality TEXT,
@@ -82,7 +101,7 @@ def cfg(d):
 
 def open_db(d):
     db = IN.open_db(d)
-    db.executescript(SCHEMA + WT.SCHEMA)
+    db.executescript(SCHEMA + WT.SCHEMA + META_SCHEMA)
     return db
 
 
@@ -241,9 +260,22 @@ def receive(d, m, env=None, lock=None):
     election = str(m.get("election") or "").strip().lower()
     if election not in c["elections"]:
         raise ValueError("Choose the election.")
-    pu = str(m.get("pu_code") or "").strip()
-    if not IN.CODE.fullmatch(pu):
-        raise ValueError("The polling unit code must look like 13/02/03/005.")
+    ftype = str(m.get("form_type") or "EC8A").strip().upper()
+    if ftype not in FORM_TYPES:
+        raise ValueError("Choose which result form this is.")
+    pu = str(m.get("pu_code") or "").strip().upper()
+    if not AREA_RE[AREA_PARTS[ftype]].fullmatch(pu):
+        raise ValueError({"EC8A": "The polling unit code must look like 13/02/03/005.", "EC8B": "The ward code must look like 13/02/03.",
+                          "EC8C": "The local government code must look like 13/02.", "EC8D": "The state code must look like 13.",
+                          "EC8E": "For the declaration form, enter NG."}[ftype])
+    capacity = str(m.get("capacity") or "citizen").strip()
+    if capacity not in CAPACITIES:
+        raise ValueError("Say in what capacity you took the photo.")
+    party = None
+    if capacity == "party_agent":
+        party = str(m.get("party") or "").strip().upper()
+        if party not in parties_of(d):
+            raise ValueError("Choose the party you are an agent for.")
     how = m.get("how_seen")
     if how not in HOW_SEEN:
         raise ValueError("Say how you saw the form.")
@@ -333,7 +365,9 @@ def receive(d, m, env=None, lock=None):
             cur = db.execute("INSERT INTO submissions(receipt_hash,created_at,election,pu_code,category,description,fingerprint,files,status,source_url) VALUES(?,?,?,?,?,?,?,?,?,?)",
                              (rh, created, election, pu, "posted_copy", desc, fp, json.dumps([{k: x[k] for k in ("sha256", "ext", "kind", "size")} for x in meta]), "received", None))
             sid = cur.lastrowid
+            db.execute("INSERT INTO capture_meta VALUES(?,?,?,?)", (sid, ftype, capacity, party))
             body = {"v": 1, "type": "civiclens-capture-receipt", "submission": sid, "received_at": created, "election": election, "pu_code": pu,
+                    "form_type": ftype, "capacity": capacity,
                     "how_seen": how, "fingerprint": fp, "files": [{k: x[k] for k in ("sha256", "kind", "size", "role")} for x in meta],
                     "receipt_code_sha256": rh, "notes_sha256": hashlib.sha256(desc.encode()).hexdigest(),
                     "statement": "CivicLens received these files with these fingerprints at this time. It does not say the pictures are genuine or what they show."}
@@ -508,7 +542,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         elif path == "/api/config":
             c = cfg(self.server.d)
-            self.send(200, {"elections": c["elections"], "how_seen": HOW_SEEN, "max_photos": c["max_photos"], "max_photo_mb": c["max_photo_mb"], "max_video_mb": c["max_video_mb"],
+            self.send(200, {"elections": c["elections"], "how_seen": HOW_SEEN, "form_types": FORM_TYPES, "capacities": CAPACITIES, "parties": parties_of(self.server.d), "max_photos": c["max_photos"], "max_photo_mb": c["max_photo_mb"], "max_video_mb": c["max_video_mb"],
                             "witness_optin": bool(WT.public_key(self.server.env)), "witness_roles": WT.ROLES,
                             "ai_reads_photos": ((inv.load_config(self.server.d).get("ai_reader") or {}).get("send_capture_photos_to_ai") is True)})
             return

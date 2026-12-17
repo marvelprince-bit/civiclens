@@ -189,7 +189,7 @@ ufw --force enable >/dev/null
 
 echo "== checks before start"
 echo "selfcheck: $(sudo -u civiclens "$APP/venv/bin/python" "$APP/src/investigator.py" selfcheck | grep -c MISSING) files missing"
-( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_agents test_rla test_tabulate test_forensics test_record 2>&1 | tail -1 )
+( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_agents test_rla test_tabulate test_forensics test_record test_sheets test_refset 2>&1 | tail -1 )
 
 systemctl daemon-reload
 systemctl enable --now civiclens-capture civiclens-autoread civiclens-agents civiclens-backup.timer

@@ -3,6 +3,13 @@
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
   var CODE = /^\d{1,2}\/\d{1,2}\/\d{1,2}\/\d{1,4}$/;
+  var AREA = { EC8A: [CODE, 'Polling unit code', '13/02/03/005', 'Written on the form and at the unit: state/LGA/ward/unit.'],
+               EC8B: [/^\d{1,2}\/\d{1,2}\/\d{1,2}$/, 'Ward code', '13/02/03', 'State/LGA/ward, as on the ward collation sheet.'],
+               EC8C: [/^\d{1,2}\/\d{1,2}$/, 'Local government code', '13/02', 'State/LGA.'],
+               EC8D: [/^\d{1,2}$/, 'State code', '13', 'The state number.'],
+               EC8E: [/^NG$/, 'Country', 'NG', 'Enter NG for the national declaration form.'] };
+  function ftype() { var f = document.querySelector('#ftype'); return (f && f.value) || 'EC8A'; }
+  function setArea() { var a = AREA[ftype()]; $('#pulabel').textContent = a[1]; $('#pu').placeholder = a[2]; $('#puhint').textContent = a[3]; $('#puerr').textContent = 'The code must look like ' + a[2] + '.'; }
   var conf = { max_photos: 5, max_photo_mb: 30, max_video_mb: 250, elections: {}, how_seen: {} };
   var photos = [], video = null, stream = null, lastReceipt = null;
 
@@ -149,9 +156,9 @@
 
   function submit(ev) {
     ev.preventDefault(); $('#err').textContent = '';
-    var pu = $('#pu').value.trim(); $('#puerr').hidden = CODE.test(pu);
+    var pu = $('#pu').value.trim().toUpperCase(); $('#puerr').hidden = AREA[ftype()][0].test(pu);
     var how = document.querySelector('input[name=how]:checked');
-    if (!CODE.test(pu)) { $('#pu').focus(); return; }
+    if (!AREA[ftype()][0].test(pu)) { $('#pu').focus(); return; }
     if (!how) { $('#err').textContent = 'Say how you saw the form.'; return; }
     if (!photos.length) { $('#nophoto').hidden = false; return; }
     if (photos.some(function (p) { return !p.quality; }) || (video && video.pending)) { $('#err').textContent = 'Still checking the photos, one moment.'; return; }
@@ -167,7 +174,8 @@
     $('#nophoto').hidden = true; $('#send').disabled = true;
     var job = {
       code: code(), state: 'waiting', tries: 0, created: new Date().toISOString(),
-      meta: { election: $('#election').value, pu_code: pu, how_seen: how.value, notes: $('#notes').value, phone_time: new Date().toISOString(), location: null,
+      meta: { election: $('#election').value, pu_code: pu, form_type: ftype(), capacity: $('#capacity').value || 'citizen',
+              party: $('#capacity').value === 'party_agent' ? $('#party').value : null, how_seen: how.value, notes: $('#notes').value, phone_time: new Date().toISOString(), location: null,
               phone_quality: {}, witness: witness, client: { secure_page: !!(self.crypto && crypto.subtle), camera: photos.map(function (p) { return p.source; }), ua_mobile: /Mobi/.test(navigator.userAgent) } },
       files: photos.map(function (p) { return { blob: p.blob, sha256: p.sha256, role: p.role }; })
     };
@@ -201,6 +209,14 @@
           $('#witnessBox').hidden = false; var wr = $('#wrole'); wr.textContent = '';
           Object.keys(conf.witness_roles || {}).forEach(function (k) { wr.appendChild(el('option', { value: k }, conf.witness_roles[k])); });
         }
+        var ft = $('#ftype'); ft.textContent = '';
+        Object.keys(conf.form_types || { EC8A: 'Polling unit result (EC8A)' }).forEach(function (k) { ft.appendChild(el('option', { value: k }, (conf.form_types || {})[k] || k)); });
+        ft.onchange = setArea; setArea();
+        var cp = $('#capacity'); cp.textContent = '';
+        Object.keys(conf.capacities || { citizen: 'A voter or member of the public' }).forEach(function (k) { cp.appendChild(el('option', { value: k }, (conf.capacities || {})[k] || k)); });
+        var pt = $('#party'); pt.textContent = '';
+        (conf.parties || []).forEach(function (k) { pt.appendChild(el('option', { value: k }, k)); });
+        cp.onchange = function () { $('#partyBox').hidden = cp.value !== 'party_agent'; };
         var h = $('#how'); h.textContent = '';
         Object.keys(conf.how_seen).forEach(function (k) { var l = el('label'), i = el('input', { type: 'radio', name: 'how', value: k }); l.appendChild(i); l.appendChild(document.createTextNode(conf.how_seen[k])); h.appendChild(l); });
       });

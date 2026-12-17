@@ -41,9 +41,28 @@ CREATE TRIGGER IF NOT EXISTS ai_form_reads_no_delete BEFORE DELETE ON ai_form_re
 """
 
 
-def task_for(parties):
+SHEET_TITLES = {
+    "EC8A": "Polling unit result form (EC8A): votes for each party, then the ballot accounting lines",
+    "EC8B": "Ward collation result sheet (EC8B): read ONLY the ward TOTAL line for each party and the ward totals of the accounting lines, never a single polling unit's line",
+    "EC8C": "Local government collation result sheet (EC8C): read ONLY the local government TOTAL line for each party and the totals of the accounting lines, never a single ward's line",
+    "EC8D": "State collation result sheet (EC8D): read ONLY the state TOTAL line for each party and the totals of the accounting lines, never a single local government's line",
+    "EC8E": "Declaration of result (EC8E): read ONLY the national TOTAL for each party and the totals of the accounting lines"}
+LEVEL_OF = {"EC8B": "ward", "EC8C": "lga", "EC8D": "state", "EC8E": "national"}
+
+
+def task_for(parties, form_type="EC8A"):
     rows = list(parties) + [r for r in ACCOUNT]
-    return {"title": "Polling unit result form (EC8A): votes for each party, then the ballot accounting lines", "rows": rows, "cols": ["FIGURE"], "total": "TOTAL VALID VOTES"}
+    return {"title": SHEET_TITLES.get(form_type, SHEET_TITLES["EC8A"]), "rows": rows, "cols": ["FIGURE"], "total": "TOTAL VALID VOTES"}
+
+
+def describe(form_type, area, election, sha, capacity=None, how=None):
+    """How a published line names the document a photo shows (party affiliation of an agent is never published)."""
+    who = {"party_agent": "an accredited party agent", "observer": "an accredited observer", "journalist": "an accredited journalist"}.get(capacity or "", "a witness")
+    if form_type and form_type != "EC8A":
+        lvl = {"EC8B": "ward", "EC8C": "local government", "EC8D": "state", "EC8E": "national"}[form_type]
+        return "%s collation sheet (%s) for %s (%s), photographed by %s at the collation centre (fingerprint %s)" % (lvl.capitalize(), form_type, area, election, who, sha[:16])
+    copy = "signed copy of the result form" if how == "handed" else "result form"
+    return "Polling unit %s (%s), %s photographed by %s (fingerprint %s)" % (area, election, copy, who, sha[:16])
 
 
 def _v(vals, row):
@@ -125,7 +144,9 @@ def identity_mismatch(chks):
 
 
 def _pending(db, roles=("form", "close-up")):
-    rows = db.execute("SELECT c.submission_id, c.files, s.election, s.pu_code, s.fingerprint FROM captures c JOIN submissions s ON s.id=c.submission_id ORDER BY c.id").fetchall()
+    rows = db.execute("SELECT c.submission_id, c.files, c.how_seen, s.election, s.pu_code, s.fingerprint, COALESCE(m.form_type,'EC8A') AS form_type, "
+                      "COALESCE(m.capacity,'citizen') AS capacity FROM captures c JOIN submissions s ON s.id=c.submission_id "
+                      "LEFT JOIN capture_meta m ON m.submission_id=c.submission_id ORDER BY c.id").fetchall()
     done = {(r[0], r[1]) for r in db.execute("SELECT submission_id, file_sha256 FROM ai_form_reads")}
     for r in rows:
         files = json.loads(r["files"])
@@ -161,8 +182,9 @@ def once(d, env=None):
             if not mime_ or not os.path.exists(path_):
                 return None
             data_ = open(path_, "rb").read()
-            rec_ = AI.run(data_, mime_, task, cfg, env, table_checks=False)
-            if cfg.get("read_form_details", True):
+            rec_ = AI.run(data_, mime_, task_for(parties, cap_["form_type"]), cfg, env, table_checks=False)
+            rec_["form_type"] = cap_["form_type"]
+            if cfg.get("read_form_details", True) and cap_["form_type"] == "EC8A":
                 try:
                     rec_["form"] = AI.form_details(cfg, env, data_, mime_, detail_rows)
                 except Exception as e_:
@@ -181,7 +203,7 @@ def once(d, env=None):
                 db.execute("INSERT INTO ai_form_reads(submission_id,file_sha256,election,pu_code,read_at,status,error,cleared,published) VALUES(?,?,?,?,?,?,?,?,0)",
                            (cap["submission_id"], f["sha256"], cap["election"], cap["pu_code"], inv.now(), "failed", str(err)[:300], int(cleared)))
                 db.commit(); n["failed"] += 1; continue
-            ch = checks(rec["values"], parties, rec.get("form"), cap["pu_code"])
+            ch = checks(rec["values"], parties, rec.get("form"), cap["pu_code"] if cap["form_type"] == "EC8A" else None)
             mismatch = identity_mismatch(ch)
             failed = [c for c in ch if c["status"] == "fails" and c["check"] != IDENTITY]
             XC.register(db, d, cap["submission_id"], cap["election"], cap["pu_code"], f["sha256"], path, max_bits, {k: v.get("FIGURE") for k, v in rec["values"].items()})
@@ -207,8 +229,8 @@ def once(d, env=None):
                     else:
                         what = "%s against %s" % tuple(c["values"])
                     AG.publish(db, d, "ai-reader", "fc:%d:%s:%s" % (cap["submission_id"], f["sha256"][:16], c["check"]), "form_check",
-                               "Polling unit %s (%s), result form photographed by a witness (fingerprint %s): check '%s' fails: %s. Machine-read by two independent AI models (%s); "
-                               "not a statement about cause." % (cap["pu_code"], cap["election"], f["sha256"][:16], c["check"], what, models))
+                               "%s: check '%s' fails: %s. Machine-read by two independent AI models (%s); not a statement about cause."
+                               % (describe(cap["form_type"], cap["pu_code"], cap["election"], f["sha256"], cap["capacity"], cap.get("how_seen")), c["check"], what, models))
                 n["published"] += 1
             db.commit()
             n["read"] += 1
