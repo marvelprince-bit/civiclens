@@ -182,10 +182,19 @@ WantedBy=timers.target
 UNIT
 
 echo "== firewall"
-ufw allow OpenSSH >/dev/null
-ufw allow 80/tcp >/dev/null
-ufw allow 443/tcp >/dev/null
-ufw --force enable >/dev/null
+if [ -f /etc/iptables/rules.v4 ] && grep -q "InstanceServices" /etc/iptables/rules.v4; then
+  # Oracle Cloud images: the firewall is iptables saved in rules.v4; Oracle says not to enable ufw there. Open 80 and 443 above the reject rule.
+  for p in 80 443; do
+    iptables -C INPUT -p tcp --dport $p -j ACCEPT 2>/dev/null || iptables -I INPUT 5 -p tcp -m state --state NEW --dport $p -j ACCEPT
+  done
+  netfilter-persistent save >/dev/null 2>&1 || iptables-save > /etc/iptables/rules.v4
+  echo "Oracle Cloud: opened ports 80 and 443 on the server. Also add them to the subnet's security list in the Oracle console."
+else
+  ufw allow OpenSSH >/dev/null
+  ufw allow 80/tcp >/dev/null
+  ufw allow 443/tcp >/dev/null
+  ufw --force enable >/dev/null
+fi
 
 echo "== checks before start"
 echo "selfcheck: $(sudo -u civiclens "$APP/venv/bin/python" "$APP/src/investigator.py" selfcheck | grep -c MISSING) files missing"
