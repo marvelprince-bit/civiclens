@@ -30,7 +30,7 @@ Nothing is published until the AI accuracy test has passed. Every AI finding is 
 1. **Create a server (free: Oracle Cloud Always Free).**
    - Sign up at cloud.oracle.com/free with home region **South Africa Central (Johannesburg)**. The region cannot be changed later. The card is only checked, not charged.
    - Compute, Instances, Create: image Ubuntu 24.04; shape Ampere VM.Standard.A1.Flex with 4 OCPUs and 24 GB (the whole free allowance; never go above it); let Oracle generate the SSH keys and save both files.
-   - If it says "out of capacity", try again later or another availability domain.
+   - If it says "out of capacity" (common on the free tier), open Cloud Shell and run `curl -fsSLO https://raw.githubusercontent.com/marvelprince-bit/civiclens/main/deploy/oci-free-server.sh && bash oci-free-server.sh`. It builds the network, opens ports 80 and 443, makes an SSH key in Cloud Shell, and retries every 3 minutes until Oracle has room. Run it again if Cloud Shell times out.
    - Networking, the instance's subnet, Default Security List: add ingress rules for TCP 80 and 443 from 0.0.0.0/0 (22 is already open). The install opens them on the server itself.
    - For election week, run the load test in section 7 on this server first. If 4 cores are not enough, upgrade the account to pay-as-you-go and give the server 8 cores for that fortnight.
 2. **Optional:** point a domain at the server's IP address (an A record).
