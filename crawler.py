@@ -98,6 +98,10 @@ def norm(url):
     return urllib.parse.urlunparse((p.scheme, p.netloc.lower(), p.path or "/", "", p.query, ""))
 
 
+class HostDown(Exception):
+    pass
+
+
 class Crawler:
     def __init__(self, cfg):
         self.cfg = cfg
@@ -110,6 +114,8 @@ class Crawler:
         self.opener = urllib.request.build_opener(_NoRedirect)
         self.last = 0.0
         self.notes = []  # (kind, text) for the public log
+        self.timeout = float(cfg.get("timeout", 20))
+        self.down = {}   # host -> reason: a host that cannot be reached is skipped for the rest of this run, so one dead site cannot stall the others
 
     def is_context(self, url):
         return urllib.parse.urlparse(url).hostname in self.context
@@ -123,6 +129,9 @@ class Crawler:
     def _raw(self, url, headers=None, max_bytes=25_000_000):
         if not self.allowed(url):
             raise ValueError("not allowed: " + url)
+        host = urllib.parse.urlparse(url).hostname
+        if host in self.down:
+            raise HostDown("%s skipped for this run: %s" % (host, self.down[host]))
         wait = self.delay - (time.time() - self.last)
         if wait > 0:
             time.sleep(wait)
@@ -130,13 +139,18 @@ class Crawler:
         h = {"User-Agent": UA}
         h.update(headers or {})
         try:
-            with self.opener.open(urllib.request.Request(url, headers=h), timeout=60) as r:
+            with self.opener.open(urllib.request.Request(url, headers=h), timeout=self.timeout) as r:
                 data = r.read(max_bytes + 1)
                 if len(data) > max_bytes:
                     raise ValueError("too large")
                 return r.status, dict(r.headers), data
         except urllib.error.HTTPError as e:
             return e.code, dict(e.headers), b""
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+            if not isinstance(e, urllib.error.HTTPError):
+                self.down[host] = type(getattr(e, "reason", e)).__name__
+                self.notes.append(("fetch_failed", "Host could not be reached and is skipped until the next run: %s (%s)" % (host, self.down[host])))
+            raise
 
     def redirect_ok(self, old, new, for_robots=False):
         po, pn = urllib.parse.urlparse(old), urllib.parse.urlparse(new)
