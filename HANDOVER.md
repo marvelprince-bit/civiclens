@@ -43,6 +43,14 @@ Nothing is published until the AI accuracy test has passed. Every AI finding is 
 5. **Check:** `sudo civiclens-status` should show capture, AI reader and agents as active.
 6. **Publish the signing key's fingerprint.** Get it with `python verify_record.py` on a first exported record (it prints "signing key fingerprint ..."). Publish it in at least three places you control that the server does not: a commit in the GitHub repository, a post on the team's social media, and the first page of every tribunal pack. Anyone checking a record runs it with `--key FINGERPRINT`. A signature alone cannot tell them whose key it is.
 
+## 2b. The investigator service (V30)
+
+`civiclens-runner` runs every 10 minutes: crawl public sources, investigate, rebuild the site, sign the history. Sources are in `/var/lib/civiclens/sources.json` under `crawl` (official sites in `allowed_hosts`, news and observers in `context_hosts`). Add a source by adding its host and a seed address, then `sudo systemctl restart civiclens-runner`. The crawler never logs in and follows robots.txt.
+
+Without AI keys it still runs with fixed rules (voter and vote figures). With at least two different AI models configured it reads every kind of figure (budgets, contracts, devices, staff) and can publish verified differences; with one model it keeps differences as leads.
+
+The 72-hour test: start with an empty store, let it run three days with no submissions, then `sudo civiclens-acceptance`. All six checks should pass; check 4 (verified findings published) can honestly fail if no two public documents disagreed in that time.
+
 ## 3. Keys (never in a file in the repository, never in chat)
 
 Open `/etc/civiclens/civiclens.env` as root (`sudo nano /etc/civiclens/civiclens.env`). The install has already put the receipt and signing keys there. Add the AI providers' keys:

@@ -3,7 +3,8 @@
 Read this first when picking the work back up.
 
 ## Code
-- Version V29 on `main` (github.com/marvelprince-bit/civiclens). 620 tests pass, self-check 0 missing.
+- Version V30 on `main`: the autonomous investigator (investigate.py, runner crawls every cycle, intelligence homepage at `/`, capture at `/capture`, `civiclens-acceptance`).
+- Before that, V29 on `main` (github.com/marvelprince-bit/civiclens). 620 tests pass, self-check 0 missing.
 - V29 added: party-agent channel open to every party; collation sheets EC8B to EC8E checked against unit forms, INEC totals and lower sheets (`ag_sheets.py`); EC8A reference set for the accuracy gate (`refset.py`); fix so a passed accuracy test is actually read.
 - Deploy: `deploy/install.sh` handles Oracle Cloud's firewall; `deploy/oci-free-server.sh` retries for a free Oracle Arm server.
 
@@ -16,6 +17,7 @@ Read this first when picking the work back up.
 Azure student subscription allows only: Chile Central, Denmark East, Austria East, Germany West Central, North Central US (B2als_v2 unavailable in Germany West Central).
 
 ## Next steps, in order
+0. Bring the Azure server to V30: run the install line again (safe; keeps keys and evidence). It adds the investigator service.
 1. On the Azure test server: `sudo civiclens-status` (capture, autoread, agents should be active).
 2. Add AI provider keys in `/etc/civiclens/civiclens.env` (never in chat or a file in the repo), then `sudo systemctl restart civiclens-capture civiclens-autoread civiclens-agents`.
 3. Accuracy test on real EC8A forms: `refset.py select`, two people transcribe, `refset.py reconcile`, `refset.py benchmark ... --workspace /var/lib/civiclens` (HANDOVER section 4).

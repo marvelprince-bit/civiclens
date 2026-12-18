@@ -530,7 +530,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urllib.parse.urlparse(self.path).path
-        if path in ("/", "/index.html"):
+        if path == "/" or (path == "/index.html" and not site_file(self.server.d, "index.html")):
+            import home
+            self.send(200, home.home_page(self.server.d).encode(), "text/html; charset=utf-8")
+            return
+        if path in ("/capture", "/capture/"):
             name = "index.html"
         elif path in ("/check", "/check.html"):
             name = "check.html"
@@ -566,6 +570,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send(200, open(f, "rb").read(), PUBLIC_TYPES[os.path.splitext(f)[1]], {"Cache-Control": "no-cache"})
             return
         else:
+            f = site_file(self.server.d, path.lstrip("/"))
+            if f:
+                self.send(200, open(f, "rb").read(), SITE_TYPES[os.path.splitext(f)[1]], {"Cache-Control": "no-cache"})
+                return
             self.send(404, {"error": "not found"})
             return
         p = os.path.join(STATIC, name)
@@ -651,6 +659,22 @@ def public_file(d, rel):
     base = os.path.realpath(os.path.join(d, "public"))
     f = os.path.realpath(os.path.join(base, rel))
     if not f.startswith(base + os.sep) or os.path.splitext(f)[1] not in PUBLIC_TYPES or not os.path.isfile(f):
+        return None
+    return f
+
+
+SITE_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json",
+              ".csv": "text/csv; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".txt": "text/plain; charset=utf-8", ".xml": "application/atom+xml", ".ics": "text/calendar"}
+
+
+def site_file(d, rel):
+    """A page of the public website the investigator rebuilds each cycle (DIR/site). Same rules as public_file: no hidden files, nothing outside."""
+    rel = urllib.parse.unquote(rel)
+    if not rel or "\\" in rel or any(p in ("", ".", "..") or p.startswith(".") for p in rel.split("/")):
+        return None
+    base = os.path.realpath(os.path.join(d, "site"))
+    f = os.path.realpath(os.path.join(base, rel))
+    if not f.startswith(base + os.sep) or os.path.splitext(f)[1] not in SITE_TYPES or not os.path.isfile(f):
         return None
     return f
 

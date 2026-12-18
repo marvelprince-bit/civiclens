@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# The 72-hour test: does CivicLens find, collect, investigate and publish on its own? Usage: sudo civiclens-acceptance [HOURS]
+APP=/opt/civiclens; DATA=/var/lib/civiclens
+sudo -u civiclens "$APP/venv/bin/python" "$APP/src/acceptance.py" "$DATA" --hours "${1:-72}"

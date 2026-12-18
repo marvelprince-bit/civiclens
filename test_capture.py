@@ -45,8 +45,11 @@ class T(unittest.TestCase):
         return self.req("/api/submit", json.dumps(m).encode(), {"Content-Type": "application/json"})
 
     def test_page_and_assets_with_strict_headers(self):
-        s, b, h = self.req("/")
+        s, b, h = self.req("/capture")
         self.assertEqual(s, 200); self.assertIn(b"Never photograph a marked ballot", b)
+        s2, b2, _ = self.req("/")
+        self.assertEqual(s2, 200); self.assertIn(b"Live investigations", b2); self.assertIn(b"/capture", b2)
+        self.assertEqual(self.req("/../../etc/passwd")[0], 404)
         self.assertIn("script-src 'self'", h["Content-Security-Policy"]); self.assertNotIn("unsafe-eval", h["Content-Security-Policy"])
         for p in ("/capture.js", "/queue.js", "/sw.js", "/manifest.webmanifest"):
             self.assertEqual(self.req(p)[0], 200)
