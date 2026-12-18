@@ -198,11 +198,12 @@ fi
 
 echo "== checks before start"
 echo "selfcheck: $(sudo -u civiclens "$APP/venv/bin/python" "$APP/src/investigator.py" selfcheck | grep -c MISSING) files missing"
-( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_agents test_rla test_tabulate test_forensics test_record test_sheets test_refset 2>&1 | tail -1 )
+( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_agents test_rla test_tabulate test_forensics test_record test_sheets test_refset test_investigate test_home 2>&1 | tail -1 )
 
 systemctl daemon-reload
 systemctl enable --now civiclens-capture civiclens-autoread civiclens-agents civiclens-backup.timer
 systemctl restart caddy
+bash "$APP/src/deploy/refresh.sh"
 sleep 3
 systemctl is-active --quiet civiclens-capture && echo "capture server: running" || { echo "capture server failed:"; journalctl -u civiclens-capture -n 30 --no-pager; exit 1; }
 

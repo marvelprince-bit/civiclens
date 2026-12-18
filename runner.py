@@ -62,7 +62,16 @@ def cycle(d, now=None):
     log, started = [], now or inv.now()
     have_ai = bool((conf.get("reader") or {}).get("providers") or (conf.get("reader") or {}).get("backend"))
 
-    _stage("collect", lambda: (lambda s, n, f: s)(*inv.run_once(d, rc.get("phase", "election"), bool(rc.get("online", True)))), log)
+    phase = rc.get("phase", "election")
+    if phase == "auto":                                   # by the calendar: before, during and after the 2027 general elections
+        today = (started or inv.now())[:10]
+        phase = "before" if today < "2027-01-16" else ("election" if today <= "2027-02-28" else "after")
+    if (conf.get("crawl") or {}).get("seeds") and rc.get("online", True):
+        import crawler
+        _stage("discover and collect (crawler)", lambda: (lambda s: {k: (len(v) if isinstance(v, list) else v) for k, v in s.items() if k != "errors"})(crawler.crawl(d)), log)
+    else:
+        _skip("discover and collect (crawler)", "no crawl.seeds in settings or runner.online is false", log)
+    _stage("collect", lambda: (lambda s, n, f: s)(*inv.run_once(d, phase, bool(rc.get("online", True)))), log)
 
     import irev
     sd = rc.get("saved_dirs") or []
@@ -97,6 +106,8 @@ def cycle(d, now=None):
     else:
         _skip("DeepDiscovery", "no AI provider configured", log)
         _skip("find names in saved reports", "no AI provider configured", log)
+    import investigate
+    _stage("investigate (understand, connect, investigate, challenge, verify, publish, remember)", lambda: investigate.run(d), log)
     import ocds
     _stage("import procurement records found in the archive", lambda: ocds.scan(d), log)
     _stage("check procurement records", lambda: ocds.check(d), log)

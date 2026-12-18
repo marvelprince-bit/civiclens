@@ -9,12 +9,11 @@ NEW="$(git -C "$SRC" rev-parse "origin/$BRANCH")"
 [ "$OLD" = "$NEW" ] && { echo "Already up to date ($OLD)."; exit 0; }
 git -C "$SRC" reset -q --hard "$NEW"
 "$APP/venv/bin/pip" install -q cryptography pillow numpy
-rollback() { echo "FAILED: rolling back to $OLD"; git -C "$SRC" reset -q --hard "$OLD"; systemctl restart civiclens-capture; systemctl restart civiclens-autoread civiclens-agents 2>/dev/null || true; exit 1; }
-( cd "$SRC" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_agents test_rla test_tabulate test_forensics test_record test_sheets test_refset >/tmp/civiclens-update-tests.log 2>&1 ) || { tail -20 /tmp/civiclens-update-tests.log; rollback; }
-install -m 755 "$SRC/deploy/civiclens-update" /usr/local/bin/civiclens-update
-install -m 755 "$SRC/deploy/civiclens-status" /usr/local/bin/civiclens-status
-install -m 755 "$SRC/deploy/civiclens-backup" /usr/local/bin/civiclens-backup
-systemctl restart civiclens-capture; systemctl restart civiclens-autoread civiclens-agents 2>/dev/null || true; sleep 3
+rollback() { echo "FAILED: rolling back to $OLD"; git -C "$SRC" reset -q --hard "$OLD"; systemctl restart civiclens-capture; systemctl restart civiclens-autoread civiclens-agents civiclens-runner 2>/dev/null || true; exit 1; }
+( cd "$SRC" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_agents test_rla test_tabulate test_forensics test_record test_sheets test_refset test_investigate test_home >/tmp/civiclens-update-tests.log 2>&1 ) || { tail -20 /tmp/civiclens-update-tests.log; rollback; }
+systemctl restart civiclens-capture; systemctl restart civiclens-autoread civiclens-agents 2>/dev/null || true
+bash "$SRC/deploy/refresh.sh" || rollback
+sleep 3
 curl -fsS http://127.0.0.1:8090/healthz >/dev/null || rollback
 echo "Updated $OLD -> $NEW"
 git -C "$SRC" log --oneline "$OLD..$NEW" | head -20

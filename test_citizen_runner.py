@@ -78,6 +78,13 @@ class Defects(Base):
 
 
 class Runner(Base):
+    def setUp(self):
+        super().setUp()
+        import crawler                      # tests never reach the internet: the crawl stage gets a stub
+        orig = crawler.crawl
+        crawler.crawl = lambda d: {"fetched": 0, "unchanged": 0, "still_queued": 0, "new": [], "changed": [], "errors": []}
+        self.addCleanup(setattr, crawler, "crawl", orig)
+
     def test_a_cycle_runs_every_stage_skips_what_is_not_configured_and_survives_a_failure(self):
         import disc
         orig = disc.refresh

@@ -1,0 +1,19 @@
+{
+ "_note": "Added to /var/lib/civiclens/sources.json by install.sh: missing keys are added and lists are extended; nothing already there is changed or removed.",
+ "runner": {"phase": "auto", "online": true},
+ "investigate": {"docs_per_pass": 40, "min_subject_overlap": 0.6, "rounding_tolerance": 0.005, "publish": true},
+ "crawl": {
+  "seeds": ["https://inecnigeria.org/", "https://www.budgetoffice.gov.ng/", "https://www.bpp.gov.ng/", "https://nocopo.bpp.gov.ng/", "https://oaugf.gov.ng/", "https://nass.gov.ng/", "https://opentreasury.gov.ng/"],
+  "allowed_hosts": ["inecnigeria.org", "www.inecnigeria.org", "budgetoffice.gov.ng", "www.budgetoffice.gov.ng", "bpp.gov.ng", "www.bpp.gov.ng", "nocopo.bpp.gov.ng",
+                    "oaugf.gov.ng", "www.oaugf.gov.ng", "nass.gov.ng", "www.nass.gov.ng", "opentreasury.gov.ng", "www.opentreasury.gov.ng"],
+  "max_pages": 300, "max_depth": 3, "delay": 3, "recheck_hours": 6, "retry_hours": 24,
+  "context_seeds": ["https://www.premiumtimesng.com/", "https://punchng.com/", "https://guardian.ng/", "https://www.thecable.ng/", "https://www.channelstv.com/", "https://dailytrust.com/",
+                    "https://www.vanguardngr.com/", "https://www.thisdaylive.com/", "https://yiaga.org/", "https://placng.org/", "https://situationroomng.org/", "https://www.cddwestafrica.org/"],
+  "context_hosts": ["premiumtimesng.com", "www.premiumtimesng.com", "punchng.com", "guardian.ng", "thecable.ng", "www.thecable.ng", "channelstv.com", "www.channelstv.com",
+                    "dailytrust.com", "vanguardngr.com", "www.vanguardngr.com", "thisdaylive.com", "www.thisdaylive.com", "yiaga.org", "www.yiaga.org", "placng.org", "www.placng.org",
+                    "situationroomng.org", "www.situationroomng.org", "cddwestafrica.org", "www.cddwestafrica.org"],
+  "context_max_pages": 200, "context_depth": 1
+ },
+ "triage": {"enabled": true, "keep_threshold": 6, "keep_all": false, "trusted_hosts": []},
+ "site": {"title": "CivicLens", "tagline": "An autonomous investigator of Nigerian public election records: it finds, keeps, compares and checks documents, and shows its work."}
+}
