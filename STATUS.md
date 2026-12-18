@@ -28,3 +28,11 @@ Azure student subscription allows only: Chile Central, Denmark East, Austria Eas
 - Launch kit (explainer, press email, outreach emails by group, witness video script, contact tracker).
 - e-EC8A ingestion once INEC publishes the format.
 - International Office email (drafted earlier; check the "modest time" line before sending).
+
+
+## 2026-12-17 (evening)
+- Azure test server: crawler fixed (3ca7b1f). Cause: sitemap step for all 19 hosts ran before any page, a shared 3 s delay, and slow servers trickling data. Now: per-host delay, 90 s whole-transfer cap, sitemaps only for official hosts once a day, 8-minute pass limit that resumes next cycle. Result: 62 documents archived in the first 5 minutes (was 0).
+- Runner lock fix deployed (e12928c).
+- V31 plan written (V31_PLAN.md): early warning on announced claims (Enugu Air case), paid API connector slots (owner approves each service and cap before any spend).
+- Still needed from the owner: two AI provider keys in /etc/civiclens/civiclens.env (typed on the server, never in chat). Without them the investigator only reads figures by fixed rules.
+- Oracle retry script still looping in Cloud Shell.
