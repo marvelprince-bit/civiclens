@@ -36,3 +36,12 @@ Azure student subscription allows only: Chile Central, Denmark East, Austria Eas
 - V31 plan written (V31_PLAN.md): early warning on announced claims (Enugu Air case), paid API connector slots (owner approves each service and cap before any spend).
 - Still needed from the owner: two AI provider keys in /etc/civiclens/civiclens.env (typed on the server, never in chat). Without them the investigator only reads figures by fixed rules.
 - Oracle retry script still looping in Cloud Shell.
+
+## Free AI providers (configured 2026-12-17)
+Settings ship with three free-plan providers. Each is skipped until its key is in /etc/civiclens/civiclens.env (typed on the server, never in chat):
+- GEMINI_API_KEY: Google AI Studio (aistudio.google.com), model gemini-flash-latest. Investigation extractor and reader 1.
+- MISTRAL_API_KEY: Mistral console (console.mistral.ai), free plan, model mistral-medium-latest. Investigation checker and reader 2. Phone check at sign-up.
+- GROQ_API_KEY: Groq console (console.groq.com), model qwen/qwen3.6-27b. Arbiter and independent confirmer.
+Free plans may use what is sent to improve the provider's models. Only public documents and INEC's published forms are sent; witness photos are never sent (send_capture_photos_to_ai stays false). In the Mistral console, turn off data sharing under Privacy.
+Rate limits: a 429 now postpones the document or case to the next pass (it is never downgraded). docs_per_pass is 10.
+After adding keys: sudo systemctl restart civiclens-runner civiclens-agents civiclens-ai-reader (or reboot).

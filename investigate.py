@@ -208,8 +208,16 @@ def object_path(d, sha, ext=None, source_id=None):
     return None, None
 
 
+TRANSIENT = ("HTTP 429", "HTTP 500", "HTTP 502", "HTTP 503", "HTTP 504", "HTTP 529", "TimeoutError", "URLError", "timeout", "ConnectionResetError", "RemoteDisconnected")
+
+
+def transient(e):
+    """A rate limit or outage (normal on free plans): the work is left for the next pass instead of being decided without the model."""
+    return any(t in str(e) or t == type(e).__name__ for t in TRANSIENT)
+
+
 def understand(db, d, env, limit, provs):
-    n = {"docs_read": 0, "claims_kept": 0, "claims_refused": 0}
+    n = {"docs_read": 0, "claims_kept": 0, "claims_refused": 0, "ai_deferred": ""}
     for doc in pending_docs(db, d, limit):
         p, ext = object_path(d, doc["sha256"], doc["ext"], doc["source_id"])
         host = (re.match(r"https?://([^/]+)", doc["url"] or "") or [None, ""])[1]
@@ -225,6 +233,9 @@ def understand(db, d, env, limit, provs):
             try:
                 raw, method = ai_claims(provs[0], text), "ai:" + provs[0].model
             except Exception as e:
+                if transient(e):
+                    n["ai_deferred"] = "%s unavailable (%s): remaining documents wait for the next pass" % (provs[0].model, str(e)[:60])
+                    break
                 err = "AI extraction failed (%s); fixed rules used" % str(e)[:120]
         if raw is None:
             raw = rule_claims(text)
@@ -387,6 +398,9 @@ def advance(db, d, env, c, provs):
                 t, _, _ = checker.call(None, None, SAME_PROMPT % (a["quote"], a["host"] or "document A", b["quote"], b["host"] or "document B"), max_tokens=800)
                 ai = parse_json(t)
             except Exception as e:
+                if transient(e):
+                    n["checker_deferred"] = n.get("checker_deferred", 0) + 1
+                    continue                              # case stays open; checked again next pass
                 ai = {"error": str(e)[:120]}
         step(db, r["id"], "challenge", "challenged", "Ordinary explanations tested by the engine: %s." % ("; ".join(reasons) or "none of the tested ones applies"),
              {"engine": reasons, "ai_text_by": checker.model if checker else None, "ai": ai})

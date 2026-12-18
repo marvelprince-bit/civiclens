@@ -159,3 +159,38 @@ class Helpers(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FreePlanLimits(Base):
+    def limited(self, p):
+        raise RuntimeError("HTTP 429")
+
+    def test_rate_limited_extractor_leaves_documents_for_the_next_pass(self):
+        self.add("inecnigeria.org", [S1], [C(S1, 355000000000)])
+        IV.providers = lambda d, env: [Fake("extractor-model", self.limited)]
+        out = IV.run(self.d, env={})
+        self.assertEqual(out["docs_read"], 0)
+        self.assertIn("next pass", out["ai_deferred"])
+        out = self.run_iv()
+        self.assertEqual(out["docs_read"], 1)
+        self.assertEqual(out["claims_kept"], 1)
+
+    def test_rate_limited_checker_keeps_the_case_open_instead_of_downgrading_it(self):
+        self.add("inecnigeria.org", [S1, "Other text."], [C(S1, 355000000000)])
+        self.add("budgetoffice.gov.ng", [S2], [C(S2, 318000000000, kind="release")])
+        IV.providers = lambda d, env: [Fake("extractor-model", self.ext_fn), Fake("checker-model", self.limited)]
+        out = IV.run(self.d, env={})
+        self.assertEqual(out["published"], 0)
+        self.assertEqual(out["held"], 0)
+        self.assertEqual(out.get("checker_deferred"), 1)
+        out = self.run_iv()
+        self.assertEqual(out["published"], 1, out)
+
+    def test_server_defaults_name_free_providers_by_env_var_only(self):
+        j = json.load(open(os.path.join(os.path.dirname(os.path.abspath(IV.__file__)), "deploy", "server_defaults.json")))
+        ps = [j["investigate"]["extractor"], j["investigate"]["checker"]] + j["ai_reader"]["readers"] + [j["ai_reader"]["arbiter"]]
+        for p in ps:
+            self.assertRegex(p["key_env"], r"^[A-Z_]+_API_KEY$")
+            self.assertTrue(p["url"].startswith("https://"))
+        self.assertNotEqual(j["investigate"]["extractor"]["model"], j["investigate"]["checker"]["model"])
+        self.assertEqual(len({p["model"] for p in j["ai_reader"]["readers"] + [j["ai_reader"]["arbiter"]]}), 3)
