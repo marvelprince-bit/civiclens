@@ -110,8 +110,10 @@ class Runner(Base):
             self.assertFalse(sc.get("skipped"))
         finally:
             del os.environ["CIVICLENS_SIGNING_KEY"]
-        open(os.path.join(self.d, RN.LOCK), "w").write("1")
+        open(os.path.join(self.d, RN.LOCK), "w").write(str(os.getpid()))          # a live process holds the lock
         self.assertIn("skipped", RN.once(self.d))
+        open(os.path.join(self.d, RN.LOCK), "w").write("999999999")                # left behind by a process that is gone
+        self.assertNotIn("skipped", RN.once(self.d))
 
 class CitizenV13(Citizen):
     def test_partial_photo_is_not_a_full_match(self):

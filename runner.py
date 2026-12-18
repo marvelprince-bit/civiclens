@@ -152,7 +152,15 @@ def _lock(d):
     try:
         fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     except FileExistsError:
-        return False
+        try:                                   # a lock left by a process that no longer exists (a restart or crash) is removed, then taken
+            pid = int(open(p).read().strip() or 0)
+            os.kill(pid, 0)
+            return False
+        except ProcessLookupError:
+            os.remove(p)
+            return _lock(d)
+        except (ValueError, PermissionError, OSError):
+            return False
     with os.fdopen(fd, "w") as fh:
         fh.write(str(os.getpid()))
     return True
