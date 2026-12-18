@@ -1,0 +1,539 @@
+#!/usr/bin/env python3
+"""CivicLens investigator: the autonomous investigation loop. It runs every cycle whether or not anyone has sent anything.
+
+    python investigate.py run DIR [--docs 40]      one pass: understand, connect, investigate, challenge, verify, publish, remember
+    python investigate.py show DIR                  the cases, newest first
+
+What one pass does, in order
+  1. Understand   Every newly archived public document (crawler versions and kept news or observer pages) is read once. Measurable statements are taken out:
+                  who said it, about what, which quantity, the number, the unit, the period, and the exact sentence. With AI keys configured, a model lists them;
+                  without keys, fixed rules do (investigator.extract_claims). A statement is kept only if its sentence is printed in the document word for
+                  word and its number is printed in that sentence. So nothing can come from a model's invention.
+  2. Connect      Statements about the same quantity (same metric and unit, similar subject words) from different documents are compared by the engine.
+                  Equal figures strengthen each other. Different figures open a case. A promise or plan with no later document about delivery opens a
+                  "missing evidence" case.
+  3. Investigate  Every open case writes search questions (terms) that steer what the crawler fetches first (crawl.extra_questions_file). The crawler still
+                  follows its allowlist and robots.txt; questions only change the order.
+  4. Challenge    For each difference the engine lists ordinary explanations it can test (different periods, units, rounding, an earlier and a later version
+                  of the same page). If a second AI model is configured, it is asked for further ordinary reasons; its words are kept, labelled as AI text.
+  5. Verify       Before anything is published, the engine re-opens both archived files, checks their SHA-256, finds both sentences and both numbers again, and
+                  recomputes the difference. If a second AI model is configured it must confirm that the two sentences describe the same quantity for the same
+                  period. Without that confirmation, or with periods that differ or are unknown, the case stays a lead and is not published.
+  6. Publish      A verified difference is published as two documents that differ, with both sentences' sources, archive fingerprints and the arithmetic, and the
+                  words "not a statement about cause". No intent, no accusation (agents.publish refuses banned words).
+  7. Remember     Every step is written once and never edited. When a later document touches an existing case, the case is re-examined; when figures that
+                  differed later agree, that is published as an update. Questions that cannot yet be answered stay open and listed.
+Public files: public/investigations.json (every case, its steps and evidence), public/intelligence_activity.json (counts), and the crawl questions file.
+Settings ("investigate" in sources.json, all optional): extractor (provider), checker (provider, a different model), docs_per_pass 40, min_subject_overlap 0.6,
+rounding_tolerance 0.005, publish true.
+"""
+import argparse
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+import time
+
+import investigator as inv
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS iv_docs(sha256 TEXT PRIMARY KEY, source_id TEXT, url TEXT, host TEXT, title TEXT, ext TEXT, at TEXT, status TEXT, claims INTEGER, method TEXT, error TEXT);
+CREATE TABLE IF NOT EXISTS iv_claims(id INTEGER PRIMARY KEY AUTOINCREMENT, sha256 TEXT, url TEXT, host TEXT, doc_date TEXT, at TEXT, actor TEXT, subject TEXT, metric TEXT,
+  value REAL, unit TEXT, period TEXT, kind TEXT, quote TEXT, method TEXT, UNIQUE(sha256, subject, metric, value, quote));
+CREATE TABLE IF NOT EXISTS iv_cases(id TEXT PRIMARY KEY, opened_at TEXT, origin TEXT, question TEXT, subject TEXT, metric TEXT, unit TEXT, period TEXT, claim_a INTEGER, claim_b INTEGER);
+CREATE TABLE IF NOT EXISTS iv_steps(id INTEGER PRIMARY KEY AUTOINCREMENT, case_id TEXT, at TEXT, step TEXT, status TEXT, text TEXT, data TEXT);
+"""
+WRITE_ONCE = ("iv_claims", "iv_cases", "iv_steps")
+STEPS = ("understand", "connect", "investigate", "challenge", "verify", "publish", "remember")
+METRICS = ("registered_voters", "collected_pvcs", "uncollected_pvcs", "polling_units", "accredited_voters", "votes_cast", "valid_votes", "rejected_votes",
+           "party_votes", "devices", "staff", "budget_amount", "amount_released", "amount_spent", "contract_value", "contracts_awarded", "count", "percentage", "date_deadline", "other")
+KINDS = ("promise", "plan", "announcement", "budget", "award", "release", "spend", "delivery", "count", "result", "statement")
+FORWARD = ("promise", "plan", "announcement", "budget")
+BACKWARD = ("delivery", "spend", "release", "award", "count", "result")
+STOP = set("the a an of for to in on and or by at from with as is was were be been will shall would its their this that these those into over under per about than".split())
+EXTRACT_PROMPT = """You read a public document about Nigerian elections, electoral bodies or public money related to elections.
+List every MEASURABLE statement: a number tied to a quantity (voters, cards, polling units, devices, staff, money, contracts, votes, dates).
+Answer with JSON only: {"claims": [{"actor": "who says or does it", "subject": "what the number is about, short and specific, e.g. 'INEC 2027 general election budget'",
+"metric": one of %s, "value": the number as printed (digits only, no commas), "unit": "naira" or "people" or "units" or "percent" or another short word,
+"period": "the year or date range the number refers to, or empty", "kind": one of %s, "quote": "the single sentence that contains the number, copied exactly"}]}
+Rules: copy the quote character for character from the document. Do not calculate, convert or round. Do not add statements that are not printed. If none, {"claims": []}.
+DOCUMENT:
+"""
+SAME_PROMPT = """Two sentences from two public documents. Do they state the SAME quantity, about the SAME thing, for the SAME period (so that their numbers should be equal)?
+Answer JSON only: {"same": true or false, "reason": "one short sentence", "ordinary_explanations": ["ordinary reasons the numbers could differ, e.g. different date, definition, revision, rounding"]}
+A: "%s" (from %s)
+B: "%s" (from %s)"""
+
+
+def now():
+    return inv.now()
+
+
+def open_db(d):
+    import agents as A
+    db = A.open_db(d)
+    db.executescript(SCHEMA)
+    for t in WRITE_ONCE:
+        db.executescript("CREATE TRIGGER IF NOT EXISTS %s_no_update BEFORE UPDATE ON %s BEGIN SELECT RAISE(ABORT,'%s is write-once'); END;"
+                         "CREATE TRIGGER IF NOT EXISTS %s_no_delete BEFORE DELETE ON %s BEGIN SELECT RAISE(ABORT,'%s is write-once'); END;" % (t, t, t, t, t, t))
+    return db
+
+
+def cfg(d):
+    try:
+        return inv.load_config(d).get("investigate") or {}
+    except OSError:
+        return {}
+
+
+def norm_space(s):
+    return " ".join(html.unescape(s or "").split())
+
+
+def doc_text(ext, data, path):
+    import triage
+    return norm_space(triage.page_text(ext, data, path, limit=120000))
+
+
+def number_printed(value, sentence):
+    """The number appears in the sentence as printed: with or without thousands separators, with an optional decimal part."""
+    v = float(value)
+    whole = int(v) if v == int(v) else None
+    for m in re.finditer(r"(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\d,])", sentence):
+        x = float(m.group(1).replace(",", "") + ("." + m.group(2) if m.group(2) else ""))
+        if abs(x - v) < 1e-9 or (whole is not None and m.group(2) and set(m.group(2)) == {"0"} and int(x) == whole):
+            return True
+    return False
+
+
+def words(s):
+    return {w for w in re.findall(r"[a-z0-9]+", (s or "").lower()) if w not in STOP and len(w) > 1}
+
+
+def overlap(a, b):
+    A, B = words(a), words(b)
+    return len(A & B) / max(1, len(A | B))
+
+
+def years(s):
+    return set(re.findall(r"\b(19\d\d|20\d\d)\b", s or ""))
+
+
+# ---------------------------------------------------------------- 1. understand
+def providers(d, env):
+    import providers as PV
+    c = cfg(d)
+    conf = inv.load_config(d)
+    pool = [c.get("extractor"), c.get("checker")] + list((conf.get("ai_reader") or {}).get("readers") or []) + [(conf.get("ai_reader") or {}).get("arbiter")] + list((conf.get("ai_reader") or {}).get("rereaders") or [])
+    out, seen = [], set()
+    for p in pool:
+        if p and p.get("model") and (p.get("name"), p.get("model")) not in seen and (not p.get("key_env") or env.get(p["key_env"])):
+            seen.add((p.get("name"), p.get("model")))
+            out.append(PV.Provider(p, env))
+    return out
+
+
+def parse_json(text):
+    m = re.search(r"\{.*\}", text or "", re.S)
+    return json.loads(m.group(0)) if m else None
+
+
+def ai_claims(prov, text):
+    t, _, _ = prov.call(None, None, EXTRACT_PROMPT % (", ".join(METRICS), ", ".join(KINDS)) + text[:60000], max_tokens=4000)
+    j = parse_json(t) or {}
+    return j.get("claims") or []
+
+
+RULE_METRIC = {"registered": "registered_voters", "pvc_collected": "collected_pvcs", "pvc_uncollected": "uncollected_pvcs", "accredited": "accredited_voters",
+               "votes_cast": "votes_cast", "valid_votes": "valid_votes", "rejected_votes": "rejected_votes"}
+
+
+def rule_claims(text):
+    """Without AI: the fixed-rule extractor (metric phrase directly before the number). The subject is the metric plus the years in the sentence."""
+    out = []
+    for c in inv.extract_claims(text):
+        if c.get("confidence") != "high":
+            continue
+        q = c["excerpt"]
+        m = RULE_METRIC.get(c["metric"], "other")
+        out.append({"actor": "", "subject": (inv.LABEL.get(c["metric"], c["metric"]) + " " + " ".join(sorted(years(q)))).strip(), "metric": m, "value": c["value"], "unit": "people",
+                    "period": " ".join(sorted(years(q))), "kind": "statement", "quote": q})
+    return out
+
+
+def keep_claim(c, text):
+    """Returns the cleaned claim, or None if its sentence or number is not printed in the document."""
+    try:
+        v = float(str(c.get("value")).replace(",", ""))
+    except (TypeError, ValueError):
+        return None
+    q = norm_space(c.get("quote"))
+    if len(q) < 12 or q not in text or not number_printed(v, q):
+        return None
+    m = c.get("metric") if c.get("metric") in METRICS else "other"
+    k = c.get("kind") if c.get("kind") in KINDS else "statement"
+    return {"actor": norm_space(c.get("actor"))[:120], "subject": norm_space(c.get("subject"))[:200] or m.replace("_", " "), "metric": m, "value": v,
+            "unit": norm_space(c.get("unit"))[:30].lower(), "period": norm_space(c.get("period"))[:40], "kind": k, "quote": q[:600]}
+
+
+def pending_docs(db, d, limit):
+    rows = []
+    for r in db.execute("SELECT v.source_id, v.sha256, v.ext, v.first_seen, s.url, s.title FROM versions v LEFT JOIN sources s ON s.id=v.source_id ORDER BY v.first_seen"):
+        rows.append((r[1], r[0], r[4], r[5], r[2], r[3]))
+    try:
+        for r in db.execute("SELECT url, sha256, title, decided_at FROM triage WHERE decision='keep' ORDER BY decided_at"):
+            rows.append((r[1], None, r[0], r[2], None, r[3]))
+    except Exception:
+        pass
+    done = {r[0] for r in db.execute("SELECT sha256 FROM iv_docs")}
+    out, seen = [], set()
+    for sha, sid, url, title, ext, first in rows:
+        if sha and sha not in done and sha not in seen:
+            seen.add(sha)
+            out.append({"sha256": sha, "source_id": sid, "url": url or "", "title": title or "", "ext": ext, "date": first or ""})
+    return out[:limit]
+
+
+def object_path(d, sha, ext=None, source_id=None):
+    od = os.path.join(d, "archive", "objects")
+    for e in ([ext] if ext else []) + [".html", ".htm", ".pdf", ".txt", ".json", ".csv"]:
+        if e and os.path.exists(os.path.join(od, sha + e)):
+            return os.path.join(od, sha + e), e
+    if source_id:                                   # a registered source kept as archive/<id>.<ext>: used only if its bytes still have this fingerprint
+        p = inv.find_local(d, source_id)
+        if p and hashlib.sha256(open(p, "rb").read()).hexdigest() == sha:
+            return p, os.path.splitext(p)[1]
+    return None, None
+
+
+def understand(db, d, env, limit, provs):
+    n = {"docs_read": 0, "claims_kept": 0, "claims_refused": 0}
+    for doc in pending_docs(db, d, limit):
+        p, ext = object_path(d, doc["sha256"], doc["ext"], doc["source_id"])
+        host = (re.match(r"https?://([^/]+)", doc["url"] or "") or [None, ""])[1]
+        if not p:
+            db.execute("INSERT OR IGNORE INTO iv_docs VALUES(?,?,?,?,?,?,?,?,?,?,?)", (doc["sha256"], doc["source_id"], doc["url"], host, doc["title"], ext, now(), "missing", 0, None, "archived copy not found"))
+            continue
+        text = doc_text(ext, open(p, "rb").read(), p)
+        if len(text) < 40:
+            db.execute("INSERT OR IGNORE INTO iv_docs VALUES(?,?,?,?,?,?,?,?,?,?,?)", (doc["sha256"], doc["source_id"], doc["url"], host, doc["title"], ext, now(), "no_text", 0, None, "no readable text (a scan needs OCR)"))
+            continue
+        method, raw, err = "rules", None, None
+        if provs:
+            try:
+                raw, method = ai_claims(provs[0], text), "ai:" + provs[0].model
+            except Exception as e:
+                err = "AI extraction failed (%s); fixed rules used" % str(e)[:120]
+        if raw is None:
+            raw = rule_claims(text)
+        kept = 0
+        for c in raw:
+            k = keep_claim(c, text)
+            if not k:
+                n["claims_refused"] += 1
+                continue
+            db.execute("INSERT OR IGNORE INTO iv_claims(sha256,url,host,doc_date,at,actor,subject,metric,value,unit,period,kind,quote,method) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                       (doc["sha256"], doc["url"], host, doc["date"], now(), k["actor"], k["subject"], k["metric"], k["value"], k["unit"], k["period"], k["kind"], k["quote"], method))
+            kept += 1
+        db.execute("INSERT OR IGNORE INTO iv_docs VALUES(?,?,?,?,?,?,?,?,?,?,?)", (doc["sha256"], doc["source_id"], doc["url"], host, doc["title"], ext, now(), "read", kept, method, err))
+        n["docs_read"] += 1
+        n["claims_kept"] += kept
+    return n
+
+
+# ---------------------------------------------------------------- 2. connect
+def step(db, case, name, status, text, data=None):
+    db.execute("INSERT INTO iv_steps(case_id,at,step,status,text,data) VALUES(?,?,?,?,?,?)", (case, now(), name, status, text, json.dumps(data or {}, default=str)))
+
+
+def status_of(db, case):
+    r = db.execute("SELECT status FROM iv_steps WHERE case_id=? ORDER BY id DESC LIMIT 1", (case,)).fetchone()
+    return r[0] if r else None
+
+
+def same_quantity(a, b, tol):
+    return a["metric"] == b["metric"] and (a["unit"] or "") == (b["unit"] or "") and overlap(a["subject"], b["subject"]) >= tol
+
+
+def fmtv(v):
+    return "{:,}".format(int(v)) if float(v) == int(v) else "{:,}".format(v)
+
+
+def buckets(claims):
+    out = {}
+    for c in claims:
+        out.setdefault((c["metric"], c["unit"] or ""), []).append(c)
+    return out
+
+
+def connect(db, d, c):
+    """Compares every new statement with every statement on the same quantity. Only pairs involving a statement not compared before are looked at."""
+    tol = float(c.get("min_subject_overlap", 0.6))
+    claims = [dict(r) for r in db.execute("SELECT * FROM iv_claims WHERE metric != 'other' ORDER BY id")]
+    sp = os.path.join(d, "investigate_state.json")
+    try:
+        last = json.load(open(sp)).get("compared_up_to", 0)
+    except Exception:
+        last = 0
+    n = {"compared": 0, "agree": 0, "cases_opened": 0, "missing_evidence_opened": 0}
+    groups = buckets(claims)
+    for group in groups.values():
+        for i, a in enumerate(group):
+            for b in group[i + 1:]:
+                if max(a["id"], b["id"]) <= last or a["sha256"] == b["sha256"] or overlap(a["subject"], b["subject"]) < tol:
+                    continue
+                n["compared"] += 1
+                if a["value"] == b["value"]:
+                    n["agree"] += 1
+                    continue
+                cid = "diff:" + hashlib.sha256(("%d|%d" % (min(a["id"], b["id"]), max(a["id"], b["id"]))).encode()).hexdigest()[:16]
+                if db.execute("SELECT 1 FROM iv_cases WHERE id=?", (cid,)).fetchone():
+                    continue
+                q = "Two public documents give different figures for %s (%s): %s and %s. Why?" % (a["subject"], a["metric"].replace("_", " "), fmtv(a["value"]), fmtv(b["value"]))
+                db.execute("INSERT INTO iv_cases VALUES(?,?,?,?,?,?,?,?,?,?)", (cid, now(), "documents_differ", q, a["subject"], a["metric"], a["unit"], a["period"] or b["period"], a["id"], b["id"]))
+                step(db, cid, "connect", "open", "Engine compared %s (%s) with %s (%s): different figures." % (a["host"] or a["sha256"][:12], fmtv(a["value"]), b["host"] or b["sha256"][:12], fmtv(b["value"])),
+                     {"a": a["id"], "b": b["id"], "difference": b["value"] - a["value"]})
+                n["cases_opened"] += 1
+    for a in claims:
+        if a["kind"] not in FORWARD or a["id"] <= last:
+            continue
+        cid = "missing:%d" % a["id"]
+        later = [b for b in groups.get((a["metric"], a["unit"] or ""), []) if b["id"] != a["id"] and b["kind"] in BACKWARD and overlap(a["subject"], b["subject"]) >= tol]
+        if later or db.execute("SELECT 1 FROM iv_cases WHERE id=?", (cid,)).fetchone():
+            continue
+        q = "%s gives a %s of %s for %s. Is there a public document showing what was delivered, released or spent?" % (a["actor"] or a["host"] or "A public document", a["kind"], fmtv(a["value"]), a["subject"])
+        db.execute("INSERT INTO iv_cases VALUES(?,?,?,?,?,?,?,?,?,?)", (cid, now(), "missing_evidence", q, a["subject"], a["metric"], a["unit"], a["period"], a["id"], None))
+        step(db, cid, "investigate", "seeking", "No later document about delivery found yet; search terms sent to the crawler.", {"terms": sorted(words(a["subject"]))[:8]})
+        n["missing_evidence_opened"] += 1
+    if claims:
+        inv.write_file(sp, json.dumps({"compared_up_to": claims[-1]["id"]}))
+    # remember: missing-evidence cases that now have a later document
+    for r in db.execute("SELECT * FROM iv_cases WHERE origin='missing_evidence'").fetchall():
+        if status_of(db, r["id"]) != "seeking":
+            continue
+        a = db.execute("SELECT * FROM iv_claims WHERE id=?", (r["claim_a"],)).fetchone()
+        later = [b for b in groups.get((a["metric"], a["unit"] or ""), []) if b["kind"] in BACKWARD and overlap(a["subject"], b["subject"]) >= tol]
+        if later:
+            b = later[0]
+            step(db, r["id"], "remember", "evidence_found", "A later document gives %s for this (%s). The figures can now be compared." % (fmtv(b["value"]), b["host"] or b["sha256"][:12]), {"claim": b["id"]})
+    return n
+
+
+# ---------------------------------------------------------------- 3-6. investigate, challenge, verify, publish
+def claim(db, i):
+    r = db.execute("SELECT c.*, d.source_id AS source_id FROM iv_claims c LEFT JOIN iv_docs d ON d.sha256=c.sha256 WHERE c.id=?", (i,)).fetchone()
+    return dict(r) if r else None
+
+
+def recheck(d, c):
+    """Verify step: the archived file still has the fingerprint, the sentence and the number."""
+    sid = None
+    try:
+        sid = c.get("source_id")
+    except Exception:
+        pass
+    p, ext = object_path(d, c["sha256"], None, sid)
+    if not p:
+        return False, "archived copy not found"
+    data = open(p, "rb").read()
+    if hashlib.sha256(data).hexdigest() != c["sha256"]:
+        return False, "archived copy does not match its fingerprint"
+    t = doc_text(ext, data, p)
+    if c["quote"] not in t:
+        return False, "sentence not found in the archived copy"
+    if not number_printed(c["value"], c["quote"]):
+        return False, "number not printed in the sentence"
+    return True, "fingerprint, sentence and number re-checked"
+
+
+def ordinary(a, b, tol):
+    out = []
+    ya, yb = years(a["period"] + " " + a["quote"]), years(b["period"] + " " + b["quote"])
+    if ya and yb and not (ya & yb):
+        out.append("the figures refer to different years (%s and %s)" % (", ".join(sorted(ya)), ", ".join(sorted(yb))))
+    if (a["unit"] or "") != (b["unit"] or ""):
+        out.append("the units differ")
+    hi = max(abs(a["value"]), abs(b["value"])) or 1
+    if abs(a["value"] - b["value"]) / hi <= tol:
+        out.append("the difference is within rounding (%.2f%%)" % (100 * abs(a["value"] - b["value"]) / hi))
+    if a["url"] and a["url"] == b["url"]:
+        out.append("they are an earlier and a later version of the same page, so the later figure may be a revision")
+    if a["kind"] in FORWARD and b["kind"] in BACKWARD or b["kind"] in FORWARD and a["kind"] in BACKWARD:
+        out.append("one is a plan or promise and the other an outcome, so a difference is a gap between them, not an error in either document")
+    return out
+
+
+def periods_match(a, b):
+    pa, pb = years(a["period"]) or years(a["quote"]), years(b["period"]) or years(b["quote"])
+    return bool(pa) and pa == pb
+
+
+def advance(db, d, env, c, provs):
+    import agents as A
+    tol = float(c.get("rounding_tolerance", 0.005))
+    n = {"challenged": 0, "verified": 0, "published": 0, "held": 0, "updates": 0}
+    checker = provs[1] if len(provs) > 1 else None
+    for r in db.execute("SELECT * FROM iv_cases WHERE origin='documents_differ' ORDER BY opened_at").fetchall():
+        st = status_of(db, r["id"])
+        if st not in ("open",):
+            continue
+        a, b = claim(db, r["claim_a"]), claim(db, r["claim_b"])
+        reasons = ordinary(a, b, tol)
+        ai = None
+        if checker:
+            try:
+                t, _, _ = checker.call(None, None, SAME_PROMPT % (a["quote"], a["host"] or "document A", b["quote"], b["host"] or "document B"), max_tokens=800)
+                ai = parse_json(t)
+            except Exception as e:
+                ai = {"error": str(e)[:120]}
+        step(db, r["id"], "challenge", "challenged", "Ordinary explanations tested by the engine: %s." % ("; ".join(reasons) or "none of the tested ones applies"),
+             {"engine": reasons, "ai_text_by": checker.model if checker else None, "ai": ai})
+        n["challenged"] += 1
+        ok_a, why_a = recheck(d, a)
+        ok_b, why_b = recheck(d, b)
+        if not (ok_a and ok_b):
+            step(db, r["id"], "verify", "unresolved", "Could not re-verify: %s / %s." % (why_a, why_b))
+            continue
+        blockers = []
+        if any(x.startswith("the figures refer to different years") or x == "the units differ" or x.startswith("the difference is within rounding") for x in reasons):
+            blockers.append("an ordinary explanation applies")
+        if not periods_match(a, b):
+            blockers.append("the period of one or both figures is not stated, or they differ")
+        if not checker:
+            blockers.append("no second AI model is configured to confirm the two sentences describe the same quantity")
+        elif not (isinstance(ai, dict) and ai.get("same") is True):
+            blockers.append("the second AI model did not confirm the two sentences describe the same quantity")
+        if blockers:
+            step(db, r["id"], "verify", "lead", "Verified as printed in both archived documents, but kept as a lead: %s." % "; ".join(blockers), {"difference": b["value"] - a["value"]})
+            n["held"] += 1
+            continue
+        step(db, r["id"], "verify", "verified", "Both archived documents re-opened: fingerprints match, both sentences and numbers found; difference recomputed: %s." % fmtv(b["value"] - a["value"]))
+        n["verified"] += 1
+        if c.get("publish", True) is False:
+            continue
+        text = ("Two public documents give different figures for %s (%s): %s (archived %s, fingerprint %s) prints %s; %s (archived %s, fingerprint %s) prints %s. "
+                "Difference %s. Both sentences are kept word for word in the archive and anyone can re-check them. Ordinary reasons such as a revision or a different "
+                "definition are possible; %s." % (a["subject"], a["metric"].replace("_", " "), a["host"] or "document A", (a["doc_date"] or "")[:10], a["sha256"][:12], fmtv(a["value"]),
+                                                  b["host"] or "document B", (b["doc_date"] or "")[:10], b["sha256"][:12], fmtv(b["value"]), fmtv(b["value"] - a["value"]), A.NOT_CAUSE))
+        try:
+            pub = A.publish(db, d, "investigate", "iv:" + r["id"], "documents_differ", text)
+        except Exception as e:
+            step(db, r["id"], "publish", "lead", "Not published: %s." % str(e)[:200])
+            continue
+        if pub:
+            step(db, r["id"], "publish", "published", text)
+            n["published"] += 1
+    # remember: a published difference where a newer document on the same quantity now agrees with the other side
+    tolo = float(c.get("min_subject_overlap", 0.6))
+    for r in db.execute("SELECT * FROM iv_cases WHERE origin='documents_differ'").fetchall():
+        if status_of(db, r["id"]) != "published":
+            continue
+        a, b = claim(db, r["claim_a"]), claim(db, r["claim_b"])
+        newer = db.execute("SELECT * FROM iv_claims WHERE id > ? ORDER BY id", (max(a["id"], b["id"]),)).fetchall()
+        for x in map(dict, newer):
+            if x["sha256"] not in (a["sha256"], b["sha256"]) and same_quantity(a, x, tolo) and x["value"] in (a["value"], b["value"]):
+                text = "Update on %s (%s): a newer public document (%s, fingerprint %s) prints %s, matching one of the two earlier figures; %s." % (
+                    a["subject"], a["metric"].replace("_", " "), x["host"] or "document", x["sha256"][:12], fmtv(x["value"]), A.NOT_CAUSE)
+                if A.publish(db, d, "investigate", "iv:%s:update:%d" % (r["id"], x["id"]), "investigation_update", text):
+                    step(db, r["id"], "remember", "published", text)
+                    n["updates"] += 1
+                break
+    return n
+
+
+def crawl_questions(db, d):
+    """Open cases become search questions for the crawler (they only change fetch order)."""
+    qs = []
+    for r in db.execute("SELECT * FROM iv_cases ORDER BY opened_at DESC"):
+        if status_of(db, r["id"]) in ("open", "seeking", "lead", "unresolved"):
+            t = sorted(words(r["subject"]) | ({r["metric"].replace("_", " ")} if r["metric"] != "other" else set()))
+            if t:
+                qs.append({"text": r["question"], "terms": t[:8], "case": r["id"]})
+    p = os.path.join(d, "investigation_questions.json")
+    inv.write_file(p, json.dumps(qs[:200], indent=1))
+    return len(qs)
+
+
+def export(db, d):
+    cases = []
+    for r in db.execute("SELECT * FROM iv_cases ORDER BY opened_at DESC"):
+        steps = [dict(s) for s in db.execute("SELECT at, step, status, text FROM iv_steps WHERE case_id=? ORDER BY id", (r["id"],))]
+        ev = []
+        for i in (r["claim_a"], r["claim_b"]):
+            c = claim(db, i) if i else None
+            if c:
+                ev.append({"url": c["url"], "host": c["host"], "archived": c["doc_date"], "sha256": c["sha256"], "value": c["value"], "unit": c["unit"], "period": c["period"], "kind": c["kind"], "sentence": c["quote"], "read_by": c["method"]})
+        cases.append({"id": r["id"], "opened": r["opened_at"], "origin": r["origin"], "question": r["question"], "subject": r["subject"], "metric": r["metric"],
+                      "status": steps[-1]["status"] if steps else "open", "steps": steps, "evidence": ev})
+    pub = os.path.join(d, "public")
+    os.makedirs(pub, exist_ok=True)
+    inv.write_file(os.path.join(pub, "investigations.json"), json.dumps({"generated": now(), "note": "Cases are questions the engine is pursuing. A published case states that documents differ; it is not a statement about cause.", "cases": cases}, indent=1, default=str))
+    return cases
+
+
+def activity(db, d):
+    def one(sql, default=0):
+        try:
+            return db.execute(sql).fetchone()[0] or 0
+        except Exception:
+            return default
+    st = {}
+    try:
+        st = json.load(open(os.path.join(d, "crawl_state.json"), encoding="utf-8"))
+    except Exception:
+        pass
+    cases = [dict(r) for r in db.execute("SELECT id, origin FROM iv_cases")]
+    by = {}
+    for r in cases:
+        s = status_of(db, r["id"]) or "open"
+        by[s] = by.get(s, 0) + 1
+    a = {"generated": now(), "pages_known_to_crawler": len(st.get("urls") or st.get("pages") or {}), "crawler_runs": st.get("runs", 0),
+         "hosts": one("SELECT COUNT(DISTINCT host) FROM iv_docs WHERE host != ''"),
+         "documents_collected": one("SELECT COUNT(*) FROM versions"), "documents_analysed": one("SELECT COUNT(*) FROM iv_docs WHERE status='read'"),
+         "statements_extracted": one("SELECT COUNT(*) FROM iv_claims"), "cases": len(cases), "cases_by_status": by,
+         "missing_evidence_questions": sum(1 for r in cases if r["origin"] == "missing_evidence"),
+         "published": one("SELECT COUNT(*) FROM agent_published WHERE agent='investigate'")}
+    inv.write_file(os.path.join(d, "public", "intelligence_activity.json"), json.dumps(a, indent=1))
+    return a
+
+
+def run(d, env=None, limit=None):
+    env = env if env is not None else os.environ
+    c = cfg(d)
+    db = open_db(d)
+    try:
+        provs = providers(d, env)
+        out = {"ai_models": [p.model for p in provs]}
+        out.update(understand(db, d, env, int(limit or c.get("docs_per_pass", 40)), provs))
+        out.update(connect(db, d, c))
+        out.update(advance(db, d, env, c, provs))
+        out["crawl_questions"] = crawl_questions(db, d)
+        db.commit()
+        export(db, d)
+        activity(db, d)
+        db.commit()
+        return out
+    finally:
+        db.close()
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    s = ap.add_subparsers(dest="cmd", required=True)
+    r = s.add_parser("run"); r.add_argument("dir"); r.add_argument("--docs", type=int)
+    s.add_parser("show").add_argument("dir")
+    a = ap.parse_args(argv)
+    if a.cmd == "run":
+        print(json.dumps(run(a.dir, limit=a.docs), indent=1))
+    else:
+        db = open_db(a.dir)
+        for c in export(db, a.dir)[:50]:
+            print(c["status"].ljust(15), c["question"][:150])
+        db.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -238,7 +238,7 @@ def research_questions(db, d, cfg):
                 missing = [inv.LABEL[m] for m in need if m not in have]
                 add("Find reported figures for %s in %s" % (", ".join(missing), scope), words(" ".join(missing) + " " + scope),
                     "figure missing for check " + code, "ledger")
-    extra = cfg.get("extra_questions_file")
+    extra = cfg.get("extra_questions_file", "investigation_questions.json")   # written each cycle by investigate.py
     if extra and os.path.exists(os.path.join(d, extra)):
         try:
             with open(os.path.join(d, extra), encoding="utf-8") as fh:
