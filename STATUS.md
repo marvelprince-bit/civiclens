@@ -44,4 +44,4 @@ Settings ship with three free-plan providers. Each is skipped until its key is i
 - GROQ_API_KEY: Groq console (console.groq.com), model qwen/qwen3.6-27b. Arbiter and independent confirmer.
 Free plans may use what is sent to improve the provider's models. Only public documents and INEC's published forms are sent; witness photos are never sent (send_capture_photos_to_ai stays false). In the Mistral console, turn off data sharing under Privacy.
 Rate limits: a 429 now postpones the document or case to the next pass (it is never downgraded). docs_per_pass is 10.
-After adding keys: sudo systemctl restart civiclens-runner civiclens-agents civiclens-ai-reader (or reboot).
+After adding keys: sudo systemctl restart civiclens-runner civiclens-agents civiclens-autoread.
