@@ -112,9 +112,11 @@ class Crawler:
         self.delay = float(cfg.get("delay", 2.0))
         self.robots = {}
         self.opener = urllib.request.build_opener(_NoRedirect)
-        self.last = 0.0
+        self.last = {}   # host -> time of the last request: the politeness delay is per host, so a slow site never holds up the others
+        self.host_delay = {}
         self.notes = []  # (kind, text) for the public log
         self.timeout = float(cfg.get("timeout", 20))
+        self.max_seconds = float(cfg.get("max_seconds_per_request", 90))   # whole-transfer limit; the socket timeout alone lets a trickling server hold a request for minutes
         self.down = {}   # host -> reason: a host that cannot be reached is skipped for the rest of this run, so one dead site cannot stall the others
 
     def is_context(self, url):
@@ -132,18 +134,28 @@ class Crawler:
         host = urllib.parse.urlparse(url).hostname
         if host in self.down:
             raise HostDown("%s skipped for this run: %s" % (host, self.down[host]))
-        wait = self.delay - (time.time() - self.last)
+        wait = self.host_delay.get(host, self.delay) - (time.time() - self.last.get(host, 0.0))
         if wait > 0:
             time.sleep(wait)
-        self.last = time.time()
+        self.last[host] = time.time()
         h = {"User-Agent": UA}
         h.update(headers or {})
+        limit = min(self.max_seconds, 30.0) if max_bytes <= 5_000_000 else self.max_seconds
         try:
+            start = time.time()
             with self.opener.open(urllib.request.Request(url, headers=h), timeout=self.timeout) as r:
-                data = r.read(max_bytes + 1)
-                if len(data) > max_bytes:
-                    raise ValueError("too large")
-                return r.status, dict(r.headers), data
+                parts, size = [], 0
+                while True:
+                    chunk = r.read(65536)
+                    if not chunk:
+                        break
+                    parts.append(chunk)
+                    size += len(chunk)
+                    if size > max_bytes:
+                        raise ValueError("too large")
+                    if time.time() - start > limit:
+                        raise TimeoutError("transfer took longer than %d seconds" % limit)
+                return r.status, dict(r.headers), b"".join(parts)
         except urllib.error.HTTPError as e:
             return e.code, dict(e.headers), b""
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
@@ -204,7 +216,7 @@ class Crawler:
             self.robots[key] = rp
             cd = rp.crawl_delay(UA) or rp.crawl_delay("*")
             if cd:
-                self.delay = max(self.delay, float(cd))
+                self.host_delay[p.hostname] = max(self.delay, float(cd))
         return self.robots[key]
 
     def can_fetch(self, url):
@@ -350,10 +362,18 @@ def crawl(d, progress=None):
     db = inv.open_db(d)
     questions = research_questions(db, d, cfg)
     now_ts = time.time()
+    sm_done = state.setdefault("sitemaps", {})
+    sm_every = float(cfg.get("sitemap_hours", 24)) * 3600
     for s in seeds:
         st = urls.get(s)
         if not st or now_ts - st.get("last_fetched_ts", 0) >= recheck:
             pending.setdefault(s, {"depth": 0, "text": "seed"})
+    deadline = now_ts + float(cfg.get("max_minutes", 8)) * 60   # one pass stops here and resumes next cycle, so later stages still run
+    for s in seeds:   # sitemaps only for official hosts (news sitemaps are huge indexes), and at most once a day per host
+        host = urllib.parse.urlparse(s).hostname
+        if c.is_context(s) or not cfg.get("sitemaps", True) or now_ts - sm_done.get(host, 0) < sm_every or time.time() > deadline - 60:
+            continue
+        sm_done[host] = now_ts
         for u in sitemap_urls(c, s):
             if c.allowed(u) and u not in urls and u not in aliases:
                 pending.setdefault(u, {"depth": 1, "text": ""})
@@ -363,7 +383,7 @@ def crawl(d, progress=None):
     heap = [(-(relevance(u, p["text"]) + question_boost(u, p["text"], questions) + (100 if p["text"] == "seed" else 0)), p["depth"], u)
             for u, p in pending.items()]
     heapq.heapify(heap)
-    stats = {"fetched": 0, "unchanged": 0, "new": [], "changed": [], "blocked_by_robots": 0, "redirects_refused": 0,
+    stats = {"time_limit": False, "fetched": 0, "unchanged": 0, "new": [], "changed": [], "blocked_by_robots": 0, "redirects_refused": 0,
              "quarantined": 0, "errors": [], "still_queued": 0, "left": 0, "context_kept": 0}
     tconf = triage.conf(d) if triage.enabled(triage.conf(d)) else None
     if tconf is not None:
@@ -373,7 +393,12 @@ def crawl(d, progress=None):
     ctx_max, ctx_depth, ctx_done = int(cfg.get("context_max_pages", 100)), int(cfg.get("context_depth", 1)), 0
     try:
         while heap and stats["fetched"] + stats["unchanged"] < max_pages:
+            if time.time() > deadline:
+                stats["time_limit"] = True
+                break
             _, depth, url = heapq.heappop(heap)
+            if urllib.parse.urlparse(url).hostname in c.down:
+                continue   # stays pending for the next run
             if c.is_context(url):
                 if ctx_done >= ctx_max or depth > ctx_depth:
                     continue

@@ -1,3 +1,4 @@
+import time
 import hashlib
 import json
 import os
@@ -20,6 +21,15 @@ class H(BaseHTTPRequestHandler):
         LOG.append(self.path)
         if self.path == "/robots.txt":
             body, ct = "User-agent: *\nDisallow: /private/\nCrawl-delay: 0\n", "text/plain"
+        elif self.path == "/slow.html":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            for _ in range(6):
+                self.wfile.write(b"x" * 70000)
+                self.wfile.flush()
+                time.sleep(0.4)
+            return
         elif self.path in REDIR:
             self.send_response(302)
             self.send_header("Location", REDIR[self.path])
@@ -142,6 +152,45 @@ class CrawlTests(Base):
         PAGES["/from-sitemap.html"] = page("Register notice", "x")
         crawler.crawl(self.d)
         self.assertIn("/from-sitemap.html", LOG)
+
+    def test_sitemap_is_read_at_most_once_a_day(self):
+        PAGES["/sitemap.xml"] = "<urlset></urlset>"
+        crawler.crawl(self.d)
+        crawler.crawl(self.d)
+        self.assertEqual(self.count("/sitemap.xml"), 1)
+
+    def test_context_hosts_never_trigger_a_sitemap_read(self):
+        self.cfg["allowed_hosts"] = []
+        self.cfg["seeds"] = []
+        self.cfg["context_seeds"] = [self.base]
+        self.cfg["context_hosts"] = ["127.0.0.1"]
+        self.reload_cfg()
+        PAGES["/sitemap.xml"] = "<urlset></urlset>"
+        crawler.crawl(self.d)
+        self.assertEqual(self.count("/sitemap.xml"), 0)
+
+    def test_time_limit_stops_the_pass_and_the_next_pass_resumes(self):
+        self.cfg["max_minutes"] = 0
+        self.reload_cfg()
+        s1 = crawler.crawl(self.d)
+        self.assertTrue(s1["time_limit"])
+        self.assertEqual(s1["fetched"], 0)
+        self.assertGreater(s1["still_queued"], 0)
+        self.cfg["max_minutes"] = 5
+        self.reload_cfg()
+        s2 = crawler.crawl(self.d)
+        self.assertFalse(s2["time_limit"])
+        self.assertIn("/results.html", LOG)
+
+    def test_a_trickling_server_is_cut_off_and_skipped_for_the_run(self):
+        c = crawler.Crawler({"allowed_hosts": ["127.0.0.1"], "allow_http_hosts": ["127.0.0.1"], "delay": 0, "max_seconds_per_request": 1})
+        t = time.time()
+        with self.assertRaises(TimeoutError):
+            c.get(self.base + "slow.html")
+        self.assertLess(time.time() - t, 2.5)
+        self.assertIn("127.0.0.1", c.down)
+        with self.assertRaises(crawler.HostDown):
+            c.get(self.base + "results.html")
 
     def test_selfcheck_reports_all_toolchain_files(self):
         self.assertEqual(inv.selfcheck(), 0)
