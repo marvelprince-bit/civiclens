@@ -47,3 +47,21 @@ class Home(TI.Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Layout(TI.Base):
+    def test_nav_bar_live_strip_and_no_dead_links(self):
+        import re
+        self.add("inecnigeria.org", [TI.S1], [TI.C(TI.S1, 355000000000)])
+        self.run_iv()
+        os.makedirs(os.path.join(self.d, "site"), exist_ok=True)
+        open(os.path.join(self.d, "site", "method.html"), "w").write("x")
+        page = home.home_page(self.d)
+        for t in ('class="top"', 'class="strip"', "days to 16 Jan", "Election countdown", "Sources watched", "Latest documents", "+ Submit evidence"):
+            self.assertIn(t, page)
+        self.assertIn('href="/method.html"', page)
+        self.assertNotIn('href="/verify.html"', page)          # page not built: no link
+        for h in re.findall(r'href="(/[^"#]*)"', page):
+            ok = h in home.ROUTES or home.have(self.d, h)
+            self.assertTrue(ok, "dead link on homepage: " + h)
+        self.assertNotIn("<script", page)
