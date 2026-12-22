@@ -287,13 +287,53 @@ def write_public(d, name, obj):
 
 
 # ------------------------------------------------------------------ integrity agent (lives here: it guards all the others)
+KNOWN = "known_breaks.json"
+
+
+def known_breaks(d):
+    """Breaks in the public history that were openly acknowledged (public/known_breaks.json). Each is accepted only for that exact line with that exact content."""
+    try:
+        return json.load(open(os.path.join(d, "public", KNOWN), encoding="utf-8")).get("breaks", [])
+    except (OSError, ValueError):
+        return []
+
+
+def acknowledge(d, line, reason):
+    """Records a break openly: a public entry naming the line, its fingerprints and the reason, plus an event in the history itself. It changes nothing in the history.
+    Only a link break can be acknowledged, never an edited entry."""
+    import verify_chain
+    text = open(os.path.join(d, "public", "changelog.jsonl"), encoding="utf-8").read()
+    r = verify_chain.check(text, None, known_breaks(d))
+    b = [x for x in r["breaks"] if x["line"] == int(line)]
+    require(b, "line %s has no link break to acknowledge" % line)
+    require(not any("line %d: the entry" % int(line) in p for p in r["problems"]), "that line's content was edited; it cannot be acknowledged")
+    b = b[0]
+    cur = known_breaks(d)
+    if not any(int(x["line"]) == b["line"] and x["hash"] == b["hash"] for x in cur):
+        cur.append({"line": b["line"], "prev": b["prev"], "hash": b["hash"], "expected_prev": b["expected_prev"], "acknowledged_at": inv.now(), "reason": reason})
+    write_public_root(d, KNOWN, {"note": "Breaks in the public history that were found and acknowledged openly. Nothing was edited or removed. A break is accepted only for that exact line with that exact content.", "breaks": cur})
+    db = open_db(d)
+    try:
+        inv.event(db, "chain_break_acknowledged", "Public history line %d does not link to line %d (its stated previous fingerprint %s differs from the fingerprint of the line before, %s). Reason recorded: %s. Nothing was edited or removed." % (
+            b["line"], b["line"] - 1, (b["prev"] or "")[:12], b["expected_prev"][:12], reason), author="operator")
+        db.commit()
+    finally:
+        db.close()
+    return b
+
+
+def write_public_root(d, name, obj):
+    p = os.path.join(d, "public", name)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    inv.write_file(p, json.dumps(obj, indent=1, sort_keys=True))
+
 def integrity(d, db, env):
     import merkle
     problems = []
     import verify_chain
     cl = os.path.join(d, "public", "changelog.jsonl")
     if os.path.exists(cl):
-        r = verify_chain.check(open(cl, encoding="utf-8").read())
+        r = verify_chain.check(open(cl, encoding="utf-8").read(), None, known_breaks(d))
         problems += ["public history: " + p for p in r["problems"]]
     m = merkle.verify(d)
     problems += m.get("problems", [])
@@ -382,12 +422,16 @@ def main(argv=None):
     s.add_parser("status").add_argument("dir")
     h = s.add_parser("halt"); h.add_argument("dir"); h.add_argument("--reason", required=True)
     s.add_parser("resume").add_argument("dir")
+    k = s.add_parser("acknowledge"); k.add_argument("dir"); k.add_argument("--line", required=True, type=int); k.add_argument("--reason", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "status":
         print(json.dumps(status(a.dir), indent=1, default=str)); return 0
     if a.cmd == "halt":
         json.dump({"reason": a.reason, "at": inv.now(), "by": "operator"}, open(os.path.join(a.dir, HALT), "w", encoding="utf-8"))
         print("halted"); return 0
+    if a.cmd == "acknowledge":
+        b = acknowledge(a.dir, a.line, a.reason)
+        print("acknowledged line %d; now run: agents resume %s" % (b["line"], a.dir)); return 0
     if a.cmd == "resume":
         db = open_db(a.dir)
         try:

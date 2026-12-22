@@ -192,6 +192,51 @@ class Rules(Base):
         self.assertEqual(A.main(["resume", self.d]), 1)
 
 
+    def _fork(self):
+        import verify_chain as VC
+        db = self.db()
+        A.publish(db, self.d, "t", "k1", "x", "First line."); db.commit()
+        self.changelog()
+        M.checkpoint(self.d, self.env)
+        p = os.path.join(self.d, "public", "changelog.jsonl")
+        lines = open(p, encoding="utf-8").read().splitlines()
+        head = json.loads(lines[-1])["hash"]
+        stale = "ab" * 32
+        e1 = {"n": None, "ts": "2026-12-20T21:32:28+00:00", "kind": "fetch_failed", "text": "late writer", "author": "system"}
+        e1["prev"] = stale; e1["hash"] = VC.link(stale, e1)
+        e2 = {"n": None, "ts": "2026-12-20T21:32:29+00:00", "kind": "fetch_failed", "text": "next", "author": "system"}
+        e2["prev"] = e1["hash"]; e2["hash"] = VC.link(e1["hash"], e2)
+        lines += [json.dumps(e1), json.dumps(e2)]
+        open(p, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+        return db, p, len(lines) - 1, head
+
+    def test_a_fork_can_be_acknowledged_openly_without_touching_the_history(self):
+        db, p, line, head = self._fork()
+        before = open(p, "rb").read()
+        r = A.integrity(self.d, db, self.env)
+        self.assertFalse(r["ok"]); self.assertTrue(A.halted(self.d))
+        db.commit()
+        with self.assertRaises(Exception):
+            A.acknowledge(self.d, line - 1, "wrong line")
+        A.acknowledge(self.d, line, "two writers appended at the same moment")
+        self.changelog()
+        after = open(p, "rb").read()
+        self.assertTrue(after.startswith(before))                      # history only grew (the acknowledgement is an ordinary new entry)
+        self.assertEqual(json.load(open(os.path.join(self.d, "public", "known_breaks.json")))["breaks"][0]["line"], line)
+        self.assertIn(b"chain_break_acknowledged", after)
+        self.assertTrue(A.integrity(self.d, db, self.env)["ok"])
+        self.assertEqual(A.main(["resume", self.d]), 0); self.assertFalse(A.halted(self.d))
+
+    def test_acknowledgement_covers_only_that_exact_line(self):
+        db, p, line, head = self._fork()
+        db.commit()
+        A.acknowledge(self.d, line, "two writers")
+        lines = open(p, encoding="utf-8").read().splitlines()
+        j = json.loads(lines[line - 1]); j["text"] = "changed afterwards"; lines[line - 1] = json.dumps(j)
+        open(p, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+        self.assertFalse(A.integrity(self.d, db, self.env)["ok"])      # edited after being acknowledged: refused again
+
+
 class Reuse(Base):
     def test_same_file_for_two_units_is_kept_out_and_an_earlier_finding_is_withdrawn(self):
         self.gate()

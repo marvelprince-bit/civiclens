@@ -28,9 +28,15 @@ def link(prev, entry):
     return hashlib.sha256((prev + "\n" + canonical(core)).encode("utf-8")).hexdigest()
 
 
-def check(changelog_text, anchors_text=None):
+def h_alt(entry):
+    """The hash an entry should carry if its content is untouched, computed from the entry's own stated previous hash (used to confirm an acknowledged line was not edited afterwards)."""
+    return link(entry.get("prev") or "", entry)
+
+
+def check(changelog_text, anchors_text=None, acknowledged=None):
     """Returns dict: ok, length, head, heads (hash after each line), legacy (lines written before chaining), problems."""
-    problems, heads, legacy = [], [], 0
+    problems, heads, legacy, breaks, known = [], [], 0, [], []
+    ack = {(int(a["line"]), a["prev"], a["hash"]) for a in (acknowledged or []) if isinstance(a, dict) and "line" in a}
     prev = GENESIS
     for i, raw in enumerate(changelog_text.splitlines(), 1):
         if not raw.strip():
@@ -46,7 +52,11 @@ def check(changelog_text, anchors_text=None):
         h = link(prev, entry)
         if "hash" in entry:
             if entry.get("prev") != prev:
-                problems.append("line %d: the link to the previous entry is broken (an earlier line was changed, removed or moved)" % i)
+                breaks.append({"line": i, "prev": entry.get("prev"), "hash": entry.get("hash"), "expected_prev": prev})
+                if (i, entry.get("prev"), entry.get("hash")) in ack and entry["hash"] == h_alt(entry):
+                    known.append(i)     # a break that was openly acknowledged, and this exact line is unchanged since
+                else:
+                    problems.append("line %d: the link to the previous entry is broken (an earlier line was changed, removed or moved)" % i)
             if entry["hash"] != h and entry.get("prev") == prev:
                 problems.append("line %d: the entry's content does not match its hash (it was edited)" % i)
             prev = entry["hash"]
@@ -72,7 +82,7 @@ def check(changelog_text, anchors_text=None):
                 problems.append("anchor at %s refers to %d entries but the history has %d (entries were removed)" % (parts[0], n, len(heads)))
             elif n == 0 or heads[n - 1] != parts[2]:
                 problems.append("anchor at %s does not match the history at entry %d (the history was rewritten)" % (parts[0], n))
-    return {"ok": not problems, "length": len(heads), "head": prev, "heads": heads, "legacy": legacy, "problems": problems}
+    return {"ok": not problems, "length": len(heads), "head": prev, "heads": heads, "legacy": legacy, "problems": problems, "breaks": breaks, "acknowledged_lines": known}
 
 
 def main(argv=None):
