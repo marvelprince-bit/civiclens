@@ -48,3 +48,8 @@ After adding keys: sudo systemctl restart civiclens-runner civiclens-agents civi
 
 ## 2026-12-22 case-noise fix
 The live test server had 433 open cases, mostly national totals compared with state or smaller figures. `investigate.comparable()` now refuses to open a case unless the two sentences are about the same place (state, national, or neither stated), the same years, and, when no place is stated, figures within 3x and not read by the fixed rules alone. Cases already open that fail the rule are withdrawn with a written reason (`withdraw_noise`); nothing is deleted and published cases are never touched. 644 tests OK.
+
+## 2026-12-22 deploy check on the Azure test server
+- Deployed 7c3ae9f. The 433 noisy cases are withdrawn on the next investigator pass (status read before that pass still showed 433 leads).
+- GEMINI_API_KEY, MISTRAL_API_KEY, GROQ_API_KEY are all MISSING from /etc/civiclens/civiclens.env (3 lines in the file). No statements are being read by AI yet (58 statements from fixed rules).
+- Agents are HALTED since 2026-12-20 21:33 UTC: public history line 7859's `prev` does not match line 7858's hash. Lines 7859 to 7862 are `fetch_failed` entries stamped 21:32:28, written after a `release` stamped 21:32:43, so two writers appended at the same moment and one used a stale tip. Every later line chains correctly, so there is one fork and no sign of a second. Nothing has been edited or removed. Resolving it needs a decision: either record the fork openly as an acknowledged break (a new signed event naming line 7859, with verify_chain listing it as known) or, on this test server only, start a new chain. Not done without the owner's call, because it changes the integrity guard.
