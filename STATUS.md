@@ -45,3 +45,6 @@ Settings ship with three free-plan providers. Each is skipped until its key is i
 Free plans may use what is sent to improve the provider's models. Only public documents and INEC's published forms are sent; witness photos are never sent (send_capture_photos_to_ai stays false). In the Mistral console, turn off data sharing under Privacy.
 Rate limits: a 429 now postpones the document or case to the next pass (it is never downgraded). docs_per_pass is 10.
 After adding keys: sudo systemctl restart civiclens-runner civiclens-agents civiclens-autoread.
+
+## 2026-12-22 case-noise fix
+The live test server had 433 open cases, mostly national totals compared with state or smaller figures. `investigate.comparable()` now refuses to open a case unless the two sentences are about the same place (state, national, or neither stated), the same years, and, when no place is stated, figures within 3x and not read by the fixed rules alone. Cases already open that fail the rule are withdrawn with a written reason (`withdraw_noise`); nothing is deleted and published cases are never touched. 644 tests OK.

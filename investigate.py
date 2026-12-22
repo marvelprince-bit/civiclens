@@ -121,6 +121,48 @@ def years(s):
     return set(re.findall(r"\b(19\d\d|20\d\d)\b", s or ""))
 
 
+STATES = ("abia adamawa akwa ibom anambra bauchi bayelsa benue borno cross river delta ebonyi edo ekiti enugu gombe imo jigawa kaduna kano katsina kebbi kogi kwara lagos nasarawa "
+          "niger ogun ondo osun oyo plateau rivers sokoto taraba yobe zamfara abuja fct").split()
+STATE_NAMES = ("abia", "adamawa", "akwa ibom", "anambra", "bauchi", "bayelsa", "benue", "borno", "cross river", "delta", "ebonyi", "edo", "ekiti", "enugu", "gombe", "imo", "jigawa",
+               "kaduna", "kano", "katsina", "kebbi", "kogi", "kwara", "lagos", "nasarawa", "ogun", "ondo", "osun", "oyo", "plateau", "rivers", "sokoto", "taraba", "yobe", "zamfara",
+               "fct", "abuja")
+NATIONAL = re.compile(r"\b(nationwide|national(?:ly)?|across the country|all (?:36 )?states|entire country|whole country|in nigeria|nigeria['\u2019]s|nigerians? (?:registered|voters)|total (?:number )?of registered)\b", re.I)
+SUBLEVEL = re.compile(r"\b(ward|wards|lga|lgas|local government|polling units?|constituency|constituencies|senatorial|federal constituency|district|registration area|state assembly)\b", re.I)
+
+
+def scope(text):
+    """What place the sentence is about, only as far as the sentence itself says: a set of state names, 'national', 'sub' (ward, LGA, polling unit...), or empty if it does not say."""
+    t = (text or "").lower()
+    out = {n for n in STATE_NAMES if re.search(r"\b%s\b" % re.escape(n), t)}
+    if "abuja" in out or "fct" in out:
+        out = (out - {"abuja"}) | {"fct"}
+    if NATIONAL.search(text or ""):
+        out.add("national")
+    if SUBLEVEL.search(text or ""):
+        out.add("sub")
+    return frozenset(out)
+
+
+def comparable(a, b, ratio=3.0):
+    """Can two statements be about the same thing at all? Different places, different years, or one far larger than the other with no place stated mean they are not, and no case is opened.
+    Returns (True, '') or (False, reason)."""
+    sa, sb = scope(a["quote"] + " " + a["subject"]), scope(b["quote"] + " " + b["subject"])
+    if "sub" in sa or "sub" in sb:
+        return False, "one of the figures is for a ward, local government, polling unit or constituency, so the two are not the same level"
+    if sa != sb:
+        return False, "the two sentences are about different places (%s and %s)" % (", ".join(sorted(sa)) or "none stated", ", ".join(sorted(sb)) or "none stated")
+    ya, yb = years((a["period"] or "") + " " + a["quote"]), years((b["period"] or "") + " " + b["quote"])
+    if ya and yb and not (ya & yb):
+        return False, "the figures refer to different years"
+    if not sa:
+        if str(a.get("method") or "").startswith("rules") or str(b.get("method") or "").startswith("rules"):
+            return False, "a fixed-rule reading cannot tell the place, and neither sentence states one"
+        hi, lo = max(abs(a["value"]), abs(b["value"])), min(abs(a["value"]), abs(b["value"]))
+        if lo == 0 or hi / lo > ratio:
+            return False, "the figures differ by more than %gx and no place is stated, which usually means different levels, not a discrepancy" % ratio
+    return True, ""
+
+
 # ---------------------------------------------------------------- 1. understand
 def providers(d, env):
     import providers as PV
@@ -279,6 +321,22 @@ def buckets(claims):
     return out
 
 
+def withdraw_noise(db):
+    """Cases opened before the comparability rule that no longer pass it are withdrawn with a written reason (nothing is deleted; the case and its history stay). Published cases are never touched."""
+    k = 0
+    for r in db.execute("SELECT * FROM iv_cases WHERE origin='documents_differ'").fetchall():
+        if status_of(db, r["id"]) not in ("open", "lead", "challenged", "unresolved"):
+            continue
+        a, b = db.execute("SELECT * FROM iv_claims WHERE id=?", (r["claim_a"],)).fetchone(), db.execute("SELECT * FROM iv_claims WHERE id=?", (r["claim_b"],)).fetchone()
+        if not a or not b:
+            continue
+        ok, why = comparable(dict(a), dict(b))
+        if not ok:
+            step(db, r["id"], "verify", "withdrawn", "Withdrawn: the two statements are not comparable (%s). No discrepancy is claimed." % why)
+            k += 1
+    return k
+
+
 def connect(db, d, c):
     """Compares every new statement with every statement on the same quantity. Only pairs involving a statement not compared before are looked at."""
     tol = float(c.get("min_subject_overlap", 0.6))
@@ -295,6 +353,9 @@ def connect(db, d, c):
             for b in group[i + 1:]:
                 if max(a["id"], b["id"]) <= last or a["sha256"] == b["sha256"] or overlap(a["subject"], b["subject"]) < tol:
                     continue
+                if a["value"] != b["value"] and not comparable(a, b)[0]:
+                    n["not_comparable"] = n.get("not_comparable", 0) + 1
+                    continue
                 n["compared"] += 1
                 if a["value"] == b["value"]:
                     n["agree"] += 1
@@ -307,6 +368,7 @@ def connect(db, d, c):
                 step(db, cid, "connect", "open", "Engine compared %s (%s) with %s (%s): different figures." % (a["host"] or a["sha256"][:12], fmtv(a["value"]), b["host"] or b["sha256"][:12], fmtv(b["value"])),
                      {"a": a["id"], "b": b["id"], "difference": b["value"] - a["value"]})
                 n["cases_opened"] += 1
+    n["withdrawn"] = withdraw_noise(db)
     for a in claims:
         if a["kind"] not in FORWARD or a["id"] <= last:
             continue

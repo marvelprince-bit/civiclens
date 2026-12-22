@@ -104,9 +104,7 @@ class Investigate(Base):
         s3 = "The budget for the 2023 general election was 305,000,000,000 naira, INEC said."
         self.add("a.ng", [S1], [C(S1, 355000000000)]); self.add("b.ng", [s3], [C(s3, 305000000000, period="2023", subject="INEC 2027 general election budget")])
         out = self.run_iv()
-        self.assertEqual(out["published"], 0)
-        ch = [s for s in self.cases()[0]["steps"] if s["step"] == "challenge"][0]
-        self.assertIn("different years", ch["text"])
+        self.assertEqual(out["published"], 0); self.assertEqual(out["cases_opened"], 0)   # different years: not a discrepancy, so no case
 
     def test_tampered_archive_is_not_published(self):
         h1 = self.add("a.ng", [S1], [C(S1, 355000000000)]); self.add("b.ng", [S2], [C(S2, 318000000000)])
@@ -140,8 +138,8 @@ class Investigate(Base):
         self.assertEqual(out["updates"], 1)
 
     def test_rules_without_ai(self):
-        t1 = "INEC said the number of registered voters is 93,469,008 for the 2023 election."
-        t2 = "In 2023 the registered voters were 93,522,272 according to a later INEC table."
+        t1 = "INEC said the number of registered voters nationwide is 93,469,008 for the 2023 election."
+        t2 = "In 2023 the registered voters nationwide were 93,522,272 according to a later INEC table."
         self.add("inecnigeria.org", [t1]); self.add("other.ng", [t2])
         IV.providers = lambda d, env: []
         out = IV.run(self.d, env={})
@@ -194,3 +192,29 @@ class FreePlanLimits(Base):
             self.assertTrue(p["url"].startswith("https://"))
         self.assertNotEqual(j["investigate"]["extractor"]["model"], j["investigate"]["checker"]["model"])
         self.assertEqual(len({p["model"] for p in j["ai_reader"]["readers"] + [j["ai_reader"]["arbiter"]]}), 3)
+
+
+class Comparable(Base):
+    def test_scope_and_comparable(self):
+        self.assertEqual(IV.scope("There are 2,000,000 registered voters in Lagos State."), frozenset({"lagos"}))
+        self.assertIn("national", IV.scope("Registered voters nationwide number 93 million."))
+        self.assertIn("sub", IV.scope("Ward 3 has 4,000 voters."))
+        mk = lambda q, v, **k: dict({"quote": q, "subject": "registered voters", "period": "2023", "value": v, "method": "ai:x"}, **k)
+        self.assertFalse(IV.comparable(mk("Lagos has 7,000,000 registered voters.", 7e6), mk("Kano has 5,000,000 registered voters.", 5e6))[0])
+        self.assertFalse(IV.comparable(mk("Registered voters were 1,906,390.", 1906390), mk("Registered voters were 93,469,008.", 93469008))[0])      # no place, 49x
+        self.assertFalse(IV.comparable(mk("Registered voters were 1,906,390.", 1906390, method="rules"), mk("Registered voters were 1,800,000.", 1800000, method="rules"))[0])
+        self.assertTrue(IV.comparable(mk("Registered voters were 93,469,008.", 93469008), mk("Registered voters were 93,522,272.", 93522272))[0])
+        self.assertTrue(IV.comparable(mk("Lagos has 7,000,000 registered voters.", 7e6), mk("Registered voters in Lagos are 7,100,000.", 7.1e6))[0])
+
+    def test_old_noisy_cases_are_withdrawn_not_deleted_and_published_untouched(self):
+        a, b = "Registered voters were 1,906,390 in 2023.", "Registered voters were 93,469,008 in 2023."
+        self.add("a.ng", [a], [C(a, 1906390, kind="statement", subject="registered voters")])
+        self.add("b.ng", [b], [C(b, 93469008, kind="statement", subject="registered voters")])
+        db = IV.open_db(self.d); IV.understand(db, self.d, {}, 10, [Fake("x", self.ext_fn)])
+        rows = [dict(r) for r in db.execute("SELECT * FROM iv_claims")]
+        db.execute("INSERT INTO iv_cases VALUES(?,?,?,?,?,?,?,?,?,?)", ("diff:old", "2026-12-22", "documents_differ", "q", "s", "budget_amount", "naira", "2023", rows[0]["id"], rows[1]["id"]))
+        IV.step(db, "diff:old", "connect", "open", "t"); db.commit()
+        self.assertEqual(IV.withdraw_noise(db), 1); db.commit()
+        self.assertEqual(IV.status_of(db, "diff:old"), "withdrawn")
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM iv_steps WHERE case_id='diff:old'").fetchone()[0], 2)    # history kept
+        self.assertEqual(IV.withdraw_noise(db), 0); db.close()
