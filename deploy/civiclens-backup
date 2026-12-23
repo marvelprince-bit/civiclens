@@ -1,9 +1,26 @@
 #!/usr/bin/env bash
 # Daily copy of all evidence and history; keeps 14 days on this server. Copy /var/backups/civiclens off the server regularly.
+# Databases are copied with SQLite's own backup, which gives a consistent snapshot even while the services are writing; the live .db, -wal and -shm files are left out of the tarball.
 set -euo pipefail
 B=/var/backups/civiclens; install -d -m 700 "$B"
-F="$B/civiclens-$(date -u +%Y%m%dT%H%MZ).tar.gz"
-tar -czf "$F" -C /var/lib civiclens
+S="$(date -u +%Y%m%dT%H%MZ)"
+F="$B/civiclens-$S.tar.gz"
+STAGE="$(mktemp -d)"; trap 'rm -rf "$STAGE"' EXIT
+install -d "$STAGE/civiclens"
+find /var/lib/civiclens -type f -name '*.db' | while read -r db; do
+  rel="${db#/var/lib/}"; install -d "$STAGE/$(dirname "$rel")"
+  python3 - "$db" "$STAGE/$rel" <<'PY'
+import sqlite3, sys
+src = sqlite3.connect("file:%s?mode=ro" % sys.argv[1], uri=True, timeout=60)
+dst = sqlite3.connect(sys.argv[2])
+src.backup(dst)
+dst.close(); src.close()
+PY
+done
+T="$B/civiclens-$S.tar"
+tar -cf "$T" --exclude='*.db' --exclude='*.db-wal' --exclude='*.db-shm' -C /var/lib civiclens
+tar -rf "$T" -C "$STAGE" civiclens
+gzip -f "$T"
 sha256sum "$F" > "$F.sha256"
 ls -1t "$B"/civiclens-*.tar.gz | tail -n +15 | while read -r x; do rm -f "$x" "$x.sha256"; done
 echo "$F"

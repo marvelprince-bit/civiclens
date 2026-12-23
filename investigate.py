@@ -127,35 +127,55 @@ STATE_NAMES = ("abia", "adamawa", "akwa ibom", "anambra", "bauchi", "bayelsa", "
                "kaduna", "kano", "katsina", "kebbi", "kogi", "kwara", "lagos", "nasarawa", "ogun", "ondo", "osun", "oyo", "plateau", "rivers", "sokoto", "taraba", "yobe", "zamfara",
                "fct", "abuja")
 NATIONAL = re.compile(r"\b(nationwide|national(?:ly)?|across the country|all (?:36 )?states|entire country|whole country|in nigeria|nigeria['\u2019]s|nigerians? (?:registered|voters)|total (?:number )?of registered)\b", re.I)
-SUBLEVEL = re.compile(r"\b(ward|wards|lga|lgas|local government|polling units?|constituency|constituencies|senatorial|federal constituency|district|registration area|state assembly)\b", re.I)
+COUNTRIES = ("gambia", "ghana", "kenya", "liberia", "sierra leone", "senegal", "cameroon", "benin", "togo", "ivory coast", "mali", "burkina faso", "chad", "uganda", "tanzania", "zambia",
+             "zimbabwe", "malawi", "south africa", "ethiopia", "egypt", "united states", "united kingdom", "india", "venezuela", "germany", "france", "brazil")
+SUBUNIT = re.compile(r"\b(?:ward|polling unit|pu|lga|local government area|registration area)s?\b", re.I)
+SUBKEY_AFTER = re.compile(r"\b(?i:ward|polling unit|pu|lga|local government area|registration area)s?\s*(?:of|no\.?|number|code|:|-)?\s*((?:[A-Z0-9][\w/\-]*)(?:\s+[A-Z0-9][\w/\-]*){0,2})")
+SUBKEY_BEFORE = re.compile(r"\b((?:[A-Z0-9][\w\-]*)(?:\s+[A-Z0-9][\w\-]*){0,1})\s+(?i:ward|lga|local government area|registration area)\b")
+ELECTIONS_KIND = (("presidential", r"presidential"), ("governorship", r"governorship|gubernatorial"), ("senate", r"senate|senatorial"),
+                  ("house of representatives", r"house of representatives|federal constituency|reps\b"), ("state assembly", r"state (?:house of )?assembly"),
+                  ("area council", r"area council|fct council|council(?:lor)? election|chairmanship"), ("by-election", r"by-?election"), ("rerun", r"re-?run|supplementary"))
 
 
 def scope(text):
-    """What place the sentence is about, only as far as the sentence itself says: a set of state names, 'national', 'sub' (ward, LGA, polling unit...), or empty if it does not say."""
+    """What place the sentence is about, only as far as the sentence itself says: state names, 'country:x', 'national', a named ward or polling unit as 'sub:name',
+    a bare 'sub' when a ward, LGA or polling unit is mentioned without a name, or empty when it says nothing."""
     t = (text or "").lower()
     out = {n for n in STATE_NAMES if re.search(r"\b%s\b" % re.escape(n), t)}
     if "abuja" in out or "fct" in out:
         out = (out - {"abuja"}) | {"fct"}
+    out |= {"country:" + c for c in COUNTRIES if re.search(r"\b%s\b" % re.escape(c), t)}
     if NATIONAL.search(text or ""):
         out.add("national")
-    if SUBLEVEL.search(text or ""):
-        out.add("sub")
+    if SUBUNIT.search(text or ""):
+        keys = {m.group(1).strip().lower() for m in SUBKEY_AFTER.finditer(text or "")} | {m.group(1).strip().lower() for m in SUBKEY_BEFORE.finditer(text or "")}
+        out |= {"sub:" + k for k in keys} if keys else {"sub"}
     return frozenset(out)
 
 
+def election_kinds(text):
+    t = (text or "").lower()
+    return frozenset(k for k, rx in ELECTIONS_KIND if re.search(rx, t))
+
+
 def comparable(a, b, ratio=3.0):
-    """Can two statements be about the same thing at all? Different places, different years, or one far larger than the other with no place stated mean they are not, and no case is opened.
-    Returns (True, '') or (False, reason)."""
-    sa, sb = scope(a["quote"] + " " + a["subject"]), scope(b["quote"] + " " + b["subject"])
+    """Can two statements be about the same thing at all? Different countries, states, wards, elections or years, or one far larger than the other with no place stated, mean they are not,
+    and no case is opened. Returns (True, '') or (False, reason)."""
+    ta, tb = a["quote"] + " " + a["subject"], b["quote"] + " " + b["subject"]
+    sa, sb = scope(ta), scope(tb)
     if "sub" in sa or "sub" in sb:
-        return False, "one of the figures is for a ward, local government, polling unit or constituency, so the two are not the same level"
+        return False, "a ward, local government area or polling unit is mentioned without a name, so the two cannot be matched to the same place"
     if sa != sb:
         return False, "the two sentences are about different places (%s and %s)" % (", ".join(sorted(sa)) or "none stated", ", ".join(sorted(sb)) or "none stated")
+    ea, eb = election_kinds(ta), election_kinds(tb)
+    rules = str(a.get("method") or "").startswith("rules") or str(b.get("method") or "").startswith("rules")
+    if ea != eb and ((ea and eb) or rules):
+        return False, "the two sentences are about different elections (%s and %s)" % (", ".join(sorted(ea)) or "none stated", ", ".join(sorted(eb)) or "none stated")
     ya, yb = years((a["period"] or "") + " " + a["quote"]), years((b["period"] or "") + " " + b["quote"])
     if ya and yb and not (ya & yb):
         return False, "the figures refer to different years"
     if not sa:
-        if str(a.get("method") or "").startswith("rules") or str(b.get("method") or "").startswith("rules"):
+        if rules:
             return False, "a fixed-rule reading cannot tell the place, and neither sentence states one"
         hi, lo = max(abs(a["value"]), abs(b["value"])), min(abs(a["value"]), abs(b["value"]))
         if lo == 0 or hi / lo > ratio:
@@ -259,8 +279,13 @@ def transient(e):
 
 
 def understand(db, d, env, limit, provs):
-    n = {"docs_read": 0, "claims_kept": 0, "claims_refused": 0, "ai_deferred": ""}
-    for doc in pending_docs(db, d, limit):
+    n = {"docs_read": 0, "claims_kept": 0, "claims_refused": 0, "ai_deferred": "", "docs_reanalysed": 0}
+    todo = pending_docs(db, d, limit)
+    if provs and len(todo) < limit:        # an AI model is now available: documents that were only read by fixed rules are read again, a few per pass
+        for r in db.execute("SELECT i.sha256, i.source_id, i.url, i.title, i.ext, i.at, (SELECT MIN(first_seen) FROM versions v WHERE v.sha256=i.sha256) AS fs FROM iv_docs i "
+                            "WHERE i.status='read' AND (i.method IS NULL OR i.method NOT LIKE 'ai:%') ORDER BY i.at LIMIT ?", (limit - len(todo),)).fetchall():
+            todo.append({"sha256": r[0], "source_id": r[1], "url": r[2] or "", "title": r[3] or "", "ext": r[4], "date": r[6] or r[5] or "", "redo": True})
+    for doc in todo:
         p, ext = object_path(d, doc["sha256"], doc["ext"], doc["source_id"])
         host = (re.match(r"https?://([^/]+)", doc["url"] or "") or [None, ""])[1]
         if not p:
@@ -290,7 +315,11 @@ def understand(db, d, env, limit, provs):
             db.execute("INSERT OR IGNORE INTO iv_claims(sha256,url,host,doc_date,at,actor,subject,metric,value,unit,period,kind,quote,method) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                        (doc["sha256"], doc["url"], host, doc["date"], now(), k["actor"], k["subject"], k["metric"], k["value"], k["unit"], k["period"], k["kind"], k["quote"], method))
             kept += 1
-        db.execute("INSERT OR IGNORE INTO iv_docs VALUES(?,?,?,?,?,?,?,?,?,?,?)", (doc["sha256"], doc["source_id"], doc["url"], host, doc["title"], ext, now(), "read", kept, method, err))
+        if doc.get("redo"):
+            db.execute("UPDATE iv_docs SET at=?, claims=?, method=?, error=? WHERE sha256=?", (now(), kept, method, err, doc["sha256"]))
+            n["docs_reanalysed"] += 1
+        else:
+            db.execute("INSERT OR IGNORE INTO iv_docs VALUES(?,?,?,?,?,?,?,?,?,?,?)", (doc["sha256"], doc["source_id"], doc["url"], host, doc["title"], ext, now(), "read", kept, method, err))
         n["docs_read"] += 1
         n["claims_kept"] += kept
     return n
@@ -450,6 +479,10 @@ def advance(db, d, env, c, provs):
     checker = provs[1] if len(provs) > 1 else None
     for r in db.execute("SELECT * FROM iv_cases WHERE origin='documents_differ' ORDER BY opened_at").fetchall():
         st = status_of(db, r["id"])
+        if st == "lead" and checker:           # a lead that was held only because no second model existed is examined again once one is configured
+            last = db.execute("SELECT text FROM iv_steps WHERE case_id=? ORDER BY id DESC LIMIT 1", (r["id"],)).fetchone()
+            if last and "no second AI model is configured" in (last[0] or ""):
+                st = "open"
         if st not in ("open",):
             continue
         a, b = claim(db, r["claim_a"]), claim(db, r["claim_b"])
@@ -509,7 +542,7 @@ def advance(db, d, env, c, provs):
         a, b = claim(db, r["claim_a"]), claim(db, r["claim_b"])
         newer = db.execute("SELECT * FROM iv_claims WHERE id > ? ORDER BY id", (max(a["id"], b["id"]),)).fetchall()
         for x in map(dict, newer):
-            if x["sha256"] not in (a["sha256"], b["sha256"]) and same_quantity(a, x, tolo) and x["value"] in (a["value"], b["value"]):
+            if x["sha256"] not in (a["sha256"], b["sha256"]) and same_quantity(a, x, tolo) and x["value"] in (a["value"], b["value"]) and comparable(a, x)[0] and comparable(b, x)[0]:
                 text = "Update on %s (%s): a newer public document (%s, fingerprint %s) prints %s, matching one of the two earlier figures; %s." % (
                     a["subject"], a["metric"].replace("_", " "), x["host"] or "document", x["sha256"][:12], fmtv(x["value"]), A.NOT_CAUSE)
                 if A.publish(db, d, "investigate", "iv:%s:update:%d" % (r["id"], x["id"]), "investigation_update", text):

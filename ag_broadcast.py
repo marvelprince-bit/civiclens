@@ -6,7 +6,7 @@ Keys: the operator's X app keys (OAuth 1.0a user context), held only in environm
 Lines published before broadcasting was switched on are never posted (no flood of old items). At most max_per_hour posts per hour; a rate-limit answer stops the round.
 While switched off, the next posts are written to public/agents/broadcast_preview.json so the operator can see exactly what would go out.
 Config: "agents": {"broadcast": {"enabled": false, "start_at": "2027-01-16T00:00:00Z", "public_url": "https://...", "max_per_hour": 20,
-          "kinds": ["form_check", "witness_photos_differ", "photo_differs_from_inec_form", "collation_bound", "reported_figure_differs", "claim_check", "finding_withdrawn", "sample_rate"],
+          "kinds": ["form_check", "witness_photos_differ", "photo_differs_from_inec_form", "collation_bound", "reported_figure_differs", "claim_check", "finding_withdrawn", "sample_rate", "documents_differ", "investigation_update"],
           "endpoint": "https://api.x.com/2/tweets", "key_env": {"api_key": "X_API_KEY", "api_secret": "X_API_SECRET", "token": "X_ACCESS_TOKEN", "token_secret": "X_ACCESS_SECRET"}}}
 Cost: X bills posting per request under its pay-per-use plan; check the current price on X's developer pages before switching on.
 """

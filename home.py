@@ -11,6 +11,9 @@ import investigator as inv
 
 E = html.escape
 MONEY = ("budget_amount", "amount_released", "amount_spent", "contract_value", "contracts_awarded")
+# What the Discoveries card shows: findings and updates about documents or forms. Daily records, method changes and other upkeep stay in the public history only.
+DISCOVERY_KINDS = ("form_check", "witness_photos_differ", "photo_differs_from_inec_form", "collation_bound", "reported_figure_differs", "claim_check", "finding_withdrawn",
+                   "documents_differ", "investigation_update")
 LIVE = ("open", "seeking", "lead", "challenged", "unresolved", "evidence_found")
 STATUS_WORDS = {"open": "comparing", "seeking": "looking for evidence", "lead": "lead (not published)", "challenged": "testing ordinary explanations",
                 "unresolved": "unresolved", "evidence_found": "new evidence found", "verified": "verified", "published": "published"}
@@ -179,7 +182,7 @@ def home_page(d):
         w("<p class='m'>No open cases yet. Cases open by themselves when documents disagree or when a promised figure has no later document.</p>")
 
     # 2 discoveries
-    pub = _rows(db, "SELECT at, agent, kind, text FROM agent_published ORDER BY at DESC LIMIT 8") if db else []
+    pub = _rows(db, "SELECT at, agent, kind, text FROM agent_published WHERE kind IN (%s) ORDER BY at DESC LIMIT 8" % ",".join("?" * len(DISCOVERY_KINDS)), DISCOVERY_KINDS) if db else []
     w('</section><section class="card" id="discoveries"><h2>Discoveries <a href="/records">public history</a></h2>')
     if pub:
         w("<ul class='feed'>")

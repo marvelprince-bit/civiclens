@@ -198,7 +198,7 @@ class Comparable(Base):
     def test_scope_and_comparable(self):
         self.assertEqual(IV.scope("There are 2,000,000 registered voters in Lagos State."), frozenset({"lagos"}))
         self.assertIn("national", IV.scope("Registered voters nationwide number 93 million."))
-        self.assertIn("sub", IV.scope("Ward 3 has 4,000 voters."))
+        self.assertIn("sub:3", IV.scope("Ward 3 has 4,000 voters."))
         mk = lambda q, v, **k: dict({"quote": q, "subject": "registered voters", "period": "2023", "value": v, "method": "ai:x"}, **k)
         self.assertFalse(IV.comparable(mk("Lagos has 7,000,000 registered voters.", 7e6), mk("Kano has 5,000,000 registered voters.", 5e6))[0])
         self.assertFalse(IV.comparable(mk("Registered voters were 1,906,390.", 1906390), mk("Registered voters were 93,469,008.", 93469008))[0])      # no place, 49x
@@ -218,3 +218,47 @@ class Comparable(Base):
         self.assertEqual(IV.status_of(db, "diff:old"), "withdrawn")
         self.assertEqual(db.execute("SELECT COUNT(*) FROM iv_steps WHERE case_id='diff:old'").fetchone()[0], 2)    # history kept
         self.assertEqual(IV.withdraw_noise(db), 0); db.close()
+
+
+class AuditFixes(Base):
+    def mk(self, q, v, **k):
+        return dict({"quote": q, "subject": "registered voters", "period": "2023", "value": v, "method": "ai:x"}, **k)
+
+    def test_countries_elections_and_wards(self):
+        c = IV.comparable
+        self.assertFalse(c(self.mk("Ghana had 17,000,000 registered voters.", 1.7e7), self.mk("Kenya had 17,500,000 registered voters.", 1.75e7))[0])
+        self.assertFalse(c(self.mk("Lagos had 7,000,000 voters for the governorship election.", 7e6), self.mk("Lagos had 7,100,000 voters for the presidential election.", 7.1e6))[0])
+        self.assertTrue(c(self.mk("Ward Ikeja 3 has 4,000 registered voters.", 4000), self.mk("Registered voters in Ikeja 3 ward were 4,200.", 4200))[0])
+        self.assertFalse(c(self.mk("Ward Ikeja 3 has 4,000 registered voters.", 4000), self.mk("Registered voters in Ward Yaba 1 were 4,200.", 4200))[0])
+        self.assertTrue(c(self.mk("Registered voters nationwide: 93,469,008.", 93469008), self.mk("For the presidential election registered voters nationwide were 93,522,272.", 93522272))[0])
+
+    def test_update_is_not_published_from_a_different_state_or_year(self):
+        s1 = "Lagos State had 7,000,000 registered voters in 2023, INEC said."
+        s2 = "Lagos State had 7,200,000 registered voters in 2023, a later table shows."
+        self.add("a.ng", [s1], [C(s1, 7000000, kind="statement", subject="Lagos registered voters", period="2023")]); self.add("b.ng", [s2], [C(s2, 7200000, kind="statement", subject="Lagos registered voters", period="2023")])
+        for x in self.extract.values():
+            for cl in x:
+                cl["metric"] = "registered_voters"; cl["unit"] = "people"
+        self.run_iv()
+        s3 = "Kano State had 7,200,000 registered voters in 2019, a table shows."
+        self.add("c.ng", [s3], [dict(C(s3, 7200000, kind="statement", subject="Lagos registered voters", period="2019"), metric="registered_voters", unit="people")])
+        self.assertEqual(self.run_iv()["updates"], 0)
+
+    def test_documents_read_by_rules_are_read_again_when_ai_arrives(self):
+        t1 = "INEC said the number of registered voters nationwide is 93,469,008 for the 2023 election."
+        self.add("inecnigeria.org", [t1])
+        IV.providers = lambda d, env: []
+        out = IV.run(self.d, env={})
+        self.assertEqual(out["claims_kept"], 1)
+        self.add("x.ng", ["Unrelated text."], None)
+        out = self.run_iv()
+        self.assertEqual(out["docs_reanalysed"], 1)
+        db = IV.open_db(self.d)
+        self.assertEqual(db.execute("SELECT method FROM iv_docs WHERE status='read' AND claims>=0 ORDER BY at LIMIT 1").fetchone()[0][:3] in ("ai:", "rul"), True); db.close()
+
+    def test_lead_is_examined_again_when_a_second_model_is_added(self):
+        self.add("a.ng", [S1], [C(S1, 355000000000)]); self.add("b.ng", [S2], [C(S2, 318000000000)])
+        self.run_iv(checker=False)
+        self.assertEqual(self.cases()[0]["status"], "lead")
+        out = self.run_iv(checker=True)
+        self.assertEqual(out["published"], 1); self.assertEqual(self.cases()[0]["status"], "published")
