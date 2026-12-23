@@ -56,3 +56,6 @@ The live test server had 433 open cases, mostly national totals compared with st
 
 ## 2026-12-22 acknowledged history breaks
 `agents.py acknowledge DIR --line N --reason TEXT` records a link break openly: public/known_breaks.json (line, both fingerprints, reason, time) plus a `chain_break_acknowledged` entry in the history itself. verify_chain.check accepts a break only for that exact line with that exact content; an edited line, a different break or a moved line is still refused. Nothing in the history is edited or removed. Then `agents.py resume DIR`. The browser Verify page does not read known_breaks.json yet, so it will still list the break; that is a known gap, not a hidden one.
+
+## 2026-12-22 root cause of the history forks
+Two forks existed (line 7859 on 20 Dec, line 11277 on 22 Dec 04:48 UTC). Cause: `seal_history` read the chain head and appended with no lock, so two publishing processes could use the same head and the second wrote from a stale one. Fixed with `history_lock` (an exclusive lock file, `public/.history.lock`, on Linux and Windows) around the whole read and append. Test `test_history_lock` fails 10 of 10 runs without the lock and passes with it. The two old forks are acknowledged openly with `agents.py acknowledge`; nothing was edited. 648 tests OK.

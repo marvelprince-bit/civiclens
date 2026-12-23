@@ -578,7 +578,49 @@ def import_audit(db, d, path):
 
 
 # ------------------------------------------------------------------ publishing
+class history_lock:
+    """Exclusive lock around reading the chain head and appending to it, shared by every process that publishes (runner, agents, autoread, operator commands).
+    Without it two writers can read the same head and the second one's entries link to a stale previous fingerprint, which forks the chain."""
+
+    def __init__(self, out):
+        self.path = os.path.join(out, ".history.lock")
+
+    def __enter__(self):
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        self.fh = open(self.path, "a+b")
+        try:
+            import fcntl
+            fcntl.flock(self.fh, fcntl.LOCK_EX)
+        except ImportError:
+            import msvcrt                     # Windows: lock one byte, waiting until it is free
+            self.fh.seek(0)
+            while True:
+                try:
+                    msvcrt.locking(self.fh.fileno(), msvcrt.LK_LOCK, 1)
+                    break
+                except OSError:
+                    time.sleep(0.05)
+        return self
+
+    def __exit__(self, *a):
+        try:
+            try:
+                import fcntl
+                fcntl.flock(self.fh, fcntl.LOCK_UN)
+            except ImportError:
+                import msvcrt
+                self.fh.seek(0)
+                msvcrt.locking(self.fh.fileno(), msvcrt.LK_UNLCK, 1)
+        finally:
+            self.fh.close()
+
+
 def seal_history(out, events, content_sha, publisher, n_findings, n_sources):
+    with history_lock(out):
+        return _seal_history(out, events, content_sha, publisher, n_findings, n_sources)
+
+
+def _seal_history(out, events, content_sha, publisher, n_findings, n_sources):
     """Append new events and (when the published content changed) a release entry to the hash-chained changelog, and
     record the new head in anchors.txt. Never rewrites an existing line."""
     if verify_chain is None:
