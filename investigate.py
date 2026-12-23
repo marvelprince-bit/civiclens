@@ -43,9 +43,10 @@ CREATE TABLE IF NOT EXISTS iv_docs(sha256 TEXT PRIMARY KEY, source_id TEXT, url 
 CREATE TABLE IF NOT EXISTS iv_claims(id INTEGER PRIMARY KEY AUTOINCREMENT, sha256 TEXT, url TEXT, host TEXT, doc_date TEXT, at TEXT, actor TEXT, subject TEXT, metric TEXT,
   value REAL, unit TEXT, period TEXT, kind TEXT, quote TEXT, method TEXT, UNIQUE(sha256, subject, metric, value, quote));
 CREATE TABLE IF NOT EXISTS iv_cases(id TEXT PRIMARY KEY, opened_at TEXT, origin TEXT, question TEXT, subject TEXT, metric TEXT, unit TEXT, period TEXT, claim_a INTEGER, claim_b INTEGER);
+CREATE TABLE IF NOT EXISTS iv_keys(claim_id INTEGER PRIMARY KEY, country TEXT, level TEXT, state TEXT, sub TEXT, election_type TEXT, years TEXT);
 CREATE TABLE IF NOT EXISTS iv_steps(id INTEGER PRIMARY KEY AUTOINCREMENT, case_id TEXT, at TEXT, step TEXT, status TEXT, text TEXT, data TEXT);
 """
-WRITE_ONCE = ("iv_claims", "iv_cases", "iv_steps")
+WRITE_ONCE = ("iv_claims", "iv_cases", "iv_steps", "iv_keys")
 STEPS = ("understand", "connect", "investigate", "challenge", "verify", "publish", "remember")
 METRICS = ("registered_voters", "collected_pvcs", "uncollected_pvcs", "polling_units", "accredited_voters", "votes_cast", "valid_votes", "rejected_votes",
            "party_votes", "devices", "staff", "budget_amount", "amount_released", "amount_spent", "contract_value", "contracts_awarded", "count", "percentage", "date_deadline", "other")
@@ -156,6 +157,30 @@ def scope(text):
 def election_kinds(text):
     t = (text or "").lower()
     return frozenset(k for k, rx in ELECTIONS_KIND if re.search(rx, t))
+
+
+def claim_key(c):
+    """The structured place, election and year of a statement, as fields (not words): country, level (national, state, sub, none), state, sub (named ward, LGA or polling unit), election type, years."""
+    text = (c.get("quote") or "") + " " + (c.get("subject") or "")
+    sc = scope(text)
+    states = sorted(x for x in sc if x in STATE_NAMES or x == "fct")
+    countries = sorted(x[8:] for x in sc if x.startswith("country:"))
+    subs = sorted(x[4:] for x in sc if x.startswith("sub:"))
+    level = "sub" if ("sub" in sc or subs) else "state" if states else "national" if "national" in sc else "none"
+    country = countries[0] if countries else "nigeria"
+    return {"country": country, "level": level, "state": ",".join(states), "sub": ",".join(subs), "election_type": ",".join(sorted(election_kinds(text))),
+            "years": ",".join(sorted(years((c.get("period") or "") + " " + (c.get("quote") or ""))))}
+
+
+def store_keys(db):
+    """Writes each statement's structured key once. Returns how many were added."""
+    k = 0
+    for r in db.execute("SELECT * FROM iv_claims WHERE id NOT IN (SELECT claim_id FROM iv_keys)").fetchall():
+        c = dict(r)
+        key = claim_key(c)
+        db.execute("INSERT OR IGNORE INTO iv_keys VALUES(?,?,?,?,?,?,?)", (c["id"], key["country"], key["level"], key["state"], key["sub"], key["election_type"], key["years"]))
+        k += 1
+    return k
 
 
 def comparable(a, b, ratio=3.0):
@@ -376,6 +401,7 @@ def connect(db, d, c):
     except Exception:
         last = 0
     n = {"compared": 0, "agree": 0, "cases_opened": 0, "missing_evidence_opened": 0}
+    n["keys_stored"] = store_keys(db)
     groups = buckets(claims)
     for group in groups.values():
         for i, a in enumerate(group):
@@ -573,7 +599,8 @@ def export(db, d):
         for i in (r["claim_a"], r["claim_b"]):
             c = claim(db, i) if i else None
             if c:
-                ev.append({"url": c["url"], "host": c["host"], "archived": c["doc_date"], "sha256": c["sha256"], "value": c["value"], "unit": c["unit"], "period": c["period"], "kind": c["kind"], "sentence": c["quote"], "read_by": c["method"]})
+                kr = db.execute("SELECT country, level, state, sub, election_type, years FROM iv_keys WHERE claim_id=?", (i,)).fetchone()
+                ev.append({"key": dict(kr) if kr else None, "url": c["url"], "host": c["host"], "archived": c["doc_date"], "sha256": c["sha256"], "value": c["value"], "unit": c["unit"], "period": c["period"], "kind": c["kind"], "sentence": c["quote"], "read_by": c["method"]})
         cases.append({"id": r["id"], "opened": r["opened_at"], "origin": r["origin"], "question": r["question"], "subject": r["subject"], "metric": r["metric"],
                       "status": steps[-1]["status"] if steps else "open", "steps": steps, "evidence": ev})
     pub = os.path.join(d, "public")

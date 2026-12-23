@@ -108,6 +108,8 @@ def cycle(d, now=None):
         _skip("find names in saved reports", "no AI provider configured", log)
     import investigate
     _stage("investigate (understand, connect, investigate, challenge, verify, publish, remember)", lambda: investigate.run(d), log)
+    import election_data
+    _stage("historical election data (five investigations on the structured record)", lambda: election_data.analyse(d), log)
     import ocds
     _stage("import procurement records found in the archive", lambda: ocds.scan(d), log)
     _stage("check procurement records", lambda: ocds.check(d), log)

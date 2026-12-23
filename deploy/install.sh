@@ -164,6 +164,7 @@ UNIT
 install -m 755 "$APP/src/deploy/civiclens-update" /usr/local/bin/civiclens-update
 install -m 755 "$APP/src/deploy/civiclens-status" /usr/local/bin/civiclens-status
 install -m 755 "$APP/src/deploy/civiclens-backup" /usr/local/bin/civiclens-backup
+install -m 755 "$APP/src/deploy/civiclens-history" /usr/local/bin/civiclens-history
 cat > /etc/systemd/system/civiclens-backup.service <<UNIT
 [Unit]
 Description=CivicLens daily backup
@@ -198,7 +199,7 @@ fi
 
 echo "== checks before start"
 echo "selfcheck: $(sudo -u civiclens "$APP/venv/bin/python" "$APP/src/investigator.py" selfcheck | grep -c MISSING) files missing"
-( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_agents test_rla test_tabulate test_forensics test_record test_sheets test_refset test_investigate test_home 2>&1 | tail -1 )
+( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_agents test_rla test_tabulate test_forensics test_record test_sheets test_refset test_investigate test_home test_election_data 2>&1 | tail -1 )
 
 systemctl daemon-reload
 systemctl enable --now civiclens-capture civiclens-autoread civiclens-agents civiclens-backup.timer

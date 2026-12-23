@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Load the historical election data bundle into the structured record, then run the five investigations once.
+# Usage: sudo civiclens-history /path/to/bundle.tgz     (or a folder laid out like the archive)
+# The bundle is third-party data: it stays on this server, is never copied into the public site, and its files are fingerprinted at ingest.
+set -euo pipefail
+SRC="${1:?usage: civiclens-history BUNDLE.tgz|FOLDER}"
+APP=/opt/civiclens; DATA=/var/lib/civiclens; DEST="$DATA/history_source"
+install -d -o civiclens -g civiclens -m 750 "$DEST"
+if [ -d "$SRC" ]; then DEST="$SRC"; else tar -xzf "$SRC" -C "$DEST"; chown -R civiclens:civiclens "$DEST"; fi
+sha256sum "$SRC" 2>/dev/null | head -1 || true
+sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" "$APP/src/election_data.py" ingest "$DATA" "$DEST"
+sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" "$APP/src/election_data.py" analyse "$DATA"
