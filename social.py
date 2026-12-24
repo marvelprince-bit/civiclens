@@ -34,6 +34,7 @@ import urllib.parse
 import urllib.request
 
 import agents as A
+import relevance
 import investigator as inv
 
 KIND_WEIGHT = {"form_check": 9, "collation_bound": 9, "photo_differs_from_inec_form": 8, "witness_photos_differ": 8, "reported_figure_differs": 7,
@@ -111,8 +112,12 @@ def candidates(db, since_iso, kinds=tuple(KIND_WEIGHT)):
         if k in seen:
             continue
         seen.add(k)
-        out.append(dict(r))
-    out.sort(key=lambda r: (-KIND_WEIGHT.get(r["kind"], 1), -time.mktime(time.strptime(r["at"][:19], "%Y-%m-%dT%H:%M:%S"))))
+        r = dict(r)
+        r["tier"] = relevance.tier(r["text"])
+        if r["tier"] == "archive":                      # general budgets, procurement and promises are kept but are not posted before the elections end
+            continue
+        out.append(r)
+    out.sort(key=lambda r: (r["tier"] != "2027", -KIND_WEIGHT.get(r["kind"], 1), -time.mktime(time.strptime(r["at"][:19], "%Y-%m-%dT%H:%M:%S"))))
     return out
 
 

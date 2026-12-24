@@ -33,6 +33,7 @@ import html
 import json
 import os
 import re
+import sqlite3
 import sys
 import time
 
@@ -380,6 +381,41 @@ def understand(db, d, env, limit, provs):
     return n
 
 
+def pdf_leads(db, d, limit=25):
+    """Figures from the archive's official PDFs, as private leads. Only a number that BOTH independent readings (text layer and OCR) printed the same number of times is used, and only from a
+    sentence the fixed-rule reader recognises. These claims carry no archived web copy, so the verify step cannot re-open them: a case that rests on one stays a lead and is never published."""
+    n = {"pdf_docs": 0, "pdf_claims": 0}
+    path = os.path.join(d, "documents.db")
+    if not os.path.exists(path):
+        return n
+    dr = sqlite3.connect(path)
+    dr.row_factory = sqlite3.Row
+    try:
+        done = {r[0] for r in db.execute("SELECT sha256 FROM iv_docs WHERE method='pdf-two-readings'")}
+        for doc in dr.execute("SELECT sha256, name FROM dr_docs WHERE kind='official' ORDER BY name").fetchall():
+            if doc["sha256"] in done:
+                continue
+            if n["pdf_docs"] >= limit:
+                break
+            agreed = {(r[0], r[1]) for r in dr.execute("SELECT page, value FROM dr_numbers WHERE sha256=? AND status='agreed'", (doc["sha256"],))}
+            kept = 0
+            for pg in dr.execute("SELECT page, text FROM dr_pages WHERE sha256=? AND reader='layer' AND text != '' ORDER BY page", (doc["sha256"],)).fetchall():
+                flat = norm_space(pg["text"])
+                for cl in rule_claims(pg["text"]):
+                    k = keep_claim(cl, flat)
+                    if not k or (pg["page"], int(k["value"])) not in agreed:
+                        continue
+                    db.execute("INSERT OR IGNORE INTO iv_claims(sha256,url,host,doc_date,at,actor,subject,metric,value,unit,period,kind,quote,method) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                               (doc["sha256"], "", "archive PDF (private)", "", now(), "", k["subject"], k["metric"], k["value"], k["unit"], k["period"], k["kind"], k["quote"], "pdf-two-readings"))
+                    kept += 1
+            db.execute("INSERT OR IGNORE INTO iv_docs VALUES(?,?,?,?,?,?,?,?,?,?,?)", (doc["sha256"], "archive", "", "archive PDF (private)", doc["name"], "pdf", now(), "read", kept, "pdf-two-readings", None))
+            n["pdf_docs"] += 1
+            n["pdf_claims"] += kept
+    finally:
+        dr.close()
+    return n
+
+
 # ---------------------------------------------------------------- 2. connect
 def step(db, case, name, status, text, data=None):
     db.execute("INSERT INTO iv_steps(case_id,at,step,status,text,data) VALUES(?,?,?,?,?,?)", (case, now(), name, status, text, json.dumps(data or {}, default=str)))
@@ -633,9 +669,13 @@ def export(db, d):
                 ev.append({"key": dict(kr) if kr else None, "url": c["url"], "host": c["host"], "archived": c["doc_date"], "sha256": c["sha256"], "value": c["value"], "unit": c["unit"], "period": c["period"], "kind": c["kind"], "sentence": c["quote"], "read_by": c["method"]})
         cases.append({"id": r["id"], "opened": r["opened_at"], "origin": r["origin"], "question": r["question"], "subject": r["subject"], "metric": r["metric"],
                       "status": steps[-1]["status"] if steps else "open", "steps": steps, "evidence": ev})
+    import relevance
+    ranked = relevance.classify_cases(cases, cfg(d).get("relevance"))      # adds tier and priority to each case in place
     pub = os.path.join(d, "public")
     os.makedirs(pub, exist_ok=True)
-    inv.write_file(os.path.join(pub, "investigations.json"), json.dumps({"generated": now(), "note": "Cases are questions the engine is pursuing. A published case states that documents differ; it is not a statement about cause.", "cases": cases}, indent=1, default=str))
+    inv.write_file(os.path.join(pub, "investigations.json"), json.dumps({"generated": now(), "note": "Cases are questions the engine is pursuing. A published case states that documents differ; it is not a statement about cause. "
+                                                                         "Tier 2027 = about the 2027 elections; baseline = an earlier election; archive = everything else. Priority (0 to 1) is a fixed formula: size of the difference in votes or voters, evidence strength, repetition.",
+                                                                         "ranked_ids": [c["id"] for c in ranked], "cases": cases}, indent=1, default=str))
     return cases
 
 
@@ -701,6 +741,7 @@ def run(d, env=None, limit=None):
         if provs and getattr(provs[0], "paid", False) and not limit:
             n_limit = int(c.get("paid_docs_per_pass", n_limit))   # a paid pass is rare, so it does more
         out.update(understand(db, d, env, n_limit, provs))
+        out.update(pdf_leads(db, d, int(c.get("pdf_docs_per_pass", 25))))
         out.update(connect(db, d, c))
         out.update(advance(db, d, env, c, provs))
         if any(getattr(p, "paid", False) and getattr(p, "used", 0) for p in provs):

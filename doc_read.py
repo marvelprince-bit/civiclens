@@ -246,6 +246,38 @@ def ingest(folder, d, kind="official", limit=None, workers=2, max_pages=None):
     return summary
 
 
+def recompute(src, dst):
+    """Rebuilds the number table from the stored readings with the current parser, into a new documents.db. Nothing is read from the PDFs again and the old database is left as it was.
+    Returns how many agreed values were added, dropped or changed against the old table (the evidence for why the parser changed)."""
+    old = open_db(src)
+    new = open_db(dst)
+    for t in ("dr_docs", "dr_pages", "dr_statements"):
+        cols = [r[1] for r in old.execute("PRAGMA table_info(%s)" % t)]
+        new.executemany("INSERT OR IGNORE INTO %s(%s) VALUES(%s)" % (t, ",".join(cols), ",".join("?" * len(cols))),
+                        (tuple(r[c] for c in cols) for r in old.execute("SELECT * FROM %s" % t)))
+    pages = {}
+    for r in old.execute("SELECT sha256, page, reader, text FROM dr_pages WHERE reader IN ('layer','ocr')"):
+        pages.setdefault((r["sha256"], r["page"]), {})[r["reader"]] = r["text"]
+    official = {r[0] for r in old.execute("SELECT sha256 FROM dr_docs WHERE kind='official'")}
+    for (sha, page), t in sorted(pages.items()):
+        if sha not in official or "layer" not in t or "ocr" not in t:
+            continue
+        for v, status, ca, cb, ctx in compare(t["layer"], t["ocr"]):
+            new.execute("INSERT INTO dr_numbers(sha256,page,value,status,layer_count,ocr_count,context) VALUES(?,?,?,?,?,?,?)", (sha, page, v, status, ca, cb, ctx))
+    new.commit()
+    q = "SELECT sha256, page, value, status FROM dr_numbers"
+    a = {(r[0], r[1], r[2]): r[3] for r in old.execute(q)}
+    b = {(r[0], r[1], r[2]): r[3] for r in new.execute(q)}
+    out = {"agreed_before": sum(1 for x in a.values() if x == "agreed"), "agreed_after": sum(1 for x in b.values() if x == "agreed"),
+           "disputed_before": sum(1 for x in a.values() if x == "disputed"), "disputed_after": sum(1 for x in b.values() if x == "disputed"),
+           "agreed_zero_before": sum(1 for k, x in a.items() if x == "agreed" and k[2] == 0), "agreed_zero_after": sum(1 for k, x in b.items() if x == "agreed" and k[2] == 0),
+           "agreed_values_dropped": sum(1 for k, x in a.items() if x == "agreed" and b.get(k) != "agreed"),
+           "agreed_values_new": sum(1 for k, x in b.items() if x == "agreed" and a.get(k) != "agreed")}
+    old.close()
+    new.close()
+    return out
+
+
 def export(db, d):
     """Counts only. No third-party text leaves the private data directory."""
     docs = [dict(r) for r in db.execute("SELECT sha256, name, kind, pages FROM dr_docs ORDER BY name")]
@@ -291,10 +323,13 @@ def main(argv=None):
     i = s.add_parser("ingest"); i.add_argument("folder"); i.add_argument("data"); i.add_argument("--kind", default="official", choices=["official", "observer"])
     i.add_argument("--limit", type=int); i.add_argument("--workers", type=int, default=2); i.add_argument("--max-pages", type=int)
     s.add_parser("show").add_argument("data")
+    rc = s.add_parser("recompute"); rc.add_argument("src"); rc.add_argument("dst")
     v = s.add_parser("verify"); v.add_argument("data"); v.add_argument("folder")
     a = ap.parse_args(argv)
     if a.cmd == "ingest":
         print(json.dumps(ingest(a.folder, a.data, a.kind, a.limit, a.workers, a.max_pages), indent=1))
+    elif a.cmd == "recompute":
+        print(json.dumps(recompute(a.src, a.dst), indent=1))
     elif a.cmd == "show":
         db = open_db(a.data); print(json.dumps(export(db, a.data), indent=1)); db.close()
     else:

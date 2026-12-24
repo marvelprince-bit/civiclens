@@ -155,6 +155,41 @@ class Helpers(unittest.TestCase):
         self.assertTrue(IV.number_printed(12.5, "a share of 12.5 percent"))
 
 
+class PdfLeads(unittest.TestCase):
+    def make(self, text_layer, agreed_values):
+        import sqlite3
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d, True)
+        dr = sqlite3.connect(os.path.join(d, "documents.db"))
+        dr.executescript("CREATE TABLE dr_docs(sha256 TEXT, name TEXT, kind TEXT, pages INT, bytes INT, at TEXT, note TEXT);"
+                         "CREATE TABLE dr_pages(sha256 TEXT, page INT, reader TEXT, chars INT, text_sha256 TEXT, text TEXT, weakly_independent INT);"
+                         "CREATE TABLE dr_numbers(id INTEGER PRIMARY KEY, sha256 TEXT, page INT, value INT, status TEXT, layer_count INT, ocr_count INT, context TEXT);")
+        dr.execute("INSERT INTO dr_docs VALUES('abc','Report.pdf','official',1,1,'t','')")
+        dr.execute("INSERT INTO dr_pages VALUES('abc',1,'layer',%d,'x',?,0)" % len(text_layer), (text_layer,))
+        for v, st in agreed_values:
+            dr.execute("INSERT INTO dr_numbers(sha256,page,value,status,layer_count,ocr_count,context) VALUES('abc',1,?,?,1,1,'')", (v, st))
+        dr.commit(); dr.close()
+        return d
+
+    def test_only_numbers_both_readings_agreed_on_become_private_leads_and_cannot_be_published(self):
+        d = self.make("After the exercise the commission reduced the number of registered voters to 9,518,188.", [(9518188, "agreed")])
+        db = IV.open_db(d)
+        n = IV.pdf_leads(db, d)
+        self.assertEqual((n["pdf_docs"], n["pdf_claims"]), (1, 1))
+        c = dict(db.execute("SELECT * FROM iv_claims").fetchone())
+        self.assertEqual((c["value"], c["method"], c["url"]), (9518188.0, "pdf-two-readings", ""))
+        self.assertFalse(IV.recheck(d, c)[0])                                   # there is no archived web copy, so the verify step can never pass: it stays a lead
+        self.assertEqual(IV.pdf_leads(db, d)["pdf_docs"], 0)                    # a document is taken once
+
+    def test_a_number_the_readings_disputed_is_not_used(self):
+        d = self.make("After the exercise the commission reduced the number of registered voters to 9,518,188.", [(9518188, "disputed")])
+        db = IV.open_db(d)
+        self.assertEqual(IV.pdf_leads(db, d)["pdf_claims"], 0)
+
+    def test_nothing_happens_without_the_documents_database(self):
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d, True)
+        self.assertEqual(IV.pdf_leads(IV.open_db(d), d), {"pdf_docs": 0, "pdf_claims": 0})
+
+
 if __name__ == "__main__":
     unittest.main()
 

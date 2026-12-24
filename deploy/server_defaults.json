@@ -31,7 +31,8 @@
       "key_env": "MISTRAL_API_KEY",
       "accept_images": true,
       "accept_text": true
-    }
+    },
+    "pdf_docs_per_pass": 25
   },
   "crawl": {
     "seeds": [
@@ -168,5 +169,12 @@
     "lookback_hours": 24,
     "base_url": "",
     "x_link_in_last_post_only": true
+  },
+  "named_cases": {
+    "_note": "Who may sign off named-person cases, and how long the named person has to reply before an allegation can be published. Not legal advice: a Nigerian lawyer must set these rules.",
+    "approvers": [
+      "Emmanuel Ikeme"
+    ],
+    "reply_window_days": 3
   }
 }

@@ -972,6 +972,28 @@ def to_csv(rows, cols):
     return buf.getvalue()
 
 
+def named_body(pub):
+    """Published named-person cases only. A reported allegation is shown as reported, with who said it, the person's reply, the status and the source fingerprint."""
+    try:
+        cases = json.load(open(os.path.join(pub, "named_cases.json"), encoding="utf-8")).get("cases", [])
+    except (OSError, ValueError):
+        cases = []
+    head = ("<h1>Named cases</h1><p>Each entry is either something a public record itself says about a named official or company, or an allegation made by someone else that we report "
+            "<b>without saying it is true</b>. The named person is contacted first and their reply is shown. Only a court decides that anything is a crime. "
+            "Every entry has a status, a fingerprint of its source, and a visible history; an entry can be corrected or withdrawn.</p>")
+    if not cases:
+        return head + "<p>No named cases are published.</p>"
+    rows = ""
+    for c in cases:
+        hist = "".join("<li><small>%s</small> %s</li>" % (E(h["at"][:10]), E(h["text"])) for h in c["history"])
+        rows += ("<article><h3>%s, %s</h3><p><span class=\"b plan\">%s</span> %s%s</p><p>%s</p>%s<p><small>Source: <a href=\"%s\">%s</a>, fingerprint %s. Identity from <a href=\"%s\">this page</a>.</small></p><ul>%s</ul></article>" % (
+            E(c["name"]), E(c["role"]), E(c["status"].upper()), ("WITHDRAWN. " if c.get("withdrawn") else ""),
+            ("Said by: " + E(c["alleged_by"])) if c.get("alleged_by") else "From a public record",
+            E(c.get("summary") or ""), ("<p><b>Reply:</b> %s</p>" % E(c["reply"])) if c.get("reply") else ("<p>%s was contacted on %s and had not replied.</p>" % (E(c["name"]), E(c["contacted_on"])) if c.get("contacted") else ""),
+            E(safe_url(c["source_url"]) or "#", quote=True), E(c["source_url"]), E(c["source_sha256"][:16]), E(safe_url(c["identity_source_url"]) or "#", quote=True), hist))
+    return head + rows
+
+
 def copy_social_cards(pub, out):
     """The daily digest card images (Instagram fetches them from a public address). The digest text files stay in the private public/ folder."""
     sd = os.path.join(pub, "social")
@@ -1055,7 +1077,7 @@ def build(d, out=None, today=None):
     except ImportError:
         pass
     body = ("<h1>%s</h1><p><b>%s</b></p><p>Know the facts. Check the evidence. Every figure links to the original public document it came from.</p>"
-            "%s<h2>Election calendar</h2>%s<p><small>Days counted from %s.</small></p><h2>Latest investigations</h2>%s<p><a href=\"investigations.html\">All investigations</a></p>"
+            "%s<h2>Election calendar</h2>%s<p><small>Days counted from %s.</small></p><h2>Latest investigations</h2>%s<p><a href=\"investigations.html\">All investigations</a> | <a href=\"named.html\">Named cases</a></p>"
             "<h2>What the documents show</h2><ul>%s</ul><h2>What we are looking for now</h2><ul>%s</ul><h2>What is live and what is planned</h2>%s") % (
         E(title), E(site.get("tagline", "Independent election intelligence")), hl,
         ("<table><tr><th>Date</th><th>Event</th><th>Remaining</th><th>Basis</th></tr>%s</table>" % cal) if cal else "<p>No calendar configured.</p>",
@@ -1067,6 +1089,8 @@ def build(d, out=None, today=None):
                 "<b>Preliminary</b>: one origin, extracted automatically, not yet compared with the original by a person.</p>%s") % (
         "".join(card(f) for f in shown) or "<p>No findings yet.</p>")
     pages["investigations.html"] = wrap("Investigations", "All findings with their evidence level.", inv_body, "", base, "investigations.html", title)
+
+    pages["named.html"] = wrap("Named cases", "Reported allegations and public-record facts about named people, with their replies.", named_body(pub), "", base, "named.html", title)
 
     srows, crows = "", ""
     for s in feed["sources"]:

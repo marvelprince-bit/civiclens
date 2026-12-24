@@ -1,3 +1,5 @@
+import shutil
+import tempfile
 import json, os, shutil, sqlite3, tempfile, unittest
 import doc_read as DR
 from PIL import Image, ImageDraw, ImageFont
@@ -105,6 +107,24 @@ class Observer(unittest.TestCase):
         out = json.load(open(os.path.join(d, "public", "documents_summary.json")))
         self.assertNotIn("registered voters in the election", json.dumps(out))              # counts only, never the third-party sentence
         self.assertEqual(out["observer_reports_read"], 1)
+
+class Recompute(unittest.TestCase):
+    def test_old_readings_are_rescored_with_the_current_parser_and_the_old_db_is_untouched(self):
+        a, b = tempfile.mkdtemp(), tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, a, True); self.addCleanup(shutil.rmtree, b, True)
+        db = DR.open_db(a)
+        db.execute("INSERT INTO dr_docs VALUES('s','x.pdf','official',1,1,'t','')")
+        for reader, text in (("layer", "N582, 000 awarded"), ("ocr", "N582, 000 awarded")):
+            db.execute("INSERT INTO dr_pages VALUES('s',1,?,?,?,?,0)", (reader, len(text), DR.sha_bytes(text.encode()), text))
+        db.execute("INSERT INTO dr_numbers(sha256,page,value,status,layer_count,ocr_count,context) VALUES('s',1,0,'agreed',1,1,'N582, 000 awarded')")
+        db.commit(); db.close()
+        out = DR.recompute(a, b)
+        self.assertEqual((out["agreed_zero_before"], out["agreed_zero_after"], out["agreed_values_dropped"], out["agreed_values_new"]), (1, 0, 1, 1))
+        old = DR.open_db(a)
+        self.assertEqual(old.execute("SELECT value FROM dr_numbers").fetchall()[0][0], 0)     # the old table is kept as it was
+        new = DR.open_db(b)
+        self.assertEqual([r[0] for r in new.execute("SELECT value FROM dr_numbers WHERE status='agreed'")], [582000])
+
 
 class BrokenGroups(unittest.TestCase):
     def test_a_thousands_group_split_by_a_space_is_one_number_not_zero(self):

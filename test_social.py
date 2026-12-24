@@ -61,15 +61,15 @@ class Digest(Base):
         self.assertEqual(len(S.preview(self.d, "2026-12-26")["items"]), 2)
 
     def test_long_text_is_cut_only_at_sentences_and_a_too_long_first_sentence_gets_the_fixed_sentence(self):
-        pub(self.db, self.d, "long", "documents_differ", ("x" * 400) + " differ. " + N)
-        pub(self.db, self.d, "mid", "form_check", "Short first sentence is 100 votes. " + "Y" + "y" * 300 + ". " + N)
+        pub(self.db, self.d, "long", "documents_differ", "INEC " + ("x" * 400) + " differ. " + N)
+        pub(self.db, self.d, "mid", "form_check", "INEC short first sentence is 100 votes. " + "Y" + "y" * 300 + ". " + N)
         g = S.preview(self.d, "2026-12-27")
         by = {it["key"]: it for it in g["items"]}
         self.assertTrue(by["long"]["used_fallback"]); self.assertIn("full text", by["long"]["tweet"])
-        self.assertIn("Short first sentence is 100 votes.", by["mid"]["tweet"]); self.assertNotIn("yyyy", by["mid"]["tweet"])
+        self.assertIn("INEC short first sentence is 100 votes.", by["mid"]["tweet"]); self.assertNotIn("yyyy", by["mid"]["tweet"])
 
     def test_banned_wording_is_refused_even_if_it_somehow_reached_the_table(self):
-        self.db.execute("INSERT INTO agent_published(key,agent,at,kind,text,event_id) VALUES('bad','x',?,?,?,1)", (time.strftime("%Y-%m-%dT%H:%M:%S"), "documents_differ", "This looks like fraud in Lagos. " + N))
+        self.db.execute("INSERT INTO agent_published(key,agent,at,kind,text,event_id) VALUES('bad','x',?,?,?,1)", (time.strftime("%Y-%m-%dT%H:%M:%S"), "documents_differ", "INEC data looks like fraud in Lagos. " + N))
         self.db.commit()
         with self.assertRaises(Exception):
             S.preview(self.d, "2026-12-28")
@@ -80,6 +80,15 @@ class Digest(Base):
         g = S.preview(self.d, "2026-12-29")
         self.assertEqual(len(g["items"]), 1); self.assertEqual(len(g["corrections"]), 1)
         self.assertTrue(any(t.startswith("Correction:") for t in g["thread"]))
+
+
+class Relevance(Base):
+    def test_only_election_items_are_posted_and_2027_items_go_first(self):
+        pub(self.db, self.d, "budget", "documents_differ", "The ministry and the budget office give different figures for road works: 5,000,000 naira against 4,000,000 naira. " + N)
+        pub(self.db, self.d, "old", "documents_differ", "INEC prints 93,469,008 registered voters for 2023 and a later page prints 93,400,000. " + N)
+        pub(self.db, self.d, "new", "documents_differ", "INEC prints 95,000,000 registered voters for the 2027 elections and a later page prints 94,000,000. " + N)
+        g = S.preview(self.d, "2027-01-02")
+        self.assertEqual([it["key"] for it in g["items"]], ["new", "old"])
 
 
 class Posting(Base):
