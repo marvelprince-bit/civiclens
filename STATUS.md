@@ -82,3 +82,18 @@ What is not proven
 - The sources are secondary or research copies. Many cases will be transcription or extraction errors in those copies. Nothing here is checked against original EC8A forms.
 - The Nigeria 2.0 "validated" label is that project's, not CivicLens's. CCIJ LGA tallies were not verified against the INEC response.
 - Turnout change uses valid votes (no state registered-voter counts exist for 2015 to 2023 in the archive), so it is a change in votes, not true turnout.
+
+## 2026-12-24 paid AI cap, verifier agreement, certificate follows the models, structured gate, PDF and observer reading
+
+Built and tested
+- Paid AI reading is limited to 2 runs a day (investigate.paid_passes_per_day, paid_providers ["openai"]; a paid run reads up to paid_docs_per_pass 300 documents). On the third run the paid model is dropped for the day and the free models and fixed rules continue. The counter is ai_paid_passes.json in the data directory (operational, not evidence). This was set on the owner's instruction on 2026-12-24.
+- The text investigator now counts tokens and logs every model call in the private ledger (provider_calls). Before this the token_cap was not enforced on that path and its calls were not logged, so provider health showed nothing. A cap reached is treated as a pause, not as a failure.
+- Command-line verifier (verify_chain.py known_breaks.json), `investigator.py verify`, the browser Verify page (assets/verify.js reads data/known_breaks.json) and the agents all accept an openly acknowledged break for that exact unchanged line and say so on screen. An edited line, or a break not in the file, still fails. Test compares Python, command line and browser code.
+- The accuracy certificate belongs to the exact set of readers and arbiter that were benchmarked (configured_models recorded in ai_gate.json). Changing, adding or removing a model makes gate_status report not passed with the reason, without editing the benchmark record. A certificate with no model list does not survive a configured reader.
+- comparable() now decides on the stored structured key (country, level, state, named sub-area, election type, years) instead of a fresh word match. Known limit: the key is still derived from the sentence by pattern rules; a statement that states its place in an unusual way gets level "none". Having the extractor return the place as fields is not done.
+- doc_read.py: every page of the official PDFs is read twice (the PDF's own text layer, and a fresh OCR of the page picture); a number is "agreed" only if both give it the same number of times, otherwise it is held and not used. 18 pages had no text layer, so both readings are OCR of the same picture with different preparation and they are marked weakly independent. Observer reports are read from their text layer and indexed by topic with page numbers; the sentences stay private and only counts are exported.
+
+Not proven
+- Machine agreement is not accuracy: two readers can misread a smudged digit the same way. No agreed figure has been compared with the paper form, and the add-up checks in election_data.py have not yet been run on these readings.
+- The PDF readings were made in the build sandbox, not on the server (the server has only the 25 MB data bundle). Rights to the third-party files vary, so they are not copied or published; only their SHA-256 is kept.
+- OpenAI reading was only proven working after the owner added API credit on 2026-12-24 (one direct call returned HTTP 200). Its accuracy is not certified.

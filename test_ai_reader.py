@@ -153,7 +153,7 @@ class T(unittest.TestCase):
         self.assertEqual(st["total valid + rejected = total used"], "passes")
         self.assertEqual(st["accredited is not more than registered"], "passes")
         self.assertEqual(AR.once(d, env)["read"], 0)
-        json.dump({"passed": True}, open(os.path.join(d, "ai_gate.json"), "w"))
+        json.dump({"passed": True, "configured_models": sorted(AI.configured_models(d) or [])}, open(os.path.join(d, "ai_gate.json"), "w"))
         cap("b" * 24, 2)
         res = AR.once(d, env)
         self.assertEqual(res["published"], 1)
@@ -167,3 +167,41 @@ class T(unittest.TestCase):
         json.dump(cfg, open(os.path.join(d, "sources.json"), "w"))
         with self.assertRaises(ValueError):
             AR.once(d, env)
+
+
+class CertificateFollowsTheModels(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, self.d, True)
+
+    def conf(self, readers, arbiter):
+        json.dump({"publisher": "t", "sources": [], "ai_reader": {"readers": [{"name": n, "model": m} for n, m in readers], "arbiter": {"name": "arb", "model": arbiter}}}, open(os.path.join(self.d, "sources.json"), "w"))
+
+    def certify(self, models):
+        json.dump({"passed": True, "models": models}, open(os.path.join(self.d, "ai_gate.json"), "w"))
+
+    def test_same_models_keep_the_certificate(self):
+        self.conf([("a", "m1"), ("b", "m2")], "m3"); self.certify(["m1", "m2", "m3"])
+        self.assertTrue(AI.gate_status(self.d)["passed"])
+
+    def test_a_changed_added_or_removed_model_voids_it_without_editing_the_record(self):
+        self.certify(["m1", "m2", "m3"])
+        before = open(os.path.join(self.d, "ai_gate.json"), "rb").read()
+        for readers, arb in ([("a", "m1"), ("b", "gpt-new")], "m3"), ([("a", "m1"), ("b", "m2"), ("c", "m4")], "m3"), ([("a", "m1")], "m3"), ([("a", "m1"), ("b", "m2")], "other"):
+            self.conf(readers, arb)
+            g = AI.gate_status(self.d)
+            self.assertFalse(g["passed"], (readers, arb))
+            self.assertTrue(g["voided"]); self.assertIn("Run the benchmark again", g["reason"])
+        self.assertEqual(open(os.path.join(self.d, "ai_gate.json"), "rb").read(), before)       # the benchmark record itself is untouched
+
+    def test_a_certificate_with_no_model_list_does_not_survive_a_configured_reader(self):
+        self.conf([("a", "m1"), ("b", "m2")], "m3")
+        json.dump({"passed": True}, open(os.path.join(self.d, "ai_gate.json"), "w"))
+        self.assertFalse(AI.gate_status(self.d)["passed"])
+
+    def test_a_real_benchmark_record_is_voided_by_a_later_model_change(self):
+        self.conf([("a", "m1"), ("b", "m2")], "m3")
+        res = {"cells": 152, "right": 150, "wrong": 0, "abstained": 2, "accuracy_when_decided": 1.0, "wrong_rate": 0.0, "coverage": 150 / 152}
+        AI._record_gate(self.d, {"models": ["m1", "m2"]}, res, AI.gate(res, {}))      # the arbiter m3 was never called, yet it is part of the certified set
+        self.assertTrue(AI.gate_status(self.d)["passed"])
+        self.conf([("a", "m1"), ("b", "m2")], "m9")
+        self.assertFalse(AI.gate_status(self.d)["passed"])

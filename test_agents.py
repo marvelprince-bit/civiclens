@@ -1,6 +1,7 @@
 import urllib.error, base64, csv, hashlib, hmac, http.server, io, json, os, re, shutil, tempfile, threading, unittest, urllib.parse, urllib.request
 from PIL import Image, ImageDraw
 import agents as A
+import ai_reader as AIR
 import ag_broadcast as BC
 import ag_bulletin as BU
 import ag_claims as CL
@@ -125,7 +126,7 @@ class Base(unittest.TestCase):
         json.dump(self.cfg, open(os.path.join(self.d, "sources.json"), "w"))
 
     def gate(self, on=True):
-        json.dump({"passed": on}, open(os.path.join(self.d, "ai_gate.json"), "w"))
+        json.dump({"passed": on, "configured_models": sorted(AIR.configured_models(self.d) or [])}, open(os.path.join(self.d, "ai_gate.json"), "w"))
 
     def cap(self, pu, data, figures, code=None, el="pres2027"):
         sha = hashlib.sha256(data).hexdigest()
@@ -226,6 +227,34 @@ class Rules(Base):
         self.assertIn(b"chain_break_acknowledged", after)
         self.assertTrue(A.integrity(self.d, db, self.env)["ok"])
         self.assertEqual(A.main(["resume", self.d]), 0); self.assertFalse(A.halted(self.d))
+
+    def test_every_verifier_accepts_the_same_acknowledged_break(self):
+        """Command line, browser code and the agent all read known_breaks.json and agree; an unacknowledged copy still fails."""
+        import shutil, subprocess, verify_chain as VC
+        db, p, line, head = self._fork()
+        A.acknowledge(self.d, line, "two writers appended at the same moment")
+        db.commit()
+        pub = os.path.join(self.d, "public")
+        kb = os.path.join(pub, "known_breaks.json")
+        text = open(p, encoding="utf-8").read()
+        ack = json.load(open(kb))["breaks"]
+        self.assertTrue(VC.check(text, None, ack)["ok"])
+        self.assertFalse(VC.check(text)["ok"])                                      # without the acknowledgement it is still a problem
+        self.assertEqual(VC.main([p, kb]), 0)
+        self.assertEqual(VC.main([p]), 1)
+        self.assertEqual(inv.main(["verify", self.d]), 0)
+        if shutil.which("node"):
+            js = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "verify.js")
+            tmp = os.path.join(self.d, "h.json")
+            json.dump({"log": text, "ack": ack}, open(tmp, "w", encoding="utf-8"))
+            run = lambda code: json.loads(subprocess.run(["node", "-e", "const V=require(%s);const j=JSON.parse(require('fs').readFileSync(%s,'utf8'));%s" % (json.dumps(js), json.dumps(tmp), code)], capture_output=True, text=True, timeout=60).stdout)
+            with_ack = run("console.log(JSON.stringify(V.checkChain(j.log,null,j.ack)))")
+            self.assertTrue(with_ack["ok"], with_ack["problems"])
+            self.assertEqual(with_ack["acknowledged_lines"], [line])
+            self.assertFalse(run("console.log(JSON.stringify(V.checkChain(j.log,null,[])))")["ok"])
+            lines = text.splitlines(); e = json.loads(lines[line - 1]); e["text"] = "edited after it was acknowledged"; lines[line - 1] = json.dumps(e)
+            json.dump({"log": "\n".join(lines) + "\n", "ack": ack}, open(tmp, "w", encoding="utf-8"))
+            self.assertFalse(run("console.log(JSON.stringify(V.checkChain(j.log,null,j.ack)))")["ok"])   # an edited line is not covered
 
     def test_acknowledgement_covers_only_that_exact_line(self):
         db, p, line, head = self._fork()

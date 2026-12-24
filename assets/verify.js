@@ -57,8 +57,10 @@
   }
 
   /* Same rule as verify_chain.py. */
-  function checkChain(text, anchors) {
-    var problems = [], heads = [], legacy = 0, prev = GENESIS, lines = text.split('\n');
+  function checkChain(text, anchors, acknowledged) {
+    var problems = [], heads = [], legacy = 0, prev = GENESIS, lines = text.split('\n'), known = [];
+    var ack = {};
+    (acknowledged || []).forEach(function (a) { if (a && typeof a === 'object' && a.line !== undefined) ack[parseInt(a.line, 10) + '|' + (a.prev == null ? '' : a.prev) + '|' + (a.hash == null ? '' : a.hash)] = a; });
     lines.forEach(function (raw, idx) {
       var i = idx + 1;
       if (!raw.trim()) return;
@@ -67,7 +69,11 @@
       catch (e) { problems.push('line ' + i + ' is not valid JSON'); heads.push(prev); return; }
       var h = link(prev, entry);
       if (Object.prototype.hasOwnProperty.call(entry, 'hash')) {
-        if (entry.prev !== prev) problems.push('line ' + i + ': the link to the previous entry is broken (an earlier line was changed, removed or moved)');
+        if (entry.prev !== prev) {
+          /* Same rule as verify_chain.py: a break is accepted only if it was acknowledged openly for this exact line and the line is unchanged since. */
+          if (ack[i + '|' + (entry.prev == null ? '' : entry.prev) + '|' + (entry.hash == null ? '' : entry.hash)] && entry.hash === link(entry.prev || '', entry)) known.push(i);
+          else problems.push('line ' + i + ': the link to the previous entry is broken (an earlier line was changed, removed or moved)');
+        }
         if (entry.hash !== h && entry.prev === prev) problems.push('line ' + i + ': the entry content does not match its hash (it was edited)');
         prev = entry.hash;
       } else { legacy++; prev = h; }
@@ -87,7 +93,7 @@
         else if (n === 0 || heads[n - 1] !== p[2]) problems.push('anchor at ' + p[0] + ' does not match the history at entry ' + n + ' (the history was rewritten)');
       });
     }
-    return { ok: problems.length === 0, length: heads.length, head: prev, legacy: legacy, problems: problems };
+    return { ok: problems.length === 0, length: heads.length, head: prev, legacy: legacy, problems: problems, acknowledged_lines: known, acknowledged: acknowledged || [] };
   }
 
   /* Where does this fingerprint appear in the published feed? */
@@ -175,11 +181,15 @@
     box.appendChild(el('p', res.ok ? 'The history is intact.' : 'The history is NOT intact.', res.ok ? 'ok' : 'bad'));
     box.appendChild(el('p', label + ': ' + res.length + ' entries. Head: ' + res.head, 'mono'));
     if (res.legacy) box.appendChild(el('p', res.legacy + ' older entries were written before chaining began and are included as they are.'));
+    (res.acknowledged_lines || []).forEach(function (n) {
+      var a = (res.acknowledged || []).filter(function (x) { return parseInt(x.line, 10) === n; })[0] || {};
+      box.appendChild(el('p', 'Acknowledged break at line ' + n + ': this line does not link to the line before it. It was found and recorded openly (see known_breaks.json); nothing was edited or removed. Reason given: ' + String(a.reason || 'not stated') + '. This is not a hidden change, but you should still read it.', 'warn'));
+    });
     res.problems.slice(0, 8).forEach(function (t) { box.appendChild(el('p', t, 'bad')); });
   }
 
-  function runChain(histText, anchorsText, label) {
-    showChain(checkChain(histText, anchorsText), label);
+  function runChain(histText, anchorsText, label, acknowledged) {
+    showChain(checkChain(histText, anchorsText, acknowledged), label);
   }
 
   function init() {
@@ -206,8 +216,9 @@
     if (go) go.addEventListener('click', function () {
       var mine = $('ch-anchors').files && $('ch-anchors').files[0];
       $('ch-result').textContent = 'Checking...';
-      Promise.all([getText('data/changelog.jsonl'), mine ? readFile(mine, true) : getText('data/anchors.txt').catch(function () { return null; })])
-        .then(function (r) { runChain(r[0], r[1], mine ? 'Published history compared with your saved anchors' : 'Published history'); })
+      Promise.all([getText('data/changelog.jsonl'), mine ? readFile(mine, true) : getText('data/anchors.txt').catch(function () { return null; }),
+                   getText('data/known_breaks.json').then(function (t) { return (JSON.parse(t).breaks || []); }).catch(function () { return []; })])
+        .then(function (r) { runChain(r[0], r[1], mine ? 'Published history compared with your saved anchors' : 'Published history', r[2]); })
         .catch(function () { $('ch-result').textContent = 'The history could not be loaded. Open this page from the website.'; });
     });
   }

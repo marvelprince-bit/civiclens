@@ -855,7 +855,7 @@ def main(argv=None):
             print("verify_chain.py is missing", file=sys.stderr)
             return 1
         pub = os.path.join(args.dir, "public")
-        files = [os.path.join(pub, "anchors.txt")] + list(args.anchors)
+        files = [os.path.join(pub, "anchors.txt")] + list(args.anchors) + [os.path.join(pub, "known_breaks.json")]
         return verify_chain.main([os.path.join(pub, "changelog.jsonl")] + [f for f in files if os.path.exists(f)])
     if args.cmd == "init":
         os.makedirs(os.path.join(args.dir, "archive"), exist_ok=True)

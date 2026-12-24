@@ -272,7 +272,7 @@ def verify_page(base, title):
             "Changing or deleting an old entry breaks the chain. To catch a rewrite that recalculates the chain, keep a copy of <a href=\"data/anchors.txt\">anchors.txt</a> somewhere we do not control, "
             "and choose that copy here later.</p><p>Optional: your own saved copy of anchors.txt <input type=file id=ch-anchors></p>"
             "<p><button id=ch-go type=button>Check the published history</button></p><div id=ch-result class=box role=status aria-live=polite>Not checked yet.</div>"
-            "<p><small>Prefer a command line? <code>python verify_chain.py changelog.jsonl anchors.txt</code> does the same check. The rule is one line: "
+            "<p><small>Prefer a command line? <code>python verify_chain.py changelog.jsonl anchors.txt known_breaks.json</code> does the same check. The rule is one line: "
             "hash = SHA-256 of the previous hash, a new line, and the entry without its hash fields, written as JSON with sorted keys.</small></p>"
             "<noscript><p class=warn>This page needs scripts to run the checks on your device. You can compare fingerprints by eye with the Evidence page.</p></noscript>")
     return wrap("Verify", "Check a document or the public history on your own device.", body, "", base, "verify.html", title, script="verify.js")
@@ -1142,11 +1142,15 @@ def build(d, out=None, today=None):
     if os.path.exists(ap):
         with open(ap, encoding="utf-8") as fh:
             pages["data/anchors.txt"] = fh.read()
+    kp = os.path.join(pub, "known_breaks.json")
+    if os.path.exists(kp):
+        with open(kp, encoding="utf-8") as fh:
+            pages["data/known_breaks.json"] = fh.read()
     d_body = ("<h1>Data</h1><p>Free to use, with the source named. Journalists, universities and observers can reproduce every figure.</p><ul>"
               "<li><a href=\"data/feed.json\">feed.json</a>: everything, with a checksum (%s)</li><li><a href=\"data/findings.csv\">findings.csv</a></li>"
               "<li><a href=\"data/sources.csv\">sources.csv</a></li><li><a href=\"data/changelog.jsonl\">changelog.jsonl</a>: append-only history, each entry chained to the one before</li>"
               "<li><a href=\"data/anchors.txt\">anchors.txt</a>: the history's head at each release. Keep a copy elsewhere, then use the <a href=\"verify.html\">Verify</a> page</li>"
-              "<li>Original documents: <a href=\"evidence.html\">evidence explorer</a></li></ul>") % E(feed["feed_sha256"][:16])
+              "<li>Original documents: <a href=\"evidence.html\">evidence explorer</a></li>%s</ul>") % (E(feed["feed_sha256"][:16]), "<li><a href=\"data/known_breaks.json\">known_breaks.json</a>: breaks in the history that were found and acknowledged openly (nothing was edited or removed)</li>" if "data/known_breaks.json" in pages else "")
     pages["data.html"] = wrap("Data", "Downloadable data.", d_body, "", base, "data.html", title)
     pages.update(changes_pages(d, feed, site, base, title))
     pages["verify.html"] = verify_page(base, title)

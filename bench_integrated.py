@@ -268,7 +268,7 @@ def run(out, n=2000, error=0.02, unclear=0.03, seed=7):
     srv, url = serve()
     d = os.path.join(out, "workspace"); shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     json.dump(config(url), open(os.path.join(d, "sources.json"), "w"))
-    json.dump({"passed": True, "note": "benchmark: gate set; the benchmark measures accuracy itself"}, open(os.path.join(d, "ai_gate.json"), "w"))
+    json.dump({"passed": True, "configured_models": sorted(__import__("ai_reader").configured_models(d) or []), "note": "benchmark: gate set; the benchmark measures accuracy itself"}, open(os.path.join(d, "ai_gate.json"), "w"))
     env = {CP.KEY_ENV: "5a" * 32, M.ENV: "6b" * 32}
     os.environ["CIVICLENS_FAST"] = "1"
     t0 = time.time()
@@ -434,7 +434,7 @@ def scale(out, n=176846, seed=11):
     import tabulate as TB
     d = os.path.join(out, "scale"); shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     json.dump({"publisher": "benchmark", "ai_reader": {"parties": PARTIES, "confirm_findings": False}}, open(os.path.join(d, "sources.json"), "w"))
-    json.dump({"passed": True}, open(os.path.join(d, "ai_gate.json"), "w"))
+    json.dump({"passed": True, "configured_models": sorted(__import__("ai_reader").configured_models(d) or [])}, open(os.path.join(d, "ai_gate.json"), "w"))
     rnd = random.Random(seed)
     db = A.open_db(d); db.executescript(results.RSCHEMA + irev.SCHEMA + pulist.SCHEMA + TB.TSCHEMA)
     t = time.time()

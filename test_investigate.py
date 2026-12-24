@@ -198,6 +198,61 @@ class FreePlanLimits(Base):
         self.assertTrue([p for p in allp if p["name"] == "openai"][0]["token_cap"] > 0)
 
 
+class PaidCap(Base):
+    def paid_fake(self):
+        f = Fake("paid-model", self.ext_fn)
+        f.paid, f.used, f.token_cap, f.name = True, 0, 0, "openai"
+        return f
+
+    def run_paid(self, cap=2):
+        json.dump({"publisher": "t", "sources": [], "investigate": {"paid_passes_per_day": cap, "paid_docs_per_pass": 5}}, open(os.path.join(self.d, "sources.json"), "w"))
+        f = self.paid_fake()
+        IV.providers = lambda d, env: [f]
+        return IV.run(self.d, env={}), f
+
+    def test_paid_model_runs_at_most_twice_a_day_then_free_rules_continue(self):
+        self.add("inecnigeria.org", [S1], [C(S1, 355000000000)])
+        r1, f1 = self.run_paid()
+        self.assertEqual(r1["paid_passes_today"], 1)
+        self.add("budgetoffice.gov.ng", [S2], [C(S2, 318000000000, kind="release")])
+        r2, f2 = self.run_paid()
+        self.assertEqual(r2["paid_passes_today"], 2)
+        self.add("other.gov.ng", ["Fresh page with a figure of 1,234,000 registered voters."], [])
+        r3, f3 = self.run_paid()
+        self.assertIn("paused", r3["paid_ai"])
+        self.assertEqual(r3["ai_models"], [])
+        self.assertEqual(f3.used, 0)                                 # the paid model was not called a third time
+        self.assertEqual(r3["docs_read"], 1)                         # the new page was still read, by the fixed rules
+
+    def test_no_cap_means_no_pause(self):
+        self.add("inecnigeria.org", [S1], [C(S1, 355000000000)])
+        r, f = self.run_paid(cap=0)
+        self.assertNotIn("paid_ai", r)
+
+    def test_calls_are_counted_and_logged(self):
+        import providers as PV
+        self.add("inecnigeria.org", [S1], [C(S1, 355000000000)])
+        r, f = self.run_paid()
+        self.assertGreater(f.used, 0)
+        db = inv.open_db(self.d)
+        try:
+            db.executescript(PV.SCHEMA)
+            n = db.execute("SELECT COUNT(*) FROM provider_calls WHERE provider='openai' AND ok=1").fetchone()[0]
+        finally:
+            db.close()
+        self.assertGreaterEqual(n, 1)
+
+    def test_token_cap_stops_the_investigator_path_too(self):
+        f = self.paid_fake(); f.token_cap, f.used = 10, 10
+        with self.assertRaises(RuntimeError):
+            IV.metered(self.d, f, "x", 10)
+
+    def test_server_defaults_cap_paid_reading_at_two_a_day(self):
+        j = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "deploy", "server_defaults.json")))
+        self.assertEqual(j["investigate"]["paid_passes_per_day"], 2)
+        self.assertEqual(j["investigate"]["paid_providers"], ["openai"])
+
+
 class Comparable(Base):
     def test_scope_and_comparable(self):
         self.assertEqual(IV.scope("There are 2,000,000 registered voters in Lagos State."), frozenset({"lagos"}))
@@ -209,6 +264,24 @@ class Comparable(Base):
         self.assertFalse(IV.comparable(mk("Registered voters were 1,906,390.", 1906390, method="rules"), mk("Registered voters were 1,800,000.", 1800000, method="rules"))[0])
         self.assertTrue(IV.comparable(mk("Registered voters were 93,469,008.", 93469008), mk("Registered voters were 93,522,272.", 93522272))[0])
         self.assertTrue(IV.comparable(mk("Lagos has 7,000,000 registered voters.", 7e6), mk("Registered voters in Lagos are 7,100,000.", 7.1e6))[0])
+
+    def test_the_gate_uses_the_stored_structured_key_not_a_fresh_word_match(self):
+        a, b = "Lagos State had 7,000,000 registered voters in 2023.", "Registered voters in Kano State were 5,000,000 in 2023."
+        self.add("a.ng", [a], [C(a, 7e6, kind="statement", subject="registered voters")])
+        self.add("b.ng", [b], [C(b, 5e6, kind="statement", subject="registered voters")])
+        self.run_iv()
+        db = inv.open_db(self.d)
+        try:
+            rows = db.execute("SELECT c.*, k.country kc, k.level kl, k.state ks, k.sub ksub, k.election_type ke, k.years ky FROM iv_claims c JOIN iv_keys k ON k.claim_id=c.id").fetchall()
+        finally:
+            db.close()
+        self.assertEqual(len(rows), 2)
+        for r in rows:
+            k = IV.claim_key(dict(r))
+            self.assertEqual((r["kc"], r["kl"], r["ks"], r["ksub"], r["ke"], r["ky"]), (k["country"], k["level"], k["state"], k["sub"], k["election_type"], k["years"]))
+        self.assertEqual(sorted(r["ks"] for r in rows), ["kano", "lagos"])
+        ok, why = IV.comparable(dict(rows[0]), dict(rows[1]))
+        self.assertFalse(ok); self.assertIn("different places", why)
 
     def test_old_noisy_cases_are_withdrawn_not_deleted_and_published_untouched(self):
         a, b = "Registered voters were 1,906,390 in 2023.", "Registered voters were 93,469,008 in 2023."

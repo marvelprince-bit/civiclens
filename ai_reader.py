@@ -233,13 +233,34 @@ def gate(result, cfg):
     return {"passed": ok, "thresholds": g, "measured": {k: result[k] for k in ("cells", "right", "wrong", "abstained", "accuracy_when_decided", "wrong_rate", "coverage")}}
 
 
+def configured_models(d):
+    """The models the workspace is set to read with right now (readers and arbiter), or None if no ai_reader is configured."""
+    try:
+        import investigator as inv
+        c = inv.load_config(d).get("ai_reader") or {}
+    except (OSError, ValueError, SystemExit):
+        return None
+    ms = {x.get("model") for x in (c.get("readers") or []) if x.get("model")}
+    if (c.get("arbiter") or {}).get("model"):
+        ms.add(c["arbiter"]["model"])
+    return ms or None
+
+
 def gate_status(d):
+    """The accuracy certificate belongs to the exact set of models that were benchmarked. If the readers or arbiter are changed, added or removed, it no longer applies."""
     p = os.path.join(d, "ai_gate.json")
-    return json.load(open(p)) if os.path.exists(p) else {"passed": False, "reason": "no benchmark has been run"}
+    if not os.path.exists(p):
+        return {"passed": False, "reason": "no benchmark has been run"}
+    g = json.load(open(p))
+    cur, cert = configured_models(d), set(g.get("configured_models") or g.get("models") or [])
+    if g.get("passed") and cur is not None and cur != cert:
+        return dict(g, passed=False, voided=True, reason="the models changed since the benchmark (certified: %s; now configured: %s). Run the benchmark again." % (", ".join(sorted(cert)) or "none recorded", ", ".join(sorted(cur))),
+                    certified_models=sorted(cert), current_models=sorted(cur))
+    return g
 
 
 def _record_gate(workspace, out, res, g):
-    out = dict(out, passed=bool(g["passed"]), measured_at=__import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()))   # gate_status() reads "passed"
+    out = dict(out, configured_models=sorted(configured_models(workspace) or []), passed=bool(g["passed"]), measured_at=__import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()))   # gate_status() reads "passed"
     json.dump(out, open(os.path.join(workspace, "ai_gate.json"), "w"), indent=1, default=str)
     import investigator as inv
     db = inv.open_db(workspace)

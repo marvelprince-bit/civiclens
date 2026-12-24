@@ -64,6 +64,7 @@ class Provider:
         self.vision = c.get("vision", True) is not False
         self.token_cap = int(c.get("token_cap") or 0)
         self.token_param = c.get("token_param") or "max_tokens"
+        self.paid = bool(c.get("paid"))
         self.used = 0
         self.fails = 0
         self.rest_until = 0.0
@@ -124,6 +125,17 @@ class Provider:
                 last = type(e).__name__
             time.sleep(0 if os.environ.get("CIVICLENS_FAST") else min(2 ** attempt, 8))
         raise RuntimeError(last)
+
+
+def log_call(d, p, ok, err, ti, to, ms):
+    """One row in the private ledger for a call made outside the Gateway (the text investigator), so health and spend are visible."""
+    db = inv.open_db(d)
+    try:
+        db.executescript(SCHEMA)
+        db.execute("INSERT INTO provider_calls(provider,model,at,ok,error,tokens_in,tokens_out,ms) VALUES(?,?,?,?,?,?,?,?)", (p.name, p.model, inv.now(), 1 if ok else 0, err, ti, to, ms))
+        db.commit()
+    finally:
+        db.close()
 
 
 class Gateway:

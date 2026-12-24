@@ -183,23 +183,32 @@ def store_keys(db):
     return k
 
 
+def _fields(k):
+    return {f: {x for x in (k[f] or "").split(",") if x} for f in ("state", "sub", "election_type", "years")}
+
+
+def _place(k):
+    return ", ".join([k["country"]] + ([k["level"]] if k["level"] != "none" else []) + [x for x in (k["state"], k["sub"]) if x]) if (k["level"] != "none" or k["state"] or k["sub"]) else "none stated"
+
+
 def comparable(a, b, ratio=3.0):
-    """Can two statements be about the same thing at all? Different countries, states, wards, elections or years, or one far larger than the other with no place stated, mean they are not,
+    """Can two statements be about the same thing at all? Decided on the structured key (country, level, state, named ward or unit, election type, years) that is stored for every
+    statement in iv_keys, not on a fresh match of words: different countries, places, elections or years, or one far larger than the other with no place stated, mean they are not,
     and no case is opened. Returns (True, '') or (False, reason)."""
-    ta, tb = a["quote"] + " " + a["subject"], b["quote"] + " " + b["subject"]
-    sa, sb = scope(ta), scope(tb)
-    if "sub" in sa or "sub" in sb:
+    ka, kb = claim_key(a), claim_key(b)
+    fa, fb = _fields(ka), _fields(kb)
+    if (ka["level"] == "sub" and not fa["sub"]) or (kb["level"] == "sub" and not fb["sub"]):
         return False, "a ward, local government area or polling unit is mentioned without a name, so the two cannot be matched to the same place"
-    if sa != sb:
-        return False, "the two sentences are about different places (%s and %s)" % (", ".join(sorted(sa)) or "none stated", ", ".join(sorted(sb)) or "none stated")
-    ea, eb = election_kinds(ta), election_kinds(tb)
+    if (ka["country"], ka["level"], ka["state"], ka["sub"]) != (kb["country"], kb["level"], kb["state"], kb["sub"]):
+        return False, "the two sentences are about different places (%s and %s)" % (_place(ka), _place(kb))
+    ea, eb = fa["election_type"], fb["election_type"]
     rules = str(a.get("method") or "").startswith("rules") or str(b.get("method") or "").startswith("rules")
     if ea != eb and ((ea and eb) or rules):
         return False, "the two sentences are about different elections (%s and %s)" % (", ".join(sorted(ea)) or "none stated", ", ".join(sorted(eb)) or "none stated")
-    ya, yb = years((a["period"] or "") + " " + a["quote"]), years((b["period"] or "") + " " + b["quote"])
+    ya, yb = fa["years"], fb["years"]
     if ya and yb and not (ya & yb):
         return False, "the figures refer to different years"
-    if not sa:
+    if ka["level"] == "none":
         if rules:
             return False, "a fixed-rule reading cannot tell the place, and neither sentence states one"
         hi, lo = max(abs(a["value"]), abs(b["value"])), min(abs(a["value"]), abs(b["value"]))
@@ -218,7 +227,9 @@ def providers(d, env):
     for p in pool:
         if p and p.get("model") and (p.get("name"), p.get("model")) not in seen and (not p.get("key_env") or env.get(p["key_env"])):
             seen.add((p.get("name"), p.get("model")))
-            out.append(PV.Provider(p, env))
+            pr = PV.Provider(p, env)
+            pr.paid = p.get("name") in (c.get("paid_providers") or []) or bool(p.get("paid"))
+            out.append(pr)
     return out
 
 
@@ -227,8 +238,27 @@ def parse_json(text):
     return json.loads(m.group(0)) if m else None
 
 
-def ai_claims(prov, text):
-    t, _, _ = prov.call(None, None, EXTRACT_PROMPT % (", ".join(METRICS), ", ".join(KINDS)) + text[:60000], max_tokens=4000)
+def metered(d, prov, prompt, max_tokens):
+    """Every model call is counted against the provider's token_cap and logged in the private ledger."""
+    import time as _t
+    import providers as PV
+    if getattr(prov, "token_cap", 0) and getattr(prov, "used", 0) >= prov.token_cap:
+        raise RuntimeError("token cap reached for this run")
+    t0 = _t.time()
+    try:
+        t, ti, to = prov.call(None, None, prompt, max_tokens=max_tokens)
+    except Exception as e:
+        if d and hasattr(prov, "name"):
+            PV.log_call(d, prov, False, str(e) if isinstance(e, RuntimeError) else type(e).__name__, 0, 0, int((_t.time() - t0) * 1000))
+        raise
+    prov.used = getattr(prov, "used", 0) + ti + to
+    if d and hasattr(prov, "name"):
+        PV.log_call(d, prov, True, "", ti, to, int((_t.time() - t0) * 1000))
+    return t
+
+
+def ai_claims(prov, text, d=None):
+    t = metered(d, prov, EXTRACT_PROMPT % (", ".join(METRICS), ", ".join(KINDS)) + text[:60000], 4000)
     j = parse_json(t) or {}
     return j.get("claims") or []
 
@@ -295,7 +325,7 @@ def object_path(d, sha, ext=None, source_id=None):
     return None, None
 
 
-TRANSIENT = ("HTTP 429", "HTTP 500", "HTTP 502", "HTTP 503", "HTTP 504", "HTTP 529", "TimeoutError", "URLError", "timeout", "ConnectionResetError", "RemoteDisconnected")
+TRANSIENT = ("HTTP 429", "HTTP 500", "HTTP 502", "HTTP 503", "HTTP 504", "HTTP 529", "TimeoutError", "URLError", "timeout", "ConnectionResetError", "RemoteDisconnected", "token cap reached")
 
 
 def transient(e):
@@ -323,7 +353,7 @@ def understand(db, d, env, limit, provs):
         method, raw, err = "rules", None, None
         if provs:
             try:
-                raw, method = ai_claims(provs[0], text), "ai:" + provs[0].model
+                raw, method = ai_claims(provs[0], text, d), "ai:" + provs[0].model
             except Exception as e:
                 if transient(e):
                     n["ai_deferred"] = "%s unavailable (%s): remaining documents wait for the next pass" % (provs[0].model, str(e)[:60])
@@ -516,7 +546,7 @@ def advance(db, d, env, c, provs):
         ai = None
         if checker:
             try:
-                t, _, _ = checker.call(None, None, SAME_PROMPT % (a["quote"], a["host"] or "document A", b["quote"], b["host"] or "document B"), max_tokens=800)
+                t = metered(d, checker, SAME_PROMPT % (a["quote"], a["host"] or "document A", b["quote"], b["host"] or "document B"), 800)
                 ai = parse_json(t)
             except Exception as e:
                 if transient(e):
@@ -635,6 +665,26 @@ def activity(db, d):
     return a
 
 
+BUDGET_FILE = "ai_paid_passes.json"
+
+
+def paid_passes_today(d):
+    """How many runs today used a paid model. Operational counter, not evidence."""
+    try:
+        j = json.load(open(os.path.join(d, BUDGET_FILE)))
+    except (OSError, ValueError):
+        return 0
+    return int(j.get("count", 0)) if j.get("day") == now()[:10] else 0
+
+
+def note_paid_pass(d):
+    n = paid_passes_today(d) + 1
+    tmp = os.path.join(d, BUDGET_FILE + ".tmp")
+    json.dump({"day": now()[:10], "count": n}, open(tmp, "w"))
+    os.replace(tmp, os.path.join(d, BUDGET_FILE))
+    return n
+
+
 def run(d, env=None, limit=None):
     env = env if env is not None else os.environ
     c = cfg(d)
@@ -642,9 +692,19 @@ def run(d, env=None, limit=None):
     try:
         provs = providers(d, env)
         out = {"ai_models": [p.model for p in provs]}
-        out.update(understand(db, d, env, int(limit or c.get("docs_per_pass", 40)), provs))
+        cap = int(c.get("paid_passes_per_day", 0) or 0)       # 0 = no cap; the server default is 2
+        if cap and any(getattr(p, "paid", False) for p in provs) and paid_passes_today(d) >= cap:
+            provs = [p for p in provs if not getattr(p, "paid", False)]
+            out["paid_ai"] = "paused: %d paid passes already used today (limit %d); free models and fixed rules continue" % (cap, cap)
+            out["ai_models"] = [p.model for p in provs]
+        n_limit = int(limit or c.get("docs_per_pass", 40))
+        if provs and getattr(provs[0], "paid", False) and not limit:
+            n_limit = int(c.get("paid_docs_per_pass", n_limit))   # a paid pass is rare, so it does more
+        out.update(understand(db, d, env, n_limit, provs))
         out.update(connect(db, d, c))
         out.update(advance(db, d, env, c, provs))
+        if any(getattr(p, "paid", False) and getattr(p, "used", 0) for p in provs):
+            out["paid_passes_today"] = note_paid_pass(d)
         out["crawl_questions"] = crawl_questions(db, d)
         db.commit()
         export(db, d)

@@ -6,6 +6,9 @@
  },
  "investigate": {
   "docs_per_pass": 10,
+  "paid_passes_per_day": 2,
+  "paid_providers": ["openai"],
+  "paid_docs_per_pass": 300,
   "min_subject_overlap": 0.6,
   "rounding_tolerance": 0.005,
   "publish": true,
@@ -109,7 +112,7 @@
   "tagline": "An autonomous investigator of Nigerian public election records: it finds, keeps, compares and checks documents, and shows its work."
  },
  "ai_reader": {
-  "_note": "Gemini, Mistral and Groq are free plans. OpenAI (gpt-4o-mini) is paid: approved by the owner on 2026-12-24 with no monthly cap; token_cap is a per-run safety stop only. A provider with no key in /etc/civiclens/civiclens.env is skipped.",
+  "_note": "Gemini, Mistral and Groq are free plans. OpenAI (gpt-4o-mini) is paid: approved by the owner on 2026-12-24 with no monthly cap; token_cap is a per-run safety stop, and investigate.paid_passes_per_day limits paid reading to 2 runs a day (his instruction, 2026-12-24). A provider with no key in /etc/civiclens/civiclens.env is skipped.",
   "readers": [
    {
     "name": "gemini",

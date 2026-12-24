@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that a CivicLens history has not been edited.
 
-    python verify_chain.py changelog.jsonl [anchors.txt ...]
+    python verify_chain.py changelog.jsonl [anchors.txt ...] [known_breaks.json]
 
 Every line of changelog.jsonl carries the hash of the line before it, so changing, removing or reordering any earlier
 line breaks every link after it. anchors.txt lists the head hash at the time of each release. Keep a copy of anchors.txt
@@ -93,14 +93,25 @@ def main(argv=None):
     with open(argv[0], encoding="utf-8") as fh:
         text = fh.read()
     bad = 0
-    for ap in (argv[1:] or [None]):
+    ack = []
+    rest = []
+    for a in argv[1:]:
+        if a.replace("\\", "/").rsplit("/", 1)[-1] == "known_breaks.json":     # openly acknowledged breaks, published next to the history
+            with open(a, encoding="utf-8") as fh:
+                ack += (json.load(fh).get("breaks") or [])
+        else:
+            rest.append(a)
+    for ap in (rest or [None]):
         anchors = None
         if ap:
             with open(ap, encoding="utf-8") as fh:
                 anchors = fh.read()
-        r = check(text, anchors)
+        r = check(text, anchors, ack)
         print("%s: %d entries, head %s%s" % (ap or "history only", r["length"], r["head"][:16],
                                               (" (%d older entries had no chain and are included as is)" % r["legacy"]) if r["legacy"] else ""))
+        for n in r.get("acknowledged_lines") or []:
+            why = next((a.get("reason", "") for a in ack if int(a.get("line", -1)) == n), "")
+            print("  ACKNOWLEDGED BREAK: line %d does not link to the line before it. It was found and recorded openly; nothing was edited or removed. Reason given: %s" % (n, why))
         for p in r["problems"]:
             print("  PROBLEM:", p)
         print("  " + ("intact" if r["ok"] else "NOT intact"))
