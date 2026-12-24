@@ -106,6 +106,21 @@ class Observer(unittest.TestCase):
         self.assertNotIn("registered voters in the election", json.dumps(out))              # counts only, never the third-party sentence
         self.assertEqual(out["observer_reports_read"], 1)
 
+class BrokenGroups(unittest.TestCase):
+    def test_a_thousands_group_split_by_a_space_is_one_number_not_zero(self):
+        for text in ("N582, 000 spent", "N582,000 spent", "\u20a6582 , 000"):
+            self.assertEqual([v for v, _ in DR.numbers(text)], [582000], text)
+        self.assertEqual([v for v, _ in DR.numbers("total 1, 234, 567")], [1234567])
+
+    def test_a_bare_zero_fragment_is_never_counted_as_a_figure(self):
+        self.assertEqual([v for v, _ in DR.numbers("582 000")], [582])          # ambiguous, so only the part that is certain is kept
+        self.assertNotIn(0, [v for v, _ in DR.numbers("N582 000")])
+
+    def test_the_two_readings_agree_on_the_real_value_and_not_on_zero(self):
+        rows = DR.compare("N582,000 awarded", "N582, 000 awarded")
+        self.assertEqual([(r[0], r[1]) for r in rows], [(582000, "agreed")])
+        self.assertNotIn(0, [r[0] for r in rows])
+
 
 if __name__ == "__main__":
     unittest.main()

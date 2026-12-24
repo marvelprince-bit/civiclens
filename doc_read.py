@@ -109,12 +109,28 @@ def ocr_text(pdf, page, tmp, variant="plain"):
     return run(["tesseract", img, "-", "--psm", psm, "-c", "preserve_interword_spaces=1"], timeout=240).stdout.decode("utf-8", "replace")
 
 
+BROKEN_GROUP = re.compile(r"(?<![\d,.])(\d{1,3}(?:,\d{3})*)\s*,\s+(\d{3})(?![\d])")           # "582, 000": a thousands comma with a stray space (common in OCR)
+FRAGMENT = re.compile(r"^0\d+$")                                                  # a bare "000" or "050" is a piece of a number, never a count of its own
+
+
+def mend(line):
+    """Joins thousands groups split by a space after the comma, repeatedly (1, 234, 567 -> 1,234,567)."""
+    prev = None
+    while prev != line:
+        prev = line
+        line = BROKEN_GROUP.sub(lambda m: m.group(1) + "," + m.group(2), line)
+    return line
+
+
 def numbers(text):
     out = []
     for line in text.splitlines():
+        line = mend(line)
         for m in NUM.finditer(line):
             tok = m.group(0)
             if len(tok.replace(",", "")) > 12:
+                continue
+            if FRAGMENT.match(tok):
                 continue
             out.append((int(tok.replace(",", "")), line.strip()[:200]))
     return out
