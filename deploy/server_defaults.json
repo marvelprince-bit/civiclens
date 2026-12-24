@@ -109,7 +109,7 @@
   "tagline": "An autonomous investigator of Nigerian public election records: it finds, keeps, compares and checks documents, and shows its work."
  },
  "ai_reader": {
-  "_note": "Free plans: Gemini and Mistral read, Groq settles disputed digits and confirms. A provider with no key in /etc/civiclens/civiclens.env is skipped.",
+  "_note": "Gemini, Mistral and Groq are free plans. OpenAI (gpt-4o-mini) is paid: approved by the owner on 2026-12-24 with no monthly cap; token_cap is a per-run safety stop only. A provider with no key in /etc/civiclens/civiclens.env is skipped.",
   "readers": [
    {
     "name": "gemini",
@@ -128,6 +128,16 @@
     "key_env": "MISTRAL_API_KEY",
     "accept_images": true,
     "accept_text": true
+   },
+   {
+    "name": "openai",
+    "kind": "openai",
+    "model": "gpt-4o-mini",
+    "url": "https://api.openai.com/v1/chat/completions",
+    "key_env": "OPENAI_API_KEY",
+    "accept_images": true,
+    "accept_text": true,
+    "token_cap": 2000000
    }
   ],
   "arbiter": {
