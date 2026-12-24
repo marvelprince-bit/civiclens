@@ -97,3 +97,8 @@ Not proven
 - Machine agreement is not accuracy: two readers can misread a smudged digit the same way. No agreed figure has been compared with the paper form, and the add-up checks in election_data.py have not yet been run on these readings.
 - The PDF readings were made in the build sandbox, not on the server (the server has only the 25 MB data bundle). Rights to the third-party files vary, so they are not copied or published; only their SHA-256 is kept.
 - OpenAI reading was only proven working after the owner added API credit on 2026-12-24 (one direct call returned HTTP 200). Its accuracy is not certified.
+
+## 2026-12-24 daily top-seven posts (X and Instagram)
+- social.py picks up to seven of the last day's already-published, guard-passed findings (ranked by kind, then recency), builds posts from whole sentences only (280 characters, fixed closing line), adds retractions as "Correction:" posts, and posts one thread to X and one carousel to Instagram. Fewer than seven if fewer qualify; nothing if none.
+- Ships OFF and in dry run (`social.enabled` false, `dry_run` true). Keys are environment variables only. Each post is recorded as it is accepted, so a failure resumes without repeats.
+- Not proven: no live post to X or Instagram has been made; the OAuth 1.0a signature is checked against an independent computation, not against X's servers. X pay-per-use cost (about $0.015 a post, $0.20 for a post with a link) must be confirmed on the X developer portal. The accuracy gate has not passed, so nothing should be posted publicly yet.

@@ -124,7 +124,10 @@ def cycle(d, now=None):
     else:
         _skip("private documentary proofs", "runner.integrity_proofs is not enabled", log)
     import civiclens_site
+    import social
+    _stage("daily digest cards (only when due)", lambda: social.prepare(d), log)
     _stage("rebuild site", lambda: (civiclens_site.build(d), "built")[1], log)
+    _stage("post the daily digest (X and Instagram; off unless enabled)", lambda: social.run(d), log)
     import merkle
     if os.environ.get(merkle.ENV):
         _stage("sign checkpoint", lambda: (lambda c: c and {"size": c["size"], "root": c["root"]} or "no new entries")(merkle.checkpoint(d)), log)

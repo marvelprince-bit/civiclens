@@ -972,6 +972,18 @@ def to_csv(rows, cols):
     return buf.getvalue()
 
 
+def copy_social_cards(pub, out):
+    """The daily digest card images (Instagram fetches them from a public address). The digest text files stay in the private public/ folder."""
+    sd = os.path.join(pub, "social")
+    if not os.path.isdir(sd):
+        return
+    for dname in sorted(x for x in os.listdir(sd) if os.path.isdir(os.path.join(sd, x)))[-14:]:
+        os.makedirs(os.path.join(out, "social", dname), exist_ok=True)
+        for fn in os.listdir(os.path.join(sd, dname)):
+            if re.fullmatch(r"\d+\.jpg", fn):
+                shutil.copy(os.path.join(sd, dname, fn), os.path.join(out, "social", dname, fn))
+
+
 def build(d, out=None, today=None):
     pub = os.path.join(d, "public")
     with open(os.path.join(pub, "feed.json"), encoding="utf-8") as fh:
@@ -1336,6 +1348,7 @@ def build(d, out=None, today=None):
         shutil.copy(os.path.join(pub, "live.json"), os.path.join(out, "data", "live.json"))
     except Exception:
         pass
+    copy_social_cards(pub, out)
     rd = os.path.join(pub, "results")
     if os.path.isdir(rd):
         os.makedirs(os.path.join(out, "data", "results"), exist_ok=True)
