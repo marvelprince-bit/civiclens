@@ -191,7 +191,11 @@ class FreePlanLimits(Base):
             self.assertRegex(p["key_env"], r"^[A-Z_]+_API_KEY$")
             self.assertTrue(p["url"].startswith("https://"))
         self.assertNotEqual(j["investigate"]["extractor"]["model"], j["investigate"]["checker"]["model"])
-        self.assertEqual(len({p["model"] for p in j["ai_reader"]["readers"] + [j["ai_reader"]["arbiter"]]}), 3)
+        allp = j["ai_reader"]["readers"] + [j["ai_reader"]["arbiter"]]
+        self.assertEqual(len({p["model"] for p in allp}), len(allp))                       # every reader is a different model
+        paid = [p["name"] for p in allp if p["name"] == "openai"]
+        self.assertEqual(paid, ["openai"])                                                 # the one paid reader is named, and has a per-run stop
+        self.assertTrue([p for p in allp if p["name"] == "openai"][0]["token_cap"] > 0)
 
 
 class Comparable(Base):
