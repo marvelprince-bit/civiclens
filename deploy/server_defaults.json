@@ -195,7 +195,7 @@
   "tagline": "An autonomous investigator of Nigerian public election records: it finds, keeps, compares and checks documents, and shows its work."
  },
  "ai_reader": {
-  "_note": "Gemini, OpenRouter (a free NVIDIA vision model) and Groq are free plans; Mistral's API is not free (402 without a paid plan). OpenAI (gpt-4o-mini) is paid: approved by the owner on 2026-12-24 with no monthly cap; token_cap is a per-run safety stop, and investigate.paid_passes_per_day limits paid reading to 2 runs a day (his instruction, 2026-12-24). A provider with no key in /etc/civiclens/civiclens.env is skipped.",
+  "_note": "Form reading uses Gemini (free) and OpenAI gpt-4o-mini (paid, from the owner's prepaid credit; owner's instruction 2026-12-25: use it for forms), with Groq (free) as the tie-breaker. Mistral's API is not free and was dropped. paid_names [] lets the paid model read forms; token_cap is a per-run safety stop. The investigator still limits paid reading to 2 runs a day (investigate.paid_passes_per_day). A provider with no key in /etc/civiclens/civiclens.env is skipped.",
   "readers": [
    {
     "name": "gemini",
@@ -203,15 +203,6 @@
     "model": "gemini-flash-latest",
     "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
     "key_env": "GEMINI_API_KEY",
-    "accept_images": true,
-    "accept_text": true
-   },
-   {
-    "name": "openrouter",
-    "kind": "openai",
-    "model": "nvidia/nemotron-3.5-super-vl:free",
-    "url": "https://openrouter.ai/api/v1/chat/completions",
-    "key_env": "OPENROUTER_API_KEY",
     "accept_images": true,
     "accept_text": true
    },
@@ -234,7 +225,8 @@
    "key_env": "GROQ_API_KEY",
    "accept_images": true,
    "accept_text": true
-  }
+  },
+  "paid_names": []
  },
  "social": {
   "_note": "Daily top-seven posts to X and Instagram. Ships OFF and in dry run. Keys are env var names only (X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET, IG_USER_ID, IG_ACCESS_TOKEN), typed on the server by the operator. Instagram needs a public base_url for the card images.",
