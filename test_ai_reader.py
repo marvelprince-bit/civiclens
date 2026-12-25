@@ -120,6 +120,16 @@ class T(unittest.TestCase):
         self.assertEqual(rec["values"]["ABIA"]["APC"], 89)
         self.assertEqual(rec["readers"][0]["values"]["TOTAL|APC"], None)
 
+    def test_party_rows_in_another_order_never_pass_the_party_sum(self):
+        parties = ["A", "B", "C"]
+        vals = {"A": {"FIGURE": 5}, "B": {"FIGURE": 3}, "C": {"FIGURE": 2}, "TOTAL VALID VOTES": {"FIGURE": 10}}
+        ok = AR.checks(vals, parties, {"party_order": ["A", "B", "C"]})[0]
+        swapped = AR.checks(vals, parties, {"party_order": ["B", "A", "C"]})[0]
+        self.assertEqual(ok["status"], "passes")
+        self.assertEqual(swapped["status"], "undetermined")
+        self.assertIn("different order", swapped["why"])
+        self.assertEqual(AR.checks(vals, parties, {"party_order": ["A", "X", "B", "C"]})[0]["status"], "passes")
+
     def test_readers_must_be_different_models_and_answers_complete(self):
         c = self.cfg(); c["readers"][1]["model"] = "model-a"
         with self.assertRaises(ValueError):

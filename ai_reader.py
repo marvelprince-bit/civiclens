@@ -413,7 +413,7 @@ def form_details(cfg, env, image, mime, rows):
         if wa is not None and wa == wb:
             words[row] = wa
     return {"pu_code": "/".join(str(x) for x in a["pu_code"]) if a["pu_code"] and a["pu_code"] == b["pu_code"] else None,
-            "parties_printed": sorted(set(a["parties"]) | set(b["parties"])), "words": words, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+            "parties_printed": sorted(set(a["parties"]) | set(b["parties"])), "party_order": a["parties"] if a["parties"] == b["parties"] else None, "words": words, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
             "readers": [{"model": x["model"], "raw": x["raw"]} for x in got]}
 
 

@@ -93,6 +93,11 @@ def checks(values, parties, form=None, claimed_pu=None):
     psum = _eq("party votes add up to total valid votes", [v(p) for p in parties], v("TOTAL VALID VOTES"))
     if unknown:
         psum = {"check": psum["check"], "status": "undetermined", "why": "the form prints parties not in the configured list: " + ", ".join(unknown[:10])}
+    order = [str(x).upper() for x in (form.get("party_order") or [])]
+    shared = [p for p in order if p in {str(x).upper() for x in parties}]
+    expected = [p for p in parties if p.upper() in set(shared)]
+    if shared and [p.upper() for p in expected] != shared:
+        psum = {"check": psum["check"], "status": "undetermined", "why": "the party rows on this form are in a different order from the configured list, so no figure can safely be assigned to a party: " + ", ".join(shared[:12])}
     out = [psum,
            _eq("total valid + rejected = total used", [v("TOTAL VALID VOTES"), v("REJECTED")], v("TOTAL USED")),
            _le("total used is not more than accredited", v("TOTAL USED"), v("ACCREDITED")),
