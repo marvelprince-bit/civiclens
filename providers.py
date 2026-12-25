@@ -102,6 +102,7 @@ class Provider:
             hdr = {"content-type": "application/json"}
             if self.key:
                 hdr["authorization"] = "Bearer " + self.key
+        hdr["user-agent"] = "CivicLens/1.0 (+https://github.com/marvelprince-bit/civiclens)"      # some providers' firewalls refuse the default Python agent (Groq answers 403 code 1010)
         last = "failed"
         for attempt in range(3):
             req = urllib.request.Request(self.url, data=json.dumps(body).encode(), method="POST", headers=hdr)
