@@ -97,6 +97,21 @@ class T(unittest.TestCase):
         rec = AI.run(png(1), "image/png", task, self.cfg(arbiter=False))
         self.assertIsNone(rec["values"]["BENUE"]["APC"])
 
+    def test_a_failed_reader_is_replaced_by_a_backup_and_marked(self):
+        task = {"title": "t", "rows": ["ABIA", "TOTAL"], "cols": ["APC"], "total": "TOTAL"}
+        truth = {"ABIA|APC": "89", "TOTAL|APC": "89"}
+        ok = lambda keys, sha: {k: truth[k] for k in keys}
+        def down(keys, sha):
+            raise RuntimeError("quota")
+        SCRIPT["model-a"] = down; SCRIPT["model-b"] = ok; SCRIPT["model-d"] = ok
+        bk = {"name": "d", "kind": "openai", "model": "model-d", "url": self.url, "accept_images": True}
+        rec = AI.run(png(1), "image/png", task, self.cfg(arbiter=False, backups=[bk]))
+        self.assertEqual([x["model"] for x in rec["readers"]], ["model-d", "model-b"])
+        self.assertEqual(rec["substituted"][0]["wanted"], "model-a")
+        self.assertEqual(rec["values"]["ABIA"]["APC"], 89)
+        with self.assertRaises(Exception):
+            AI.run(png(1), "image/png", task, self.cfg(arbiter=False))
+
     def test_readers_must_be_different_models_and_answers_complete(self):
         c = self.cfg(); c["readers"][1]["model"] = "model-a"
         with self.assertRaises(ValueError):

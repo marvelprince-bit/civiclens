@@ -158,11 +158,36 @@ def providers_from(cfg, env=None):
     return rs, arb
 
 
+def _read_or_backup(main, taken, backups, env, image, mime, task, log):
+    """The configured reader reads; if it fails (quota, no credit, outage, bad answer) the next backup model that is not already in use reads instead. Returns (provider_used, values, raw, prompt)."""
+    try:
+        v, raw, p = read_cells(main, image, mime, task)
+        return main, v, raw, p
+    except Exception as e:
+        why = str(e)[:160]
+    for c in backups:
+        try:
+            b = PV.Provider(c, env)
+        except Exception:
+            continue
+        if b.model in taken or b.model == main.model:
+            continue
+        try:
+            v, raw, p = read_cells(b, image, mime, task)
+        except Exception as e:
+            log.append({"wanted": main.model, "tried": b.model, "failed": str(e)[:120]})
+            continue
+        log.append({"wanted": main.model, "used": b.model, "because": why})
+        return b, v, raw, p
+    raise ValueError("%s failed (%s) and no backup model could read it (%s)" % (main.model, why, "; ".join(x.get("failed", "") for x in log)[:200] or "none configured"))
+
+
 def run(image, mime, task, cfg, env=None, table_checks=True):
-    """Full AI-run reading of one table. Returns a record with every reading, the decision and the add-up checks."""
+    """Full AI-run reading of one table. Returns a record with every reading, the decision and the add-up checks. A reader that fails is replaced by a backup (ai_reader.backups)."""
     (r1, r2), arb = providers_from(cfg, env)
-    A, rawA, pA = read_cells(r1, image, mime, task)
-    B, rawB, _ = read_cells(r2, image, mime, task)
+    backups, subs = list(cfg.get("backups") or []), []
+    r1, A, rawA, pA = _read_or_backup(r1, {r2.model}, backups, env, image, mime, task, subs)
+    r2, B, rawB, _ = _read_or_backup(r2, {r1.model}, backups, env, image, mime, task, subs)
     C = rawC = None
     third = [k for k in A if needs_third(A[k], B[k])]
     if third and arb:
@@ -175,7 +200,7 @@ def run(image, mime, task, cfg, env=None, table_checks=True):
             "arbiter": {"provider": arb.name, "model": arb.model, "cells": disputed, "values": C, "raw": rawC} if C is not None else None,
             "prompt_sha256": hashlib.sha256(pA.encode()).hexdigest(), "image_sha256": hashlib.sha256(image).hexdigest(),
             "values": values, "disputed": disputed, "cells": len(final), "not_fully_read": unread, "addup": checks,
-            "third_read": third if C is not None else [],
+            "third_read": third if C is not None else [], "substituted": [x for x in subs if "used" in x],
             "method": "two independent models read blind; a third model read the cells where they conflict or where only one read a digit; 2-of-3 agreement per digit; unreadable never guessed"}
 
 

@@ -208,14 +208,14 @@ def once(d, env=None):
             failed = [c for c in ch if c["status"] == "fails" and c["check"] != IDENTITY]
             XC.register(db, d, cap["submission_id"], cap["election"], cap["pu_code"], f["sha256"], path, max_bits, {k: v.get("FIGURE") for k, v in rec["values"].items()})
             reused = cap["submission_id"] in AG.quarantined(db)
-            good, held = confirmed_failures(d, db, env, f["sha256"], rec["values"], failed, parties, models_of(rec)) if (cleared and failed and not reused and not mismatch) else ([], [])
+            good, held = confirmed_failures(d, db, env, f["sha256"], rec["values"], failed, parties, models_of(rec)) if (cleared and not rec.get("substituted") and failed and not reused and not mismatch) else ([], [])
             for c, why in held:
                 AG.hold(db, "ai-reader", "fc:%d:%s:%s" % (cap["submission_id"], f["sha256"][:16], c["check"]), "form_check",
                         "Polling unit %s (%s), witness photo %s: check '%s' fails as read" % (cap["pu_code"], cap["election"], f["sha256"][:16], c["check"]), "not confirmed: " + why)
             failed = [c for c, _ in good]
-            pub = 1 if (cleared and failed and not reused and not mismatch and not AG.halted(d)) else 0
+            pub = 1 if (cleared and not rec.get("substituted") and failed and not reused and not mismatch and not AG.halted(d)) else 0
             db.execute("INSERT INTO ai_form_reads(submission_id,file_sha256,election,pu_code,read_at,status,record,checks,cleared,published) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                       (cap["submission_id"], f["sha256"], cap["election"], cap["pu_code"], inv.now(), "read", json.dumps(rec), json.dumps(ch), int(cleared), pub))
+                       (cap["submission_id"], f["sha256"], cap["election"], cap["pu_code"], inv.now(), "read", json.dumps(rec), json.dumps(ch), int(cleared and not rec.get("substituted")), pub))
             if pub:
                 models = ", ".join(x["model"] for x in rec["readers"]) + ((" (tie-break: %s)" % rec["arbiter"]["model"]) if rec["arbiter"] else "")
                 for c in failed:

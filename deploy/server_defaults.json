@@ -195,7 +195,7 @@
   "tagline": "An autonomous investigator of Nigerian public election records: it finds, keeps, compares and checks documents, and shows its work."
  },
  "ai_reader": {
-  "_note": "Form reading uses exactly two models: Gemini (free) reads and OpenAI gpt-4o-mini (paid, from the owner's prepaid credit; owner's instruction 2026-12-25) reads blind alongside it. No tie-break model: a digit they disagree on stays ? for a person to look at. Groq (free) is only the independent confirmer: before a failed check on a form becomes a finding, a model that did not read it must read the same cells (agents.confirm). Mistral's API is not free and was dropped. token_cap is a per-run safety stop. The investigator still limits paid reading to 2 runs a day.",
+  "_note": "Form reading uses exactly two models: Gemini (free) reads and OpenAI gpt-4o-mini (paid, from the owner's prepaid credit; owner's instruction 2026-12-25) reads blind alongside it. No tie-break model: a digit they disagree on stays ? for a person to look at. Groq (free) is only the independent confirmer: before a failed check on a form becomes a finding, a model that did not read it must read the same cells (agents.confirm). Mistral's API is not free and was dropped. token_cap is a per-run safety stop. The investigator still limits paid reading to 2 runs a day. Backups (ai_reader.backups, tried in order): if a reader fails (quota used up, credit finished, outage), a backup model that is not the other reader reads in its place. A form read with a substituted model is never treated as cleared by the accuracy gate, so it cannot become a finding on its own.",
   "readers": [
    {
     "name": "gemini",
@@ -219,6 +219,17 @@
   ],
   "paid_names": [],
   "rereaders": [
+   {
+    "name": "groq",
+    "kind": "openai",
+    "model": "qwen/qwen3.8-27b",
+    "url": "https://api.groq.com/openai/v1/chat/completions",
+    "key_env": "GROQ_API_KEY",
+    "accept_images": true,
+    "accept_text": true
+   }
+  ],
+  "backups": [
    {
     "name": "groq",
     "kind": "openai",
