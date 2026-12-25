@@ -1,180 +1,197 @@
 {
-  "_note": "Added to /var/lib/civiclens/sources.json by install.sh: missing keys are added and lists are extended; nothing already there is changed or removed.",
-  "runner": {
-    "phase": "auto",
-    "online": true
+ "_note": "Added to /var/lib/civiclens/sources.json by install.sh: missing keys are added and lists are extended; nothing already there is changed or removed.",
+ "runner": {
+  "phase": "auto",
+  "online": true
+ },
+ "investigate": {
+  "docs_per_pass": 10,
+  "paid_passes_per_day": 2,
+  "paid_providers": [
+   "openai"
+  ],
+  "paid_docs_per_pass": 300,
+  "min_subject_overlap": 0.6,
+  "rounding_tolerance": 0.005,
+  "publish": true,
+  "extractor": {
+   "name": "gemini",
+   "kind": "openai",
+   "model": "gemini-flash-latest",
+   "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+   "key_env": "GEMINI_API_KEY",
+   "accept_images": true,
+   "accept_text": true
   },
-  "investigate": {
-    "docs_per_pass": 10,
-    "paid_passes_per_day": 2,
-    "paid_providers": [
-      "openai"
-    ],
-    "paid_docs_per_pass": 300,
-    "min_subject_overlap": 0.6,
-    "rounding_tolerance": 0.005,
-    "publish": true,
-    "extractor": {
-      "name": "gemini",
-      "kind": "openai",
-      "model": "gemini-flash-latest",
-      "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-      "key_env": "GEMINI_API_KEY",
-      "accept_images": true,
-      "accept_text": true
-    },
-    "checker": {
-      "name": "mistral",
-      "kind": "openai",
-      "model": "mistral-medium-latest",
-      "url": "https://api.mistral.ai/v1/chat/completions",
-      "key_env": "MISTRAL_API_KEY",
-      "accept_images": true,
-      "accept_text": true
-    },
-    "pdf_docs_per_pass": 25
+  "checker": {
+   "name": "mistral",
+   "kind": "openai",
+   "model": "mistral-medium-latest",
+   "url": "https://api.mistral.ai/v1/chat/completions",
+   "key_env": "MISTRAL_API_KEY",
+   "accept_images": true,
+   "accept_text": true
   },
-  "crawl": {
-    "seeds": [
-      "https://inecnigeria.org/",
-      "https://www.budgetoffice.gov.ng/",
-      "https://www.bpp.gov.ng/",
-      "https://nocopo.bpp.gov.ng/",
-      "https://oaugf.gov.ng/",
-      "https://nass.gov.ng/",
-      "https://opentreasury.gov.ng/"
-    ],
-    "allowed_hosts": [
-      "inecnigeria.org",
-      "www.inecnigeria.org",
-      "budgetoffice.gov.ng",
-      "www.budgetoffice.gov.ng",
-      "bpp.gov.ng",
-      "www.bpp.gov.ng",
-      "nocopo.bpp.gov.ng",
-      "oaugf.gov.ng",
-      "www.oaugf.gov.ng",
-      "nass.gov.ng",
-      "www.nass.gov.ng",
-      "opentreasury.gov.ng",
-      "www.opentreasury.gov.ng"
-    ],
-    "max_pages": 300,
-    "max_depth": 3,
-    "delay": 3,
-    "recheck_hours": 6,
-    "retry_hours": 24,
-    "context_seeds": [
-      "https://www.premiumtimesng.com/",
-      "https://punchng.com/",
-      "https://guardian.ng/",
-      "https://www.thecable.ng/",
-      "https://www.channelstv.com/",
-      "https://dailytrust.com/",
-      "https://www.vanguardngr.com/",
-      "https://www.thisdaylive.com/",
-      "https://yiaga.org/",
-      "https://placng.org/",
-      "https://situationroomng.org/",
-      "https://www.cddwestafrica.org/"
-    ],
-    "context_hosts": [
-      "premiumtimesng.com",
-      "www.premiumtimesng.com",
-      "punchng.com",
-      "guardian.ng",
-      "thecable.ng",
-      "www.thecable.ng",
-      "channelstv.com",
-      "www.channelstv.com",
-      "dailytrust.com",
-      "vanguardngr.com",
-      "www.vanguardngr.com",
-      "thisdaylive.com",
-      "www.thisdaylive.com",
-      "yiaga.org",
-      "www.yiaga.org",
-      "placng.org",
-      "www.placng.org",
-      "situationroomng.org",
-      "www.situationroomng.org",
-      "cddwestafrica.org",
-      "www.cddwestafrica.org"
-    ],
-    "context_max_pages": 200,
-    "context_depth": 1
-  },
-  "triage": {
-    "enabled": true,
-    "keep_threshold": 6,
-    "keep_all": false,
-    "trusted_hosts": []
-  },
-  "site": {
-    "title": "CivicLens",
-    "tagline": "An autonomous investigator of Nigerian public election records: it finds, keeps, compares and checks documents, and shows its work."
-  },
-  "ai_reader": {
-    "_note": "Gemini, Mistral and Groq are free plans. OpenAI (gpt-4o-mini) is paid: approved by the owner on 2026-12-24 with no monthly cap; token_cap is a per-run safety stop, and investigate.paid_passes_per_day limits paid reading to 2 runs a day (his instruction, 2026-12-24). A provider with no key in /etc/civiclens/civiclens.env is skipped.",
-    "readers": [
-      {
-        "name": "gemini",
-        "kind": "openai",
-        "model": "gemini-flash-latest",
-        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-        "key_env": "GEMINI_API_KEY",
-        "accept_images": true,
-        "accept_text": true
-      },
-      {
-        "name": "mistral",
-        "kind": "openai",
-        "model": "mistral-medium-latest",
-        "url": "https://api.mistral.ai/v1/chat/completions",
-        "key_env": "MISTRAL_API_KEY",
-        "accept_images": true,
-        "accept_text": true
-      },
-      {
-        "name": "openai",
-        "kind": "openai",
-        "model": "gpt-4o-mini",
-        "url": "https://api.openai.com/v1/chat/completions",
-        "key_env": "OPENAI_API_KEY",
-        "accept_images": true,
-        "accept_text": true,
-        "token_cap": 2000000
-      }
-    ],
-    "arbiter": {
-      "name": "groq",
-      "kind": "openai",
-      "model": "qwen/qwen3.6-27b",
-      "url": "https://api.groq.com/openai/v1/chat/completions",
-      "key_env": "GROQ_API_KEY",
-      "accept_images": true,
-      "accept_text": true
-    }
-  },
-  "social": {
-    "_note": "Daily top-seven posts to X and Instagram. Ships OFF and in dry run. Keys are env var names only (X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET, IG_USER_ID, IG_ACCESS_TOKEN), typed on the server by the operator. Instagram needs a public base_url for the card images.",
-    "enabled": false,
-    "dry_run": true,
-    "platforms": [
-      "x",
-      "instagram"
-    ],
-    "max_items": 7,
-    "post_hour_utc": 17,
-    "lookback_hours": 24,
-    "base_url": "",
-    "x_link_in_last_post_only": true
-  },
-  "named_cases": {
-    "_note": "Who may sign off named-person cases, and how long the named person has to reply before an allegation can be published. Not legal advice: a Nigerian lawyer must set these rules.",
-    "approvers": [
-      "Emmanuel Ikeme"
-    ],
-    "reply_window_days": 3
+  "pdf_docs_per_pass": 25
+ },
+ "crawl": {
+  "seeds": [
+   "https://inecnigeria.org/",
+   "https://www.budgetoffice.gov.ng/",
+   "https://www.bpp.gov.ng/",
+   "https://nocopo.bpp.gov.ng/",
+   "https://oaugf.gov.ng/",
+   "https://nass.gov.ng/",
+   "https://opentreasury.gov.ng/"
+  ],
+  "allowed_hosts": [
+   "inecnigeria.org",
+   "www.inecnigeria.org",
+   "budgetoffice.gov.ng",
+   "www.budgetoffice.gov.ng",
+   "bpp.gov.ng",
+   "www.bpp.gov.ng",
+   "nocopo.bpp.gov.ng",
+   "oaugf.gov.ng",
+   "www.oaugf.gov.ng",
+   "nass.gov.ng",
+   "www.nass.gov.ng",
+   "opentreasury.gov.ng",
+   "www.opentreasury.gov.ng"
+  ],
+  "max_pages": 300,
+  "max_depth": 3,
+  "delay": 3,
+  "recheck_hours": 6,
+  "retry_hours": 24,
+  "context_seeds": [
+   "https://www.premiumtimesng.com/",
+   "https://punchng.com/",
+   "https://guardian.ng/",
+   "https://www.thecable.ng/",
+   "https://www.channelstv.com/",
+   "https://dailytrust.com/",
+   "https://www.vanguardngr.com/",
+   "https://www.thisdaylive.com/",
+   "https://yiaga.org/",
+   "https://placng.org/",
+   "https://situationroomng.org/",
+   "https://www.cddwestafrica.org/"
+  ],
+  "context_hosts": [
+   "premiumtimesng.com",
+   "www.premiumtimesng.com",
+   "punchng.com",
+   "guardian.ng",
+   "thecable.ng",
+   "www.thecable.ng",
+   "channelstv.com",
+   "www.channelstv.com",
+   "dailytrust.com",
+   "vanguardngr.com",
+   "www.vanguardngr.com",
+   "thisdaylive.com",
+   "www.thisdaylive.com",
+   "yiaga.org",
+   "www.yiaga.org",
+   "placng.org",
+   "www.placng.org",
+   "situationroomng.org",
+   "www.situationroomng.org",
+   "cddwestafrica.org",
+   "www.cddwestafrica.org"
+  ],
+  "context_max_pages": 200,
+  "context_depth": 1
+ },
+ "triage": {
+  "enabled": true,
+  "keep_threshold": 6,
+  "keep_all": false,
+  "trusted_hosts": []
+ },
+ "site": {
+  "title": "CivicLens",
+  "tagline": "An autonomous investigator of Nigerian public election records: it finds, keeps, compares and checks documents, and shows its work."
+ },
+ "ai_reader": {
+  "_note": "Gemini, Mistral and Groq are free plans. OpenAI (gpt-4o-mini) is paid: approved by the owner on 2026-12-24 with no monthly cap; token_cap is a per-run safety stop, and investigate.paid_passes_per_day limits paid reading to 2 runs a day (his instruction, 2026-12-24). A provider with no key in /etc/civiclens/civiclens.env is skipped.",
+  "readers": [
+   {
+    "name": "gemini",
+    "kind": "openai",
+    "model": "gemini-flash-latest",
+    "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "key_env": "GEMINI_API_KEY",
+    "accept_images": true,
+    "accept_text": true
+   },
+   {
+    "name": "mistral",
+    "kind": "openai",
+    "model": "mistral-medium-latest",
+    "url": "https://api.mistral.ai/v1/chat/completions",
+    "key_env": "MISTRAL_API_KEY",
+    "accept_images": true,
+    "accept_text": true
+   },
+   {
+    "name": "openai",
+    "kind": "openai",
+    "model": "gpt-4o-mini",
+    "url": "https://api.openai.com/v1/chat/completions",
+    "key_env": "OPENAI_API_KEY",
+    "accept_images": true,
+    "accept_text": true,
+    "token_cap": 2000000
+   }
+  ],
+  "arbiter": {
+   "name": "groq",
+   "kind": "openai",
+   "model": "qwen/qwen3.6-27b",
+   "url": "https://api.groq.com/openai/v1/chat/completions",
+   "key_env": "GROQ_API_KEY",
+   "accept_images": true,
+   "accept_text": true
   }
+ },
+ "social": {
+  "_note": "Daily top-seven posts to X and Instagram. Ships OFF and in dry run. Keys are env var names only (X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET, IG_USER_ID, IG_ACCESS_TOKEN), typed on the server by the operator. Instagram needs a public base_url for the card images.",
+  "enabled": false,
+  "dry_run": true,
+  "platforms": [
+   "x",
+   "instagram"
+  ],
+  "max_items": 7,
+  "post_hour_utc": 17,
+  "lookback_hours": 24,
+  "base_url": "",
+  "x_link_in_last_post_only": true
+ },
+ "named_cases": {
+  "_note": "Who may sign off named-person cases, and how long the named person has to reply before an allegation can be published. Not legal advice: a Nigerian lawyer must set these rules.",
+  "approvers": [
+   "Emmanuel Ikeme"
+  ],
+  "reply_window_days": 3
+ },
+ "livefeed": {
+  "_note": "Archived news and live-blog pages read for ward results. source_ids lists the sources to read; filed as reported, never as INEC.",
+  "source_ids": [],
+  "elections": [],
+  "source_kind": "news"
+ },
+ "twin": {
+  "_note": "polls_close_utc maps an election id to its closing time (ISO) for the missing-form clock.",
+  "polls_close_utc": {},
+  "sample_size": 50
+ },
+ "listener": {
+  "_note": "Speech to text for streams and radio. Off by default; paid; capped.",
+  "enabled": false,
+  "max_minutes_per_day": 0,
+  "model": "whisper-1"
+ }
 }

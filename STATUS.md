@@ -115,3 +115,10 @@ Not proven
 - ag_collation now also checks reported totals against the polling unit forms collected so far (same arithmetic as before). A published line says "reported by <site> (n independent origins; not an INEC document)", never "from INEC".
 - Number reader: a figure followed by a comma ("2000, the officer") was being dropped by both investigate.number_printed and doc_read; fixed. Comma-and-space groups that are not safely readable ("12, 345", "582 000") are now skipped instead of guessed; "N582, 000" and "x, 000" chains are joined.
 - Not proven: nothing collects these reports automatically yet (a person or a source-specific reader must add each one, with its archived page). No live election data has passed through it.
+
+## 2026-12-25 (later): twin, news reader, listener, private store
+- twin.py: digital twin (coverage, predictions per ward/LGA/state, missing-form clock, sampler). Output public/twin.json. Settings: twin.polls_close_utc, twin.sample_size.
+- livefeed.py: reads archived news and live-blog pages for ward results, filed as reported totals (never INEC). Rule reader is the fallback when no model.
+- listener.py: transcripts from streams and radio, number words to digits (deterministic), listed for an ear check. Transcription off by default and capped (listener.max_minutes_per_day).
+- holdings.py: private store of every name and place found, each with its quote and source. Nothing public until an approver decides; witnesses and reporters can never be approved. No legal-filing features (removed from scope by the user).
+- All three wired into runner.py. 752 tests pass.

@@ -108,6 +108,10 @@ def cycle(d, now=None):
         _skip("find names in saved reports", "no AI provider configured", log)
     import investigate
     _stage("investigate (understand, connect, investigate, challenge, verify, publish, remember)", lambda: investigate.run(d), log)
+    import livefeed, holdings, twin
+    _stage("read saved news and live blogs for ward results (reported, not INEC)", lambda: livefeed.run(d, os.environ), log)
+    _stage("collect names and places into the private store (nothing public until approved)", lambda: holdings.collect_new(d, os.environ), log)
+    _stage("digital twin: coverage, predictions, missing forms", lambda: twin.run(d), log)
     import election_data
     _stage("historical election data (five investigations on the structured record)", lambda: election_data.analyse(d), log)
     import ocds

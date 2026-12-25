@@ -201,7 +201,7 @@ def coverage(db, d, election):
             missing.append("%s / %s / %s" % (st, lg, wd))
     out = {"generated_at": IV.now(), "election": election, "wards_in_polling_unit_list": len(wards), "ward_status_counts": counts, "wards_with_no_public_result_found": missing[:5000],
            "note": "A ward with no public result found has not had its total reported anywhere CivicLens could archive; that is a gap in what is public, not a finding about the ward."}
-    A.write_public(d, "reported_totals_coverage.json", out)
+    A.write_public_root(d, "reported_totals_coverage.json", out)
     return out
 
 
