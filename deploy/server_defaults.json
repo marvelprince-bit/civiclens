@@ -260,7 +260,10 @@
  "livefeed": {
   "_note": "Archived news, blog and live-blog pages (hosts) are read for ward results; filed as reported, never as INEC. Elections default to results.elections.",
   "source_ids": [],
-  "elections": [],
+  "elections": [
+   "pres2027",
+   "gov2027"
+  ],
   "source_kind": "news",
   "hosts": [
    "legit.ng",
@@ -330,8 +333,11 @@
   ]
  },
  "twin": {
-  "_note": "polls_close_utc maps an election id to its closing time (ISO) for the missing-form clock.",
-  "polls_close_utc": {},
+  "_note": "Polls close 14:30 Nigerian time = 13:30 UTC (one news source; confirm against INEC's timetable). Keys must match the election ids used when the INEC polling unit lists are registered (pres2027, gov2027).",
+  "polls_close_utc": {
+   "pres2027": "2027-01-16T13:30:00Z",
+   "gov2027": "2027-02-06T13:30:00Z"
+  },
   "sample_size": 50
  },
  "listener": {
@@ -347,6 +353,9 @@
   "baseline_weeks": 4,
   "ratio": 3.0,
   "min_items": 5,
-  "election_dates": {}
+  "election_dates": {
+   "pres2027": "2027-01-16",
+   "gov2027": "2027-02-06"
+  }
  }
 }
