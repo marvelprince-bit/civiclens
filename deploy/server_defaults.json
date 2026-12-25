@@ -195,7 +195,7 @@
   "tagline": "An autonomous investigator of Nigerian public election records: it finds, keeps, compares and checks documents, and shows its work."
  },
  "ai_reader": {
-  "_note": "Gemini, Mistral and Groq are free plans. OpenAI (gpt-4o-mini) is paid: approved by the owner on 2026-12-24 with no monthly cap; token_cap is a per-run safety stop, and investigate.paid_passes_per_day limits paid reading to 2 runs a day (his instruction, 2026-12-24). A provider with no key in /etc/civiclens/civiclens.env is skipped.",
+  "_note": "Gemini, OpenRouter (a free NVIDIA vision model) and Groq are free plans; Mistral's API is not free (402 without a paid plan). OpenAI (gpt-4o-mini) is paid: approved by the owner on 2026-12-24 with no monthly cap; token_cap is a per-run safety stop, and investigate.paid_passes_per_day limits paid reading to 2 runs a day (his instruction, 2026-12-24). A provider with no key in /etc/civiclens/civiclens.env is skipped.",
   "readers": [
    {
     "name": "gemini",
@@ -207,11 +207,11 @@
     "accept_text": true
    },
    {
-    "name": "mistral",
+    "name": "openrouter",
     "kind": "openai",
-    "model": "mistral-medium-latest",
-    "url": "https://api.mistral.ai/v1/chat/completions",
-    "key_env": "MISTRAL_API_KEY",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "key_env": "OPENROUTER_API_KEY",
     "accept_images": true,
     "accept_text": true
    },
