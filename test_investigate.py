@@ -221,13 +221,14 @@ class FreePlanLimits(Base):
 
     def test_server_defaults_name_free_providers_by_env_var_only(self):
         j = json.load(open(os.path.join(os.path.dirname(os.path.abspath(IV.__file__)), "deploy", "server_defaults.json")))
-        ps = [j["investigate"]["extractor"], j["investigate"]["checker"]] + j["ai_reader"]["readers"] + [j["ai_reader"]["arbiter"]]
+        ps = [j["investigate"]["extractor"], j["investigate"]["checker"]] + j["ai_reader"]["readers"] + j["ai_reader"]["backups"] + j["ai_reader"]["rereaders"]
         for p in ps:
             self.assertRegex(p["key_env"], r"^[A-Z_]+_API_KEY$")
             self.assertTrue(p["url"].startswith("https://"))
         self.assertNotEqual(j["investigate"]["extractor"]["model"], j["investigate"]["checker"]["model"])
-        allp = j["ai_reader"]["readers"] + [j["ai_reader"]["arbiter"]]
-        self.assertEqual(len({p["model"] for p in allp}), len(allp))                       # every reader is a different model
+        allp = j["ai_reader"]["readers"]
+        self.assertEqual(len(allp), 2)
+        self.assertEqual(len({p["model"] for p in allp + j["ai_reader"]["backups"]}), 3)   # two readers, and a backup that is a different model
         paid = [p["name"] for p in allp if p["name"] == "openai"]
         self.assertEqual(paid, ["openai"])                                                 # the one paid reader is named, and has a per-run stop
         self.assertTrue([p for p in allp if p["name"] == "openai"][0]["token_cap"] > 0)
