@@ -195,7 +195,7 @@
   "tagline": "An autonomous investigator of Nigerian public election records: it finds, keeps, compares and checks documents, and shows its work."
  },
  "ai_reader": {
-  "_note": "Form reading uses Gemini (free) and OpenAI gpt-4o-mini (paid, from the owner's prepaid credit; owner's instruction 2026-12-25: use it for forms), with Groq (free) as the tie-breaker. Mistral's API is not free and was dropped. paid_names [] lets the paid model read forms; token_cap is a per-run safety stop. The investigator still limits paid reading to 2 runs a day (investigate.paid_passes_per_day). A provider with no key in /etc/civiclens/civiclens.env is skipped.",
+  "_note": "Form reading uses exactly two models: Gemini (free) reads and OpenAI gpt-4o-mini (paid, from the owner's prepaid credit; owner's instruction 2026-12-25) reads blind alongside it. No tie-break model: a digit they disagree on stays ? for a person to look at. Groq (free) is only the independent confirmer: before a failed check on a form becomes a finding, a model that did not read it must read the same cells (agents.confirm). Mistral's API is not free and was dropped. token_cap is a per-run safety stop. The investigator still limits paid reading to 2 runs a day.",
   "readers": [
    {
     "name": "gemini",
@@ -217,16 +217,18 @@
     "token_cap": 2000000
    }
   ],
-  "arbiter": {
-   "name": "groq",
-   "kind": "openai",
-   "model": "qwen/qwen3.8-27b",
-   "url": "https://api.groq.com/openai/v1/chat/completions",
-   "key_env": "GROQ_API_KEY",
-   "accept_images": true,
-   "accept_text": true
-  },
-  "paid_names": []
+  "paid_names": [],
+  "rereaders": [
+   {
+    "name": "groq",
+    "kind": "openai",
+    "model": "qwen/qwen3.8-27b",
+    "url": "https://api.groq.com/openai/v1/chat/completions",
+    "key_env": "GROQ_API_KEY",
+    "accept_images": true,
+    "accept_text": true
+   }
+  ]
  },
  "social": {
   "_note": "Daily top-seven posts to X and Instagram. Ships OFF and in dry run. Keys are env var names only (X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET, IG_USER_ID, IG_ACCESS_TOKEN), typed on the server by the operator. Instagram needs a public base_url for the card images.",
