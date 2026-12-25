@@ -205,3 +205,14 @@ class CertificateFollowsTheModels(unittest.TestCase):
         self.assertTrue(AI.gate_status(self.d)["passed"])
         self.conf([("a", "m1"), ("b", "m2")], "m9")
         self.assertFalse(AI.gate_status(self.d)["passed"])
+
+
+class FormReaders(unittest.TestCase):
+    def test_paid_model_never_reads_forms_even_when_listed_as_a_reader(self):
+        import ai_reader as R
+        mk = lambda n, m: {"name": n, "kind": "openai", "model": m, "url": "https://x.example/v1", "key_env": "K_" + n.upper(), "accept_images": True}
+        cfg = {"readers": [mk("gemini", "g1"), mk("mistral", "m1"), mk("openai", "o1")], "arbiter": mk("groq", "q1")}
+        rs, arb = R.providers_from(cfg, {})
+        self.assertEqual(([r.model for r in rs], arb.model), (["g1", "m1"], "q1"))
+        self.assertEqual([x["model"] for x in R.form_readers(cfg)], ["g1", "m1"])
+        self.assertEqual(len(R.form_readers(dict(cfg, paid_names=[]))), 3)

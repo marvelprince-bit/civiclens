@@ -134,3 +134,7 @@ Not proven
 - Sources: crawl.context_hosts/context_seeds extended with the main Nigerian news sites, live-blog hosts and gossip blogs (homepages only; robots.txt honoured; nothing behind a login). Triage still decides which pages are kept. livefeed.hosts reads every archived page from those hosts. Hosts not confirmed by my search (may not resolve): peoplesgazette.com, ripplesnigeria.com, dailynigerian.com, tribuneonlineng.com, thewhistler.ng.
 - crawler.effective_recheck: re-read every 0.5 h within a day and a half of 2027-01-16 and 2027-02-06 (crawl.live_dates).
 - Polls close 14:30 Nigerian time (13:30 UTC) per one news source (Blueprint); confirm with the INEC timetable before relying on it.
+
+## 2026-12-25 (afternoon): form readers
+- Found: the shipped ai_reader config listed three readers (gemini, mistral, openai) but the form reader requires exactly two, so form reading would have refused to start. ai_reader.form_readers now leaves paid providers (ai_reader.paid_names, default openai) out of form reading: forms are read in bulk, so only free models read them. Form readers: gemini + mistral, arbiter: groq. The paid model stays with the investigator (capped). The accuracy certificate's model set uses the same list.
+- Needs on the server: GEMINI_API_KEY (added), MISTRAL_API_KEY (second reader, required), GROQ_API_KEY (arbiter, optional but it settles disputed digits).

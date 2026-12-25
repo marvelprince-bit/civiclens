@@ -142,8 +142,14 @@ def decide_cells(A, B, C=None):
     return final, disputed
 
 
+def form_readers(cfg):
+    """The readers used for result forms. Paid providers (settings ai_reader.paid_names, default ["openai"]) are left out: forms are read in bulk, so only the free models read them. The paid model is used by the investigator, which caps it."""
+    paid = set(cfg.get("paid_names", ["openai"]))
+    return [c for c in (cfg.get("readers") or []) if c.get("name") not in paid and not c.get("paid")]
+
+
 def providers_from(cfg, env=None):
-    rs = [PV.Provider(c, env) for c in (cfg.get("readers") or [])]
+    rs = [PV.Provider(c, env) for c in form_readers(cfg)]
     require(len(rs) == 2, "configure exactly two readers")
     require((rs[0].name, rs[0].model) != (rs[1].name, rs[1].model) and rs[0].model != rs[1].model, "the two readers must be different models")
     arb = PV.Provider(cfg["arbiter"], env) if cfg.get("arbiter") else None
@@ -240,7 +246,7 @@ def configured_models(d):
         c = inv.load_config(d).get("ai_reader") or {}
     except (OSError, ValueError, SystemExit):
         return None
-    ms = {x.get("model") for x in (c.get("readers") or []) if x.get("model")}
+    ms = {x.get("model") for x in form_readers(c) if x.get("model")}
     if (c.get("arbiter") or {}).get("model"):
         ms.add(c["arbiter"]["model"])
     return ms or None
