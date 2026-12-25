@@ -130,11 +130,15 @@ class BrokenGroups(unittest.TestCase):
     def test_a_thousands_group_split_by_a_space_is_one_number_not_zero(self):
         for text in ("N582, 000 spent", "N582,000 spent", "\u20a6582 , 000"):
             self.assertEqual([v for v, _ in DR.numbers(text)], [582000], text)
-        self.assertEqual([v for v, _ in DR.numbers("total 1, 234, 567")], [1234567])
+        self.assertEqual([v for v, _ in DR.numbers("N1, 234, 567")], [1234567])
+        self.assertEqual([v for v, _ in DR.numbers("total 9, 000, 000")], [9000000])
+        self.assertEqual([v for v, _ in DR.numbers("valid votes 2000, the officer announced")], [2000])         # a figure followed by a comma is still a figure
+        self.assertEqual([v for v, _ in DR.numbers("450 votes, 2000 valid")], [450, 2000])
 
     def test_a_bare_zero_fragment_is_never_counted_as_a_figure(self):
-        self.assertEqual([v for v, _ in DR.numbers("582 000")], [582])          # ambiguous, so only the part that is certain is kept
-        self.assertNotIn(0, [v for v, _ in DR.numbers("N582 000")])
+        self.assertEqual(DR.numbers("582 000"), [])                              # could be 582,000 or two numbers: nothing is guessed
+        self.assertEqual(DR.numbers("total 1, 234, 567"), [])                  # "12, 345" without a currency mark or 000: two numbers or one, so neither is used
+        self.assertEqual(DR.numbers("10, 250 units"), [])
 
     def test_the_two_readings_agree_on_the_real_value_and_not_on_zero(self):
         rows = DR.compare("N582,000 awarded", "N582, 000 awarded")

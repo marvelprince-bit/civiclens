@@ -85,8 +85,14 @@ WITNESS = {"agent": "collation", "kind": "collation_bound", "key": "col", "forms
 def collation(d, db, env):
     db.executescript(CSCHEMA)
     aggs = latest_aggs(db)
-    if aggs is None:
+    try:
+        import reported_totals
+        rep = reported_totals.as_aggs(db) if db.execute("SELECT name FROM sqlite_master WHERE name='rt_reports'").fetchone() else []
+    except Exception:
+        rep = []
+    if aggs is None and not rep:
         return {"skipped": "no collated totals loaded"}
+    aggs = list(aggs or []) + rep
     byel = {}
     for r in A.readings(db):
         byel.setdefault(r["election"], {}).setdefault(r["pu_code"], []).append(r)
@@ -179,7 +185,7 @@ def check_totals(d, db, aggs, byel, src, env=None):
                 continue
             if gate:
                 skip, cwhy = confirm_area(d, db, env, units, members, row, int(A.acfg(d, "collation").get("confirm_limit", 400)))
-                hkey = "%s:%s:%s:%s:%s:%s:%s:%d" % (src["key"], el, level, g["state"], g["lga"], g["ward"], label, g["version"])
+                hkey = "%s:%s:%s:%s:%s:%s:%s:%d%s" % (src["key"], el, level, g["state"], g["lga"], g["ward"], label, g["version"], ":rep" if "origin" in g.keys() else "")
                 if skip is None:
                     A.hold(db, src["agent"], hkey, src["kind"], "collated %s total %s, %s, does not reconcile as read" % (level, area, label), "not confirmed: " + cwhy)
                     n["held_unconfirmed"] = n.get("held_unconfirmed", 0) + 1
@@ -199,10 +205,11 @@ def check_totals(d, db, aggs, byel, src, env=None):
                         n["held_unconfirmed"] = n.get("held_unconfirmed", 0) + 1
                         continue
             n["contradictions"] += 1
-            key = "%s:%s:%s:%s:%s:%s:%s:%d" % (src["key"], el, level, g["state"], g["lga"], g["ward"], label, g["version"])
-            text = ("Collated %s total, %s (%s), %s: %s, as CivicLens holds it from INEC (version %d). It %s. The total cannot be reconciled with those forms as read: either the total "
+            key = "%s:%s:%s:%s:%s:%s:%s:%d%s" % (src["key"], el, level, g["state"], g["lga"], g["ward"], label, g["version"], ":rep" if "origin" in g.keys() else "")
+            held_as = ("as %s" % g["origin"]) if "origin" in g.keys() else "as CivicLens holds it from INEC (version %d)" % g["version"]
+            text = ("Collated %s total, %s (%s), %s: %s, %s. It %s. The total cannot be reconciled with those forms as read: either the total "
                     "or some of the forms differ from what was recorded. %s; %s."
-                    % (level, area, el, label, A.fmt(total), g["version"], why, src["read"], A.NOT_CAUSE))
+                    % (level, area, el, label, A.fmt(total), held_as, why, src["read"], A.NOT_CAUSE))
             db.execute("INSERT OR IGNORE INTO collation_findings VALUES(?,?,?)", (key, json.dumps(sorted(set(sids))), inv.now()))
             if gate:
                 n["published"] += A.publish(db, d, src["agent"], key, src["kind"], text)

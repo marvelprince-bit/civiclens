@@ -103,7 +103,7 @@ def number_printed(value, sentence):
     """The number appears in the sentence as printed: with or without thousands separators, with an optional decimal part."""
     v = float(value)
     whole = int(v) if v == int(v) else None
-    for m in re.finditer(r"(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\d,])", sentence):
+    for m in re.finditer(r"(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?!\d|,\d)", sentence):
         x = float(m.group(1).replace(",", "") + ("." + m.group(2) if m.group(2) else ""))
         if abs(x - v) < 1e-9 or (whole is not None and m.group(2) and set(m.group(2)) == {"0"} and int(x) == whole):
             return True

@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS dr_numbers(id INTEGER PRIMARY KEY AUTOINCREMENT, sha2
 CREATE TABLE IF NOT EXISTS dr_statements(id INTEGER PRIMARY KEY AUTOINCREMENT, sha256 TEXT, page INTEGER, topic TEXT, sentence TEXT);
 """
 WRITE_ONCE = ("dr_docs", "dr_pages", "dr_numbers", "dr_statements")
-NUM = re.compile(r"(?<![\d,.])\d{1,3}(?:,\d{3})+(?![\d])|(?<![\d,.])\d+(?![\d,])")
+NUM = re.compile(r"(?<![\d,.])\d{1,3}(?:,\d{3})+(?![\d])|(?<![\d,.])\d+(?!\d|,\d)")
 TOPICS = {
     "registered_voters": r"registered voters|voters? register|permanent voter",
     "turnout": r"turn-?out|voter participation",
@@ -109,17 +109,24 @@ def ocr_text(pdf, page, tmp, variant="plain"):
     return run(["tesseract", img, "-", "--psm", psm, "-c", "preserve_interword_spaces=1"], timeout=240).stdout.decode("utf-8", "replace")
 
 
-BROKEN_GROUP = re.compile(r"(?<![\d,.])(\d{1,3}(?:,\d{3})*)\s*,\s+(\d{3})(?![\d])")           # "582, 000": a thousands comma with a stray space (common in OCR)
+CHAIN = re.compile(r"(?<![\d,.])\d{1,3}(?:[ \t]*,[ \t]*\d{3})+(?!\d)")       # 1,234,567 or any such chain written with stray spaces
+CURRENCY_BEFORE = re.compile(r"(?:N|NGN|\u20a6|\$|USD)[ \t]*$", re.I)
+SPACE_THOUSAND = re.compile(r"(?<![\d,.])\d{1,3}[ \t]+0{3}(?!\d)")                      # "582 000": a space-grouped number, not safely readable
 FRAGMENT = re.compile(r"^0\d+$")                                                  # a bare "000" or "050" is a piece of a number, never a count of its own
 
 
 def mend(line):
-    """Joins thousands groups split by a space after the comma, repeatedly (1, 234, 567 -> 1,234,567)."""
-    prev = None
-    while prev != line:
-        prev = line
-        line = BROKEN_GROUP.sub(lambda m: m.group(1) + "," + m.group(2), line)
-    return line
+    """A chain of thousands groups is kept when it has no stray spaces. With stray spaces ("N582, 000") it is joined only when that is safe: every spaced group is "000" or the number follows
+    a currency mark. Otherwise ("12, 345" may be two numbers or one) the whole chain is blanked: no figure is better than a guessed one."""
+    def fix(m):
+        t = m.group(0)
+        if not re.search(r"\s", t):
+            return t
+        groups = re.split(r"[ \t]*,[ \t]*", t)
+        safe = all(g == "000" for g in groups[1:]) or bool(CURRENCY_BEFORE.search(line[:m.start()]))
+        return ",".join(groups) if safe else " " * len(t)
+    line = CHAIN.sub(fix, line)
+    return SPACE_THOUSAND.sub(lambda m: " " * len(m.group(0)), line)
 
 
 def numbers(text):
