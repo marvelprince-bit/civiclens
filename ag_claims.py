@@ -25,6 +25,7 @@ import autoread as AR
 import capture as CP
 import intake as IN
 import investigator as inv
+import readqueue as RQ
 from evidence_workflow import require
 from transcribe import merge
 
@@ -234,7 +235,10 @@ def claims(d, db, env):
     to_ai = bool(A.acfg(d, "claims").get("send_to_ai")) and bool(acfg.get("readers"))
     parties = _parties(d)
     n = {"checked": 0, "published": 0}
+    queue = RQ.state(db, "claim")
     for c in db.execute("SELECT * FROM agent_claims WHERE id NOT IN (SELECT claim_id FROM agent_claim_results) ORDER BY id").fetchall():
+        if not RQ.due(queue.get(str(c["id"]))):
+            continue
         detail, data, ext = {}, None, c["ext"]
         if c["file_sha256"]:
             p, ext = _path(d, c["file_sha256"])
@@ -278,7 +282,7 @@ def claims(d, db, env):
         inec = XC.latest_inec(db).get((c["election"], c["pu_code"]))
         if verdict is None and to_ai and ext in MIME:
             try:
-                rec = AI.run(data, MIME[ext], AR.task_for(parties), acfg, env, table_checks=False)
+                rec = AI.run(data, MIME[ext], AR.task_for(parties), dict(acfg, _data=d, backups=[]), env, table_checks=False)     # only the certified pair may check a claim
                 vals = {k: v.get("FIGURE") for k, v in rec["values"].items()}
                 detail["reading"] = vals; detail["models"] = AR.models_of(rec)
                 ai_based = True
@@ -306,6 +310,10 @@ def claims(d, db, env):
                 else:
                     verdict = "figures_match"
                     lines.append("its figures are consistent with " + " and with ".join(w for w, _, _ in cmp_))
+            except AI.ReaderUnavailable as e:
+                RQ.log(db, "claim", str(c["id"]), "unavailable", e)
+                n["waiting"] = n.get("waiting", 0) + 1
+                continue                                                       # the claim stays open and is tried again
             except Exception as e:
                 detail["error"] = str(e)[:300]
         if verdict is None:

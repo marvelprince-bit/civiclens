@@ -12,4 +12,7 @@ echo; echo "== Reading the forms (a few minutes, please wait)"
 START=$(date +%s)
 AC run "$FOLDER" --workers 1 >/tmp/civiclens-formcheck.log 2>&1
 [ -f "$DATA/ai_autocheck.json" ] && [ "$(stat -c %Y "$DATA/ai_autocheck.json")" -ge "$START" ] || { echo "The check did not finish:"; tail -15 /tmp/civiclens-formcheck.log; exit 1; }
+runuser -u civiclens -- env PYTHONPATH="$APP/src" "$APP/venv/bin/python" -c "
+import spend
+for n, m, t, c in spend.used('$DATA'): print('Used today: %s (%s) %s tokens in %d calls' % (n, m, format(t, ','), c))"
 python3 "$APP/src/deploy/formcheck_report.py" "$DATA/ai_autocheck.json"

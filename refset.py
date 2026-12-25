@@ -202,7 +202,7 @@ def benchmark(out, cfg_path, workspace=None, workers=8, env=None):
         raise SystemExit("only %d forms have reference figures; at least 50 are needed (the gate also needs 100 decided cells)" % len(forms))
 
     def work(m):
-        return AI.run(open(os.path.join(out, "forms", m["id"] + ".png"), "rb").read(), "image/png", task, cfg, env, table_checks=False)
+        return AI.run(open(os.path.join(out, "forms", m["id"] + ".png"), "rb").read(), "image/png", task, dict(cfg, backups=[]), env, table_checks=False)       # the certificate is for the configured pair only
 
     tot = {"cells": 0, "right": 0, "wrong": 0, "abstained": 0}
     per, errors, failed, models = [], [], [], set()

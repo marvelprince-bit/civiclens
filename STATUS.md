@@ -37,14 +37,12 @@ Azure student subscription allows only: Chile Central, Denmark East, Austria Eas
 - Still needed from the owner: two AI provider keys in /etc/civiclens/civiclens.env (typed on the server, never in chat). Without them the investigator only reads figures by fixed rules.
 - Oracle retry script still looping in Cloud Shell.
 
-## Free AI providers (configured 2026-12-17)
-Settings ship with three free-plan providers. Each is skipped until its key is in /etc/civiclens/civiclens.env (typed on the server, never in chat):
-- GEMINI_API_KEY: Google AI Studio (aistudio.google.com), model gemini-flash-latest. Investigation extractor and reader 1.
-- MISTRAL_API_KEY: Mistral console (console.mistral.ai), free plan, model mistral-medium-latest. Investigation checker and reader 2. Phone check at sign-up.
-- GROQ_API_KEY: Groq console (console.groq.com), model qwen/qwen3.6-27b. Arbiter and independent confirmer.
-Free plans may use what is sent to improve the provider's models. Only public documents and INEC's published forms are sent; witness photos are never sent (send_capture_photos_to_ai stays false). In the Mistral console, turn off data sharing under Privacy.
-Rate limits: a 429 now postpones the document or case to the next pass (it is never downgraded). docs_per_pass is 10.
-After adding keys: sudo systemctl restart civiclens-runner civiclens-agents civiclens-autoread.
+## AI models (as of 2026-12-25)
+Keys are typed on the server into /etc/civiclens/civiclens.env, never in chat. Which models are used is set in deploy/server_defaults.json and applied to the server on every update.
+- Form reading: Gemini gemini-flash-latest (free) and OpenAI gpt-4o-mini (paid from prepaid credit), blind to each other. No tie-break model.
+- Backup reader and independent confirmer: Groq qwen/qwen3.8-27b (free). Investigation: Gemini extracts, Groq checks.
+- Mistral was dropped: its API is not free.
+Witness photos are never sent (send_capture_photos_to_ai stays false).
 
 ## 2026-12-22 case-noise fix
 The live test server had 433 open cases, mostly national totals compared with state or smaller figures. `investigate.comparable()` now refuses to open a case unless the two sentences are about the same place (state, national, or neither stated), the same years, and, when no place is stated, figures within 3x and not read by the fixed rules alone. Cases already open that fail the rule are withdrawn with a written reason (`withdraw_noise`); nothing is deleted and published cases are never touched. 644 tests OK.
@@ -138,3 +136,12 @@ Not proven
 ## 2026-12-25 (afternoon): form readers
 - Found: the shipped ai_reader config listed three readers (gemini, mistral, openai) but the form reader requires exactly two, so form reading would have refused to start. ai_reader.form_readers now leaves paid providers (ai_reader.paid_names, default openai) out of form reading: forms are read in bulk, so only free models read them. Form readers: gemini + mistral, arbiter: groq. The paid model stays with the investigator (capped). The accuracy certificate's model set uses the same list.
 - Needs on the server: GEMINI_API_KEY (added), MISTRAL_API_KEY (second reader, required), GROQ_API_KEY (arbiter, optional but it settles disputed digits).
+
+## 2026-12-25 (night): outside review of form reading, checked claim by claim
+- Skipped forms: true. A failed reading was final. Now every attempt is logged (read_attempts) and retried, 10 minutes to 1 hour apart, for as long as an outage lasts; forms dropped earlier return to the queue (readqueue.py). Claims and photo examinations had the same fault and are fixed.
+- Old AI settings surviving updates: true, and the investigation checker still pointed at Mistral. The settings under `_managed` in server_defaults.json are now replaced on update; the earlier file is kept beside it.
+- Backup readings in the tally: true for INEC's uploaded forms. They are now provisional: kept, outside every tally and finding, and read again by the configured pair. The automatic check never counts them towards the certificate.
+- Spending stop: true, it was never counted in the form reader. token_cap is now a daily cap (UTC) shared by all processes, booked before each call (spend.py, reader_spend.db).
+- PDF tests: they fail where tesseract is missing, and the installer never installed it. install.sh and refresh.sh now do.
+- 19 of 20 planted problems: the inflated ward was caught but held for a person because one reading under it could not be confirmed. The benchmark now reports held items separately.
+- Also added: a model refused for quota or credit rests 10 minutes, so forms no longer wait on it one by one; a party-row order check; deploy/formcheck.sh.

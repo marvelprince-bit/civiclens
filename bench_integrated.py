@@ -305,6 +305,7 @@ def run(out, n=2000, error=0.02, unclear=0.03, seed=7):
     quarantined = {r[0] for r in db.execute("SELECT s.pu_code FROM agent_quarantine q JOIN submissions s ON s.id=q.submission_id")}
     claims = [dict(r) for r in db.execute("SELECT verdict FROM agent_claim_results")]
     tally = {r["pu_code"]: r for r in TB.tally(db)}
+    held_wards = {r[0].split(":")[5] for r in db.execute("SELECT key FROM agent_held WHERE key LIKE 'tab:%:ward:%'")}
     tallies = [dict(r) for r in db.execute("SELECT pu_code, version, record FROM machine_tally WHERE status='read'")]
     db.close()
     CP.Sealer(d, threading.Lock(), env).once(); M.checkpoint(d, env)
@@ -327,7 +328,8 @@ def run(out, n=2000, error=0.02, unclear=0.03, seed=7):
     infl = plant["inflated_ward"]
     area_lines = [p for p in pub if p["kind"] == "tabulation_bound"]
     hit_w = [w for w in infl if any(p["key"].split(":")[2] == "ward" and p["key"].split(":")[5] == w for p in area_lines)]
-    found["inflated_ward"] = {"planted": len(infl), "found": len(hit_w), "missed": sorted(set(infl) - set(hit_w))}
+    held_w = held_wards - set(hit_w)
+    found["inflated_ward"] = {"planted": len(infl), "found": len(hit_w), "caught_but_held_for_a_person": sorted(set(infl) & held_w), "missed": sorted(set(infl) - set(hit_w) - held_w)}
     found["reused_photo"] = {"planted": 2, "found": sum(1 for x, y in ((plant["reused_photo"][0], plant["reused_photo"][2]), (plant["reused_photo"][1], plant["reused_photo"][3])) if x in quarantined and y in quarantined),
                              "missed": []}
     found["circulating"] = {"planted": 1, "found": sum(1 for c in claims if c["verdict"] == "picture_of_other_unit"), "missed": []}

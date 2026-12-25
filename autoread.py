@@ -26,6 +26,7 @@ import addup
 import ai_reader as AI
 import capture as CP
 import investigator as inv
+import readqueue as RQ
 from evidence_workflow import require
 
 # The 18 parties on the 2023 forms plus the two INEC registered on 5 Feb 2026 (DLA, NDC). INEC reports 21 registered parties: set "parties" in sources.json from the 2027 forms.
@@ -161,6 +162,10 @@ def _pending(db, roles=("form", "close-up")):
                 yield dict(r), f
 
 
+def _qkey(cap, f):
+    return "%s:%s" % (cap["submission_id"], f["sha256"])
+
+
 def _mime(ext):
     return {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}.get(ext)
 
@@ -184,19 +189,21 @@ def once(d, env=None):
         def work(item):
             cap_, f_ = item
             mime_, path_ = _mime(f_["ext"]), os.path.join(d, "archive", "objects", f_["sha256"] + f_["ext"])
-            if not mime_ or not os.path.exists(path_):
+            if not mime_:
                 return None
+            if not os.path.exists(path_):
+                raise AI.ReaderUnavailable("the photo is not in the archive")
             data_ = open(path_, "rb").read()
-            rec_ = AI.run(data_, mime_, task_for(parties, cap_["form_type"]), cfg, env, table_checks=False)
+            again = (queue.get(_qkey(cap_, f_)) or {}).get("provisional")
+            rec_ = AI.read_form(dict(cfg, backups=[]) if again else cfg, env, data_, mime_, task_for(parties, cap_["form_type"]),
+                                detail_rows if cfg.get("read_form_details", True) and cap_["form_type"] == "EC8A" else None)
             rec_["form_type"] = cap_["form_type"]
-            if cfg.get("read_form_details", True) and cap_["form_type"] == "EC8A":
-                try:
-                    rec_["form"] = AI.form_details(cfg, env, data_, mime_, detail_rows)
-                except Exception as e_:
-                    rec_["form"] = {"error": str(e_)[:300]}
             return rec_
 
-        pend = list(_pending(db))[: int(cfg.get("max_per_round", 500))]
+        cfg = dict(cfg, _data=d)
+        RQ.move_old(db, "witness", "ai_form_reads", "submission_id || ':' || file_sha256")
+        queue = RQ.state(db, "witness")
+        pend = [x for x in _pending(db) if RQ.due(queue.get(_qkey(*x)))][: int(cfg.get("max_per_round", 500))]
         for (cap, f), rec, err in AI.parallel(pend, work, int(cfg.get("workers", 8))):
             mime = _mime(f["ext"])
             path = os.path.join(d, "archive", "objects", f["sha256"] + f["ext"])
@@ -205,22 +212,28 @@ def once(d, env=None):
                            (cap["submission_id"], f["sha256"], cap["election"], cap["pu_code"], inv.now(), "skipped", "format not readable by the AI services (%s)" % f["ext"], int(cleared)))
                 db.commit(); continue
             if err is not None:
+                n["failed"] += 1
+                if not RQ.failed(db, "witness", _qkey(cap, f), err, queue.get(_qkey(cap, f))):
+                    db.commit(); continue
                 db.execute("INSERT INTO ai_form_reads(submission_id,file_sha256,election,pu_code,read_at,status,error,cleared,published) VALUES(?,?,?,?,?,?,?,?,0)",
                            (cap["submission_id"], f["sha256"], cap["election"], cap["pu_code"], inv.now(), "failed", str(err)[:300], int(cleared)))
-                db.commit(); n["failed"] += 1; continue
+                db.commit(); continue
+            if rec["substituted"]:
+                RQ.log(db, "witness", _qkey(cap, f), "provisional", record=rec)
+                db.commit(); n["provisional"] = n.get("provisional", 0) + 1; continue
             ch = checks(rec["values"], parties, rec.get("form"), cap["pu_code"] if cap["form_type"] == "EC8A" else None)
             mismatch = identity_mismatch(ch)
             failed = [c for c in ch if c["status"] == "fails" and c["check"] != IDENTITY]
             XC.register(db, d, cap["submission_id"], cap["election"], cap["pu_code"], f["sha256"], path, max_bits, {k: v.get("FIGURE") for k, v in rec["values"].items()})
             reused = cap["submission_id"] in AG.quarantined(db)
-            good, held = confirmed_failures(d, db, env, f["sha256"], rec["values"], failed, parties, models_of(rec)) if (cleared and not rec.get("substituted") and failed and not reused and not mismatch) else ([], [])
+            good, held = confirmed_failures(d, db, env, f["sha256"], rec["values"], failed, parties, models_of(rec)) if (cleared and failed and not reused and not mismatch) else ([], [])
             for c, why in held:
                 AG.hold(db, "ai-reader", "fc:%d:%s:%s" % (cap["submission_id"], f["sha256"][:16], c["check"]), "form_check",
                         "Polling unit %s (%s), witness photo %s: check '%s' fails as read" % (cap["pu_code"], cap["election"], f["sha256"][:16], c["check"]), "not confirmed: " + why)
             failed = [c for c, _ in good]
-            pub = 1 if (cleared and not rec.get("substituted") and failed and not reused and not mismatch and not AG.halted(d)) else 0
+            pub = 1 if (cleared and failed and not reused and not mismatch and not AG.halted(d)) else 0
             db.execute("INSERT INTO ai_form_reads(submission_id,file_sha256,election,pu_code,read_at,status,record,checks,cleared,published) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                       (cap["submission_id"], f["sha256"], cap["election"], cap["pu_code"], inv.now(), "read", json.dumps(rec), json.dumps(ch), int(cleared and not rec.get("substituted")), pub))
+                       (cap["submission_id"], f["sha256"], cap["election"], cap["pu_code"], inv.now(), "read", json.dumps(rec), json.dumps(ch), int(cleared), pub))
             if pub:
                 models = ", ".join(x["model"] for x in rec["readers"]) + ((" (tie-break: %s)" % rec["arbiter"]["model"]) if rec["arbiter"] else "")
                 for c in failed:

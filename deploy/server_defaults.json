@@ -1,4 +1,15 @@
 {
+ "_managed_note": "On every update these settings are set to exactly what this file says (removed here = removed on the server), so an old model never survives. The previous sources.json is kept beside it. To keep your own values, set managed_by_owner to true in the server's sources.json.",
+ "_managed": [
+  "ai_reader.readers",
+  "ai_reader.arbiter",
+  "ai_reader.backups",
+  "ai_reader.rereaders",
+  "ai_reader.paid_names",
+  "investigate.extractor",
+  "investigate.checker",
+  "investigate.paid_providers"
+ ],
  "_note": "Added to /var/lib/civiclens/sources.json by install.sh: missing keys are added and lists are extended; nothing already there is changed or removed.",
  "runner": {
   "phase": "auto",
@@ -24,11 +35,11 @@
    "accept_text": true
   },
   "checker": {
-   "name": "mistral",
+   "name": "groq",
    "kind": "openai",
-   "model": "mistral-medium-latest",
-   "url": "https://api.mistral.ai/v1/chat/completions",
-   "key_env": "MISTRAL_API_KEY",
+   "model": "qwen/qwen3.8-27b",
+   "url": "https://api.groq.com/openai/v1/chat/completions",
+   "key_env": "GROQ_API_KEY",
    "accept_images": true,
    "accept_text": true
   },
@@ -195,7 +206,7 @@
   "tagline": "An autonomous investigator of Nigerian public election records: it finds, keeps, compares and checks documents, and shows its work."
  },
  "ai_reader": {
-  "_note": "Form reading uses exactly two models: Gemini (free) reads and OpenAI gpt-4o-mini (paid, from the owner's prepaid credit; owner's instruction 2026-12-25) reads blind alongside it. No tie-break model: a digit they disagree on stays ? for a person to look at. Groq (free) is only the independent confirmer: before a failed check on a form becomes a finding, a model that did not read it must read the same cells (agents.confirm). Mistral's API is not free and was dropped. token_cap is a per-run safety stop. The investigator still limits paid reading to 2 runs a day. Backups (ai_reader.backups, tried in order): if a reader fails (quota used up, credit finished, outage), a backup model that is not the other reader reads in its place. A form read with a substituted model is never treated as cleared by the accuracy gate, so it cannot become a finding on its own.",
+  "_note": "Form reading uses exactly two models: Gemini (free) reads and OpenAI gpt-4o-mini (paid, from the owner's prepaid credit; owner's instruction 2026-12-25) reads blind alongside it. No tie-break model: a digit they disagree on stays ? for a person to look at. Groq (free) is only the independent confirmer: before a failed check on a form becomes a finding, a model that did not read it must read the same cells (agents.confirm). Mistral's API is not free and was dropped. token_cap is a stop per day (UTC), shared by every process (spend.py). The investigator still limits paid reading to 2 runs a day. Backups (ai_reader.backups, tried in order): if a reader fails (quota used up, credit finished, outage), a backup model that is not the other reader reads in its place. A form read with a backup is provisional: kept, but not in any tally or finding, and read again by the configured pair when it is available.",
   "readers": [
    {
     "name": "gemini",

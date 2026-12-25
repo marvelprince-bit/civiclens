@@ -20,7 +20,7 @@ case "$ID" in ubuntu|debian) ;; *) echo "Ubuntu or Debian only."; exit 1;; esac
 echo "== packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-apt-get install -y -q python3 python3-venv python3-pip git curl ufw ca-certificates debian-keyring debian-archive-keyring apt-transport-https gnupg openssl poppler-utils
+apt-get install -y -q python3 python3-venv python3-pip git curl ufw ca-certificates debian-keyring debian-archive-keyring apt-transport-https gnupg openssl poppler-utils tesseract-ocr
 if ! command -v caddy >/dev/null; then
   if ! apt-get install -y -q caddy 2>/dev/null; then
     curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --batch --yes --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
@@ -199,7 +199,7 @@ fi
 
 echo "== checks before start"
 echo "selfcheck: $(sudo -u civiclens "$APP/venv/bin/python" "$APP/src/investigator.py" selfcheck | grep -c MISSING) files missing"
-( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_agents test_rla test_tabulate test_forensics test_record test_sheets test_refset test_investigate test_home test_election_data 2>&1 | tail -1 )
+( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_agents test_rla test_tabulate test_forensics test_record test_sheets test_refset test_investigate test_home test_election_data test_readqueue 2>&1 | tail -1 )
 
 systemctl daemon-reload
 systemctl enable --now civiclens-capture civiclens-autoread civiclens-agents civiclens-backup.timer

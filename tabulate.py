@@ -31,6 +31,7 @@ import ag_crosscheck as XC
 import ai_reader as AI
 import autoread as AR
 import investigator as inv
+import readqueue as RQ
 
 TSCHEMA = """
 CREATE TABLE IF NOT EXISTS machine_tally(form_sha256 TEXT PRIMARY KEY, election TEXT, pu_code TEXT, version INTEGER, read_at TEXT, status TEXT, record TEXT,
@@ -101,19 +102,23 @@ def tabulate(d, db, env):
             data, mime = AI.pdf_first_page_png(data), "image/png"
         if not mime:
             raise ValueError("format not readable (%s)" % ext)
-        rec = AI.run(data, mime, task, cfg, env, table_checks=False)
-        if cfg.get("read_form_details", True):
-            try:
-                rec["form"] = AI.form_details(cfg, env, data, mime, rows_)
-            except Exception as e:
-                rec["form"] = {"error": str(e)[:300]}
-        return rec
+        again = (queue.get(item["form_sha256"]) or {}).get("provisional")          # a backup already read it: only the configured pair can settle it, so no backup is paid for twice
+        return AI.read_form(dict(cfg, backups=[]) if again else cfg, env, data, mime, task, rows_ if cfg.get("read_form_details", True) else None)
 
-    todo = pending(db, int(tc.get("max_per_round", 2000)))
+    cfg = dict(cfg, _data=d)
+    RQ.move_old(db, "uploaded", "machine_tally", "form_sha256")
+    queue = RQ.state(db, "uploaded")
+    todo = [r for r in pending(db, -1) if RQ.due(queue.get(r["form_sha256"]))][: int(tc.get("max_per_round", 2000))]
     for item, rec, err in AI.parallel(todo, work, int(tc.get("workers", 16))):
         if err is not None:
+            n["failed"] += 1
+            if not RQ.failed(db, "uploaded", item["form_sha256"], err, queue.get(item["form_sha256"])):
+                continue
             db.execute("INSERT INTO machine_tally VALUES(?,?,?,?,?,?,?,?,?)", (item["form_sha256"], item["election"], item["pu_code"], item["version"], inv.now(), "failed", None, None, str(err)[:300]))
-            n["failed"] += 1; continue
+            continue
+        if rec["substituted"]:
+            RQ.log(db, "uploaded", item["form_sha256"], "provisional", record=rec)
+            n["provisional"] = n.get("provisional", 0) + 1; continue
         ch = AR.checks(rec["values"], parties, rec.get("form"), item["pu_code"])
         db.execute("INSERT INTO machine_tally VALUES(?,?,?,?,?,?,?,?,?)", (item["form_sha256"], item["election"], item["pu_code"], item["version"], inv.now(), "read", json.dumps(rec), json.dumps(ch), None))
         n["read"] += 1

@@ -27,6 +27,7 @@ import os
 
 import agents as A
 import investigator as inv
+import readqueue as RQ
 
 FSCHEMA = """
 CREATE TABLE IF NOT EXISTS forensic_exams(file_sha256 TEXT, source TEXT, ref TEXT, election TEXT, pu_code TEXT, at TEXT, facts TEXT, leads TEXT, PRIMARY KEY(file_sha256, source, ref));
@@ -205,10 +206,10 @@ def _visual(d, env, data, mime):
     import ai_reader as AI
     import re
     cfg = A.config(d).get("ai_reader") or {}
-    (r1, r2), _ = AI.providers_from(cfg, env)
+    (r1, r2), _ = AI.providers_from(dict(cfg, _data=d), env)
     got = []
     for p in (r1, r2):
-        raw, _, _ = p.call(data, mime, VISUAL_PROMPT, max_tokens=800)
+        raw = AI.ask(p, data, mime, VISUAL_PROMPT, 800)
         m = re.search(r"\{.*\}", raw, re.S)
         got.append(json.loads(m.group(0)) if m else {})
     a, b = got
@@ -236,8 +237,9 @@ def forensics(d, db, env):
     except Exception:
         pass
     done = {(r[0], r[1], r[2]) for r in db.execute("SELECT file_sha256, source, ref FROM forensic_exams")}
+    queue = RQ.state(db, "forensics")
     for source, ref, sha, ext, el, pu, cap in todo:
-        if (sha, source, ref) in done or n["examined"] >= limit:
+        if (sha, source, ref) in done or n["examined"] >= limit or not RQ.due(queue.get("%s:%s:%s" % (sha, source, ref))):
             continue
         od = os.path.join(d, "archive", "objects")
         p = next((os.path.join(od, sha + e) for e in ([ext] if ext else []) + [".jpg", ".jpeg", ".png", ".webp", ".pdf"] if os.path.exists(os.path.join(od, sha + e))), None)
@@ -278,6 +280,10 @@ def forensics(d, db, env):
                         leads.append({"kind": k.replace("_present", "_missing"), "detail": "both models see " + word})
                 if vis.get("cut_torn_or_incomplete") is True:
                     leads.append({"kind": "sheet_damaged", "detail": "both models see the sheet cut, torn or incomplete"})
+            except RQ.unavailable() as e:
+                RQ.log(db, "forensics", "%s:%s:%s" % (sha, source, ref), "unavailable", e)
+                n["waiting"] = n.get("waiting", 0) + 1
+                continue                                                       # examined again later, not recorded half done
             except Exception as e:
                 facts["visual_error"] = str(e)[:200]
         db.execute("INSERT INTO forensic_exams VALUES(?,?,?,?,?,?,?,?)", (sha, source, ref, el, pu, inv.now(), json.dumps(facts, default=str), json.dumps(leads)))

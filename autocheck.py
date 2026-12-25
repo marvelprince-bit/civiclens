@@ -97,6 +97,7 @@ def failed_too_many(failed, n):
 def run(d, items, cfg, env=None, workers=8):
     parties = cfg.get("parties") or AR.DEFAULT_PARTIES
     task = AR.task_for(parties)
+    cfg = dict(cfg, _data=d)
     per, failed, models = [], [], set()
 
     def work(it):
@@ -112,9 +113,12 @@ def run(d, items, cfg, env=None, workers=8):
         unread = rec["not_fully_read"]
         ch = AR.checks(rec["values"], parties)
         st = {s: sum(1 for c in ch if c["status"] == s) for s in ("passes", "fails", "undetermined")}
-        per.append({"form": it[0], "image_sha256": rec["image_sha256"], "cells": rec["cells"], "agree": agree, "unread": unread, "unread_by_model": {x["model"]: sum(1 for v in x["values"].values() if v is None or isinstance(v, str)) for x in rec["readers"]}, "sample": {k: [a[k], b.get(k)] for k in list(a)[:8]}, **st,
+        per.append({"form": it[0], "image_sha256": rec["image_sha256"], "cells": rec["cells"], "agree": agree, "unread": unread, "backup_used": [x["used"] for x in rec["substituted"]], "unread_by_model": {x["model"]: sum(1 for v in x["values"].values() if v is None or isinstance(v, str)) for x in rec["readers"]}, "sample": {k: [a[k], b.get(k)] for k in list(a)[:8]}, **st,
                     "failed_checks": [c["check"] for c in ch if c["status"] == "fails"]})
-    m, ok, t = summarize(per, failed, cfg)
+    m, _, t = summarize(per, failed, cfg)
+    pair = [p for p in per if not p["backup_used"]]                          # only forms read by the configured pair can earn the certificate
+    _, ok, _ = summarize(pair, failed, cfg)
+    m["forms_read_with_a_backup"] = len(per) - len(pair)
     out = {"basis": "agreement between two blind AI readers plus the form's own arithmetic; no human reference", "passed": ok, "thresholds": t, "measured": m,
            "configured_models": sorted(AI.configured_models(d) or models), "models_used": sorted(models), "forms_failed": failed[:50], "per_form": per,
            "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -141,7 +145,10 @@ def probe(d, env=None):
     import providers as PV
     cfg = inv.load_config(d).get("ai_reader") or {}
     env = os.environ if env is None else env
-    rows = AI.form_readers(cfg) + ([cfg["arbiter"]] if cfg.get("arbiter") else [])
+    rows, seen = [], set()
+    for c in AI.form_readers(cfg) + ([cfg["arbiter"]] if cfg.get("arbiter") else []) + list(cfg.get("backups") or []) + list(cfg.get("rereaders") or []):
+        if (c.get("name"), c.get("model")) not in seen:
+            seen.add((c.get("name"), c.get("model"))); rows.append(c)
     bad = 0
     for c in rows:
         p = PV.Provider(c, env)

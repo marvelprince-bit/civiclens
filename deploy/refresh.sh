@@ -5,6 +5,12 @@
 set -euo pipefail
 APP=/opt/civiclens; DATA=/var/lib/civiclens; ETC=/etc/civiclens; SRC=$APP/src
 [ "$(id -u)" = 0 ] || { echo "Run with sudo."; exit 1; }
+# Reading PDFs needs these; servers installed before 25 Dec 2026 do not have them.
+if ! command -v tesseract >/dev/null || ! command -v pdftoppm >/dev/null; then
+  (apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q tesseract-ocr poppler-utils) >/tmp/civiclens-apt.log 2>&1 \
+    && echo "PDF reading tools: installed" || echo "WARNING: PDF reading tools could not be installed (see /tmp/civiclens-apt.log); PDFs stay unread until they are"
+fi
+"$APP/venv/bin/python" -c "import cv2" 2>/dev/null || "$APP/venv/bin/pip" install -q opencv-python-headless || echo "WARNING: opencv could not be installed; scanned PDFs stay unread"
 sudo -u civiclens "$APP/venv/bin/python" "$SRC/deploy/merge_settings.py" "$DATA/sources.json" "$SRC/deploy/server_defaults.json"
 cat > /etc/systemd/system/civiclens-runner.service <<UNIT
 [Unit]

@@ -229,6 +229,7 @@ def _confirm_read(d, db, env, prov, sha, rows, parties):
             raise ValueError("the image is not available")
         task = AR.task_for(parties)
         task = dict(task, rows=sorted(set(task["rows"]) | set(miss)))
+        prov.data_dir = d
         vals, _, _ = AI.read_cells(prov, img, mime, task, keys=[r + "|FIGURE" for r in miss])
         for r in miss:
             have[r] = vals.get(r + "|FIGURE")
