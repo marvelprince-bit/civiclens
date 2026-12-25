@@ -122,3 +122,9 @@ Not proven
 - listener.py: transcripts from streams and radio, number words to digits (deterministic), listed for an ear check. Transcription off by default and capped (listener.max_minutes_per_day).
 - holdings.py: private store of every name and place found, each with its quote and source. Nothing public until an approver decides; witnesses and reporters can never be approved. No legal-filing features (removed from scope by the user).
 - All three wired into runner.py. 752 tests pass.
+
+## 2026-12-25 (later still): partners, red team, pages
+- partners.py: public social posts (no login; same or near-copy photo counts once; same photo claimed for another place or date is flagged "recycled?" for a person) and partner sheets (party, observer, social) filed as reported totals; a party's name is never in a public label.
+- rigger.py: daily red team of our own gates in a scratch copy; report at public/rigger.json, append-only rigger_log.jsonl. It found real escapes in the wording guard (hidden characters, full-width letters, spaced letters, digit swaps); agents.guard now folds them.
+- Site: election_night.html (from twin.json), notice.html ("Every sheet will be checked"), rigger.html.
+- No legal filing features (out of scope by the user's decision). 758 tests pass.

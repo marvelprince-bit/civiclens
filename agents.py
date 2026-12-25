@@ -101,9 +101,20 @@ def enabled(d):
     return [n for n in names if n not in (a.get("disabled") or [])]
 
 
+def _fold(text):
+    """The text as a reader would see it: hidden characters removed, full-width and accented letters folded, look-alike digits turned into letters."""
+    import unicodedata
+    t = unicodedata.normalize("NFKD", text)
+    t = "".join(c for c in t if not unicodedata.combining(c) and unicodedata.category(c) not in ("Cf", "Cc") or c in "\n\t ")
+    return t.lower().translate(str.maketrans({"4": "a", "3": "e", "1": "i", "0": "o", "5": "s", "7": "t", "@": "a", "$": "s"}))
+
+
 def guard(text):
-    low = " " + text.lower() + " "
-    bad = [w.strip() for w in BANNED if re.search(r"(?<![a-z])" + re.escape(w), low)]
+    seen = [" " + text.lower() + " ", " " + _fold(text) + " ",
+            " " + re.sub(r"(?<=\b[a-z]) (?=[a-z]\b)", "", _fold(text)) + " "]        # the last one joins letters spaced out one by one ("r i g g e d")
+    bad = []
+    for low in seen:
+        bad += [w.strip() for w in BANNED if re.search(r"(?<![a-z])" + re.escape(w), low) and w.strip() not in bad]
     require(not bad, "wording refused (%s): %s" % (", ".join(bad), text[:120]))
     return text
 

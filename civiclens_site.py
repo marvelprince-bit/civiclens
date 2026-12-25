@@ -25,7 +25,7 @@ import urllib.parse
 from datetime import date, datetime
 
 E = html.escape
-NAV = [("index.html", "Home"), ("live.html", "Live"), ("others.html", "Reported by others"), ("discrepancies.html", "Discrepancy log"), ("chain.html", "Collation chain"), ("announced.html", "INEC announcements"), ("pulist.html", "Polling unit list"), ("incidents.html", "Incident counts"), ("dates.html", "Key dates"), ("legal.html", "Rules"), ("investigations.html", "Investigations"), ("evidence.html", "Evidence"), ("changes.html", "Changes"), ("alerts.html", "Change alerts"), ("flags.html", "Flags on forms"), ("coverage.html", "Coverage"), ("commitments.html", "Promise tracker"), ("calculate.html", "Verify it yourself"), ("charter.html", "Charter"), ("rules_settings.html", "Settings and changes"), ("checkpoints.html", "Signed checkpoints"), ("crosschecks.html", "Cross-checks"), ("hypotheses.html", "Questions asked"), ("unitdir.html", "Polling unit lists"), ("procurement.html", "Public contracts"), ("named.html", "Named in reports"), ("media.html", "Released photos and videos"), ("ai_checks.html", "AI-proposed checks"),
+NAV = [("index.html", "Home"), ("live.html", "Live"), ("others.html", "Reported by others"), ("discrepancies.html", "Discrepancy log"), ("chain.html", "Collation chain"), ("announced.html", "INEC announcements"), ("pulist.html", "Polling unit list"), ("incidents.html", "Incident counts"), ("dates.html", "Key dates"), ("legal.html", "Rules"), ("investigations.html", "Investigations"), ("evidence.html", "Evidence"), ("changes.html", "Changes"), ("alerts.html", "Change alerts"), ("flags.html", "Flags on forms"), ("coverage.html", "Coverage"), ("commitments.html", "Promise tracker"), ("calculate.html", "Verify it yourself"), ("charter.html", "Charter"), ("rules_settings.html", "Settings and changes"), ("checkpoints.html", "Signed checkpoints"), ("crosschecks.html", "Cross-checks"), ("hypotheses.html", "Questions asked"), ("unitdir.html", "Polling unit lists"), ("procurement.html", "Public contracts"), ("named.html", "Named in reports"), ("election_night.html", "Election night"), ("notice.html", "Every sheet will be checked"), ("media.html", "Released photos and videos"), ("ai_checks.html", "AI-proposed checks"),
        ("register.html", "Register"), ("results.html", "Results"), ("pvc.html", "PVC tables"), ("irev.html", "IReV forms"), ("submissions.html", "Submitted evidence"), ("press.html", "Press"), ("disclosures.html", "Disclosures"), ("verify.html", "Verify"), ("corrections.html", "Corrections and responses"),
        ("method.html", "Method"), ("data.html", "Data")]
 LEDGER_KINDS = {"media_released", "media_withdrawn", "named_new", "named_changed", "named_loaded", "ai_check_differs", "rule_changed", "correction", "reply", "upgraded", "downgraded", "superseded", "source_changed", "version_archived", "new_document",
@@ -994,6 +994,55 @@ def named_body(pub):
     return head + rows
 
 
+def election_night_body(pub):
+    """From public/twin.json only: how complete the forms are, what each area could hold, and what is still missing. Nothing here says who is ahead or why a number differs."""
+    try:
+        tw = json.load(open(os.path.join(pub, "twin.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        tw = {}
+    els = tw.get("elections") or {}
+    head = ("<h1>Election night</h1><p>This page shows how many polling units have a form, what each ward could total given the forms we hold, and which forms are still missing. "
+            "A range is what an area could hold if the missing forms came in. It is not a result and not a statement about cause.</p>")
+    if not els:
+        return head + "<p>No election data yet.</p>"
+    out = head
+    for el, e in sorted(els.items()):
+        ov = e.get("coverage_overall") or {}
+        out += "<h2>%s</h2><p>Units with a form: %s of %s.</p>" % (E(el), E(str(ov.get("units_with_inec_form", "?"))), E(str(ov.get("units_in_list", "?"))))
+        clk = e.get("missing_form_clock") or {}
+        if clk:
+            out += "<p>%s</p>" % E(str(clk.get("note") or "Units without a form: %s" % clk.get("units_without_form")))
+        rows = ""
+        for w in (e.get("wards") or [])[:300]:
+            pr = w.get("prediction") or {}
+            what = ("exactly %s valid votes" % pr["valid"]) if pr.get("kind") == "exact" else ("at least %s valid votes%s" % (pr.get("valid_lower", "?"), (", at most %s" % pr["valid_upper"]) if pr.get("valid_upper") is not None else "") if pr else "no forms yet")
+            rows += "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (E(str(w.get("area", ""))), E(str(w.get("uncertainty", ""))), E(what), E(str(w.get("announced_vs_prediction", ""))))
+        out += "<table><tr><th>Ward</th><th>Forms</th><th>Valid votes</th><th>Announced total compared</th></tr>%s</table>" % rows
+    return out
+
+
+NOTICE_BODY = ("<h1>Every sheet will be checked</h1>"
+               "<p>Every polling unit result form we hold is read twice, by two independent readings, and the figures are added up again from the forms. "
+               "Ward, local government and state totals are rebuilt from sources outside INEC, and each is compared with what the forms allow. Where a total cannot be reached by the forms we hold, we say so, "
+               "with the numbers, and show the evidence so you can check it yourself.</p>"
+               "<ul><li>We publish what the records say and where each figure came from. We do not say why a difference exists.</li>"
+               "<li>We do not call a winner, and we do not use words that claim intent.</li>"
+               "<li>The people who send us photos are never named. A party's name is never attached to what we publish.</li>"
+               "<li>Everything we publish has a fingerprint and a visible history. A correction is published as a correction.</li>"
+               "<li>We attack our own checks every day and list any that fail on the <a href=\"rigger.html\">red-team page</a>.</li></ul>"
+               "<p>If you hold a result form for a polling unit, send it through the evidence page. Whoever you are, one form seen many times counts once.</p>")
+
+
+def rigger_body(pub):
+    try:
+        j = json.load(open(os.path.join(pub, "rigger.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return "<h1>Red-team results</h1><p>No run yet.</p>"
+    esc = "".join("<li>%s: %s</li>" % (E(x["probe"]), E(x["attack"])) for x in j.get("escapes", []))
+    return ("<h1>Red-team results</h1><p>Every day CivicLens attacks its own checks in a scratch copy. Run on %s: %s attack groups, %s got through.</p>%s" %
+            (E(j.get("generated", "")[:10]), E(str(j.get("probes", 0))), E(str(len(j.get("escapes", [])))), ("<ul>%s</ul>" % esc) if esc else "<p>No attack got through.</p>"))
+
+
 def copy_social_cards(pub, out):
     """The daily digest card images (Instagram fetches them from a public address). The digest text files stay in the private public/ folder."""
     sd = os.path.join(pub, "social")
@@ -1090,6 +1139,9 @@ def build(d, out=None, today=None):
         "".join(card(f) for f in shown) or "<p>No findings yet.</p>")
     pages["investigations.html"] = wrap("Investigations", "All findings with their evidence level.", inv_body, "", base, "investigations.html", title)
 
+    pages["election_night.html"] = wrap("Election night", "Coverage of result forms, ranges, and forms still missing.", election_night_body(pub), "", base, "election_night.html", title)
+    pages["notice.html"] = wrap("Every sheet will be checked", "How every result form is checked.", NOTICE_BODY, "", base, "notice.html", title)
+    pages["rigger.html"] = wrap("Red-team results", "Daily attacks on our own checks.", rigger_body(pub), "", base, "rigger.html", title)
     pages["named.html"] = wrap("Named cases", "Reported allegations and public-record facts about named people, with their replies.", named_body(pub), "", base, "named.html", title)
 
     srows, crows = "", ""

@@ -112,6 +112,9 @@ def cycle(d, now=None):
     _stage("read saved news and live blogs for ward results (reported, not INEC)", lambda: livefeed.run(d, os.environ), log)
     _stage("collect names and places into the private store (nothing public until approved)", lambda: holdings.collect_new(d, os.environ), log)
     _stage("digital twin: coverage, predictions, missing forms", lambda: twin.run(d), log)
+    import rigger, partners
+    _stage("red team: attack our own checks in a scratch copy", lambda: rigger.run(d), log)
+    _stage("count public posts and partner sheets (copies of one photo count once)", lambda: partners.export(partners.open_db(d), d), log)
     import election_data
     _stage("historical election data (five investigations on the structured record)", lambda: election_data.analyse(d), log)
     import ocds
