@@ -135,13 +135,37 @@ def status(d):
     return g
 
 
+def probe(d, env=None):
+    """One tiny text request to each configured reader and the arbiter. Says which provider answers and which is refused, and why. Never prints a key."""
+    import investigator as inv
+    import providers as PV
+    cfg = inv.load_config(d).get("ai_reader") or {}
+    env = os.environ if env is None else env
+    rows = AI.form_readers(cfg) + ([cfg["arbiter"]] if cfg.get("arbiter") else [])
+    bad = 0
+    for c in rows:
+        p = PV.Provider(c, env)
+        why = p.usable(0)
+        if why:
+            print("%-8s %-28s NOT USABLE: %s" % (p.name, p.model, why)); bad += 1; continue
+        try:
+            t, _, _ = p.call(None, None, "Reply with the single word OK.", max_tokens=20)
+            print("%-8s %-28s works (answered %r)" % (p.name, p.model, t.strip()[:20]))
+        except Exception as e:
+            print("%-8s %-28s FAILED: %s" % (p.name, p.model, str(e)[:260])); bad += 1
+    return 1 if bad else 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("workspace")
     s = ap.add_subparsers(dest="cmd", required=True)
     r = s.add_parser("run"); r.add_argument("folder", nargs="?"); r.add_argument("--election"); r.add_argument("--size", type=int, default=300); r.add_argument("--workers", type=int, default=8)
     s.add_parser("status")
+    s.add_parser("probe")
     x = ap.parse_args(argv)
+    if x.cmd == "probe":
+        return probe(x.workspace)
     if x.cmd == "status":
         g = status(x.workspace)
         print(json.dumps({k: g.get(k) for k in ("passed", "reason", "measured", "thresholds", "measured_at")}, indent=1, default=str)); return 0

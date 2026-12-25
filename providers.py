@@ -118,11 +118,20 @@ class Provider:
                 u = j.get("usage") or {}
                 return text, int(u.get("prompt_tokens") or 0), int(u.get("completion_tokens") or 0)
             except urllib.error.HTTPError as e:
-                last = "HTTP %d" % e.code
+                try:
+                    why = e.read(400).decode("utf-8", "replace")
+                except Exception:
+                    why = ""
+                if self.key:
+                    why = why.replace(self.key, "***")
+                last = "HTTP %d from %s (%s)%s" % (e.code, self.name, self.model, (": " + " ".join(why.split())[:200]) if why else "")
                 if e.code not in (429, 500, 502, 503, 504, 529):
                     break
+                if e.code == 429 and not os.environ.get("CIVICLENS_FAST"):
+                    time.sleep(min(15 * (attempt + 1), 45))        # a rate limit needs a real wait, not a retry in a second
+                    continue
             except Exception as e:
-                last = type(e).__name__
+                last = "%s from %s (%s)" % (type(e).__name__, self.name, self.model)
             time.sleep(0 if os.environ.get("CIVICLENS_FAST") else min(2 ** attempt, 8))
         raise RuntimeError(last)
 
