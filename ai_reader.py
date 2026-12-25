@@ -256,12 +256,27 @@ def gate_status(d):
     """The accuracy certificate belongs to the exact set of models that were benchmarked. If the readers or arbiter are changed, added or removed, it no longer applies."""
     p = os.path.join(d, "ai_gate.json")
     if not os.path.exists(p):
-        return {"passed": False, "reason": "no benchmark has been run"}
+        return _autocheck_gate(d, {"passed": False, "reason": "no benchmark has been run"})
     g = json.load(open(p))
     cur, cert = configured_models(d), set(g.get("configured_models") or g.get("models") or [])
     if g.get("passed") and cur is not None and cur != cert:
-        return dict(g, passed=False, voided=True, reason="the models changed since the benchmark (certified: %s; now configured: %s). Run the benchmark again." % (", ".join(sorted(cert)) or "none recorded", ", ".join(sorted(cur))),
-                    certified_models=sorted(cert), current_models=sorted(cur))
+        return _autocheck_gate(d, dict(g, passed=False, voided=True, reason="the models changed since the benchmark (certified: %s; now configured: %s). Run the benchmark again." % (", ".join(sorted(cert)) or "none recorded", ", ".join(sorted(cur))),
+                    certified_models=sorted(cert), current_models=sorted(cur)))
+    return g if g.get("passed") else _autocheck_gate(d, g)
+
+
+def _autocheck_gate(d, g):
+    """Without a passed human benchmark, the gate follows the automatic check only if the owner turned that on (ai_reader.gate_accepts_autocheck). It stays labelled as such."""
+    try:
+        import investigator as inv
+        import autocheck as AC
+        if not (inv.load_config(d).get("ai_reader") or {}).get("gate_accepts_autocheck"):
+            return g
+        a = AC.status(d)
+    except (OSError, ValueError, SystemExit, ImportError):
+        return g
+    if a.get("passed"):
+        return {"passed": True, "basis": "automatic check, no human reference (ai_reader.gate_accepts_autocheck is on)", "measured": a.get("measured"), "thresholds": a.get("thresholds")}
     return g
 
 
