@@ -91,9 +91,8 @@ def read_cells(provider, image, mime, task, keys=None, prompt=None):
     require(not why, "provider %s cannot be used: %s" % (provider.name, why))
     raw, _, _ = provider.call(image, mime, prompt, max_tokens=8000)
     cells = _json(raw)
-    missing = [k for k in keys if k not in cells]
-    require(not missing, "the model left out cells: " + ", ".join(missing[:5]))
-    return {k: _norm(cells[k]) for k in keys}, raw, prompt
+    require(any(k in cells for k in keys), "the model returned none of the cells asked for")
+    return {k: (_norm(cells[k]) if k in cells else None) for k in keys}, raw, prompt          # a cell the model left out is unread, never guessed
 
 
 def majority(a, b, c):

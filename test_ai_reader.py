@@ -112,6 +112,14 @@ class T(unittest.TestCase):
         with self.assertRaises(Exception):
             AI.run(png(1), "image/png", task, self.cfg(arbiter=False))
 
+    def test_a_cell_the_model_leaves_out_is_unread_not_a_failed_form(self):
+        task = {"title": "t", "rows": ["ABIA", "TOTAL"], "cols": ["APC"], "total": "TOTAL"}
+        SCRIPT["model-a"] = lambda keys, sha: {"ABIA|APC": "89"}
+        SCRIPT["model-b"] = lambda keys, sha: {"ABIA|APC": "89", "TOTAL|APC": "89"}
+        rec = AI.run(png(1), "image/png", task, self.cfg(arbiter=False))
+        self.assertEqual(rec["values"]["ABIA"]["APC"], 89)
+        self.assertEqual(rec["readers"][0]["values"]["TOTAL|APC"], None)
+
     def test_readers_must_be_different_models_and_answers_complete(self):
         c = self.cfg(); c["readers"][1]["model"] = "model-a"
         with self.assertRaises(ValueError):
