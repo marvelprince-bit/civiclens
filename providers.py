@@ -98,7 +98,7 @@ class Provider:
             body = {"model": self.model, "max_tokens": max_tokens, "messages": [{"role": "user", "content": [{"type": "image", "source": {"type": "base64", "media_type": mime, "data": b64}}, {"type": "text", "text": prompt}]}]}
             hdr = {"content-type": "application/json", "x-api-key": self.key, "anthropic-version": "2023-06-01"}
         else:
-            body = {"model": self.model, self.token_param: max_tokens, "messages": [{"role": "user", "content": [{"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": "data:%s;base64,%s" % (mime, b64)}}]}]}
+            body = {"model": self.model, self.token_param: max_tokens, "messages": [{"role": "user", "content": [{"type": "text", "text": prompt}, {"type": "image_url", "image_url": dict({"url": "data:%s;base64,%s" % (mime, b64)}, **({"detail": "high"} if "api.openai.com" in str(self.url) else {}))}]}]}   # OpenAI is told to read at full detail; handwriting needs it
             hdr = {"content-type": "application/json"}
             if self.key:
                 hdr["authorization"] = "Bearer " + self.key
