@@ -128,3 +128,9 @@ Not proven
 - rigger.py: daily red team of our own gates in a scratch copy; report at public/rigger.json, append-only rigger_log.jsonl. It found real escapes in the wording guard (hidden characters, full-width letters, spaced letters, digit swaps); agents.guard now folds them.
 - Site: election_night.html (from twin.json), notice.html ("Every sheet will be checked"), rigger.html.
 - No legal filing features (out of scope by the user's decision). 758 tests pass.
+
+## 2026-12-25 (evening): early warning, news and blog sources, live window
+- earlywarning.py: fixed-rule scan of archived government pages for naira amounts with spending words; weekly counts, spikes (>=3x recent median, >=5 items), and a neutral timing list before each election date. No model, no causal wording. Output public/early_warning.json. Settings: earlywarning.*.
+- Sources: crawl.context_hosts/context_seeds extended with the main Nigerian news sites, live-blog hosts and gossip blogs (homepages only; robots.txt honoured; nothing behind a login). Triage still decides which pages are kept. livefeed.hosts reads every archived page from those hosts. Hosts not confirmed by my search (may not resolve): peoplesgazette.com, ripplesnigeria.com, dailynigerian.com, tribuneonlineng.com, thewhistler.ng.
+- crawler.effective_recheck: re-read every 0.5 h within a day and a half of 2027-01-16 and 2027-02-06 (crawl.live_dates).
+- Polls close 14:30 Nigerian time (13:30 UTC) per one news source (Blueprint); confirm with the INEC timetable before relying on it.

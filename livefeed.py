@@ -141,7 +141,8 @@ def run(d, env=None, db=None):
     """Takes archived pages of the sources listed in settings livefeed.source_ids that have not been read yet."""
     c = cfg(d)
     ids = c.get("source_ids") or []
-    if not ids:
+    hosts = {h.lower() for h in (c.get("hosts") or [])}
+    if not ids and not hosts:
         return {"livefeed": "no sources configured"}
     env = env if env is not None else os.environ
     own = db is None
@@ -151,8 +152,13 @@ def run(d, env=None, db=None):
         provs = IV.providers(d, env)
         prov = provs[0] if provs else None
         total = {"pages": 0, "added": 0, "unmatched": 0}
-        elections = c.get("elections") or []
-        for r in db.execute("SELECT v.source_id, v.sha256, v.ext, s.url FROM versions v LEFT JOIN sources s ON s.id=v.source_id WHERE v.source_id IN (%s)" % ",".join("?" * len(ids)), ids).fetchall():
+        elections = c.get("elections") or list((A.config(d).get("results") or {}).get("elections") or {})
+        q = "SELECT v.source_id, v.sha256, v.ext, s.url FROM versions v LEFT JOIN sources s ON s.id=v.source_id"
+        rows = db.execute(q + " WHERE v.source_id IN (%s)" % ",".join("?" * len(ids)), ids).fetchall() if ids else []
+        if hosts:
+            from urllib.parse import urlparse
+            rows += [r for r in db.execute(q).fetchall() if (urlparse(r[3] or "").hostname or "").lower() in hosts]
+        for r in rows:
             if db.execute("SELECT 1 FROM lf_done WHERE sha256=?", (r[1],)).fetchone():
                 continue
             p, ext = IV.object_path(d, r[1], r[2], r[0])

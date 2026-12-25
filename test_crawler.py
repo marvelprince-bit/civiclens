@@ -458,3 +458,14 @@ class ContextTierTests(Base):
         self.assertIn("Context from other sources", html)
         self.assertIn("No figure, finding or result on this site comes from them", html)
         self.assertIn("A news story", html)
+
+
+class LiveWindow(unittest.TestCase):
+    def test_live_blogs_are_rechecked_often_only_around_election_day(self):
+        import calendar, crawler as C
+        cfg = {"recheck_hours": 6, "live_dates": ["2027-01-16"], "live_recheck_hours": 0.5}
+        noon = lambda d: calendar.timegm((2027, 1, d, 12, 0, 0))
+        self.assertEqual(C.effective_recheck(cfg, noon(16)), 1800)
+        self.assertEqual(C.effective_recheck(cfg, noon(17)), 1800)
+        self.assertEqual(C.effective_recheck(cfg, noon(10)), 6 * 3600)
+        self.assertEqual(C.effective_recheck({"recheck_hours": 6}, noon(16)), 6 * 3600)

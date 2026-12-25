@@ -26,6 +26,7 @@ Rules it keeps
 Live crawling of real sites has not been tested; the logic is tested against a local server.
 """
 import argparse
+import calendar
 import hashlib
 import heapq
 import json
@@ -346,6 +347,19 @@ def _seen(db, url, ok, why=""):
         pass
 
 
+def effective_recheck(cfg, now):
+    """Seconds between re-fetches. Normally recheck_hours; within a day and a half of an election day (settings crawl.live_dates, YYYY-MM-DD) it is live_recheck_hours (default half an hour) so live blogs are re-read as they change."""
+    base = float(cfg.get("recheck_hours", 6)) * 3600
+    for ld in cfg.get("live_dates") or []:
+        try:
+            start = calendar.timegm(time.strptime(ld, "%Y-%m-%d"))
+        except ValueError:
+            continue
+        if start - 43200 <= now <= start + 86400 + 43200:
+            return min(base, float(cfg.get("live_recheck_hours", 0.5)) * 3600)
+    return base
+
+
 def crawl(d, progress=None):
     conf = inv.load_config(d)
     cfg = conf.get("crawl") or {}
@@ -354,7 +368,7 @@ def crawl(d, progress=None):
         raise ValueError("no seeds configured")
     c = Crawler(cfg)
     max_pages, max_depth = int(cfg.get("max_pages", 200)), int(cfg.get("max_depth", 3))
-    recheck = float(cfg.get("recheck_hours", 6)) * 3600
+    recheck = effective_recheck(cfg, time.time())
     retry = float(cfg.get("retry_hours", 24)) * 3600
     state = load_state(d)
     urls, pending, aliases = state["urls"], state["pending"], state["aliases"]
