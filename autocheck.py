@@ -112,7 +112,7 @@ def run(d, items, cfg, env=None, workers=8):
         unread = rec["not_fully_read"]
         ch = AR.checks(rec["values"], parties)
         st = {s: sum(1 for c in ch if c["status"] == s) for s in ("passes", "fails", "undetermined")}
-        per.append({"form": it[0], "image_sha256": rec["image_sha256"], "cells": rec["cells"], "agree": agree, "unread": unread, **st,
+        per.append({"form": it[0], "image_sha256": rec["image_sha256"], "cells": rec["cells"], "agree": agree, "unread": unread, "unread_by_model": {x["model"]: sum(1 for v in x["values"].values() if v is None or isinstance(v, str)) for x in rec["readers"]}, "sample": {k: [a[k], b.get(k)] for k in list(a)[:8]}, **st,
                     "failed_checks": [c["check"] for c in ch if c["status"] == "fails"]})
     m, ok, t = summarize(per, failed, cfg)
     out = {"basis": "agreement between two blind AI readers plus the form's own arithmetic; no human reference", "passed": ok, "thresholds": t, "measured": m,
