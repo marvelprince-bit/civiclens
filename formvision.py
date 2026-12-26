@@ -58,29 +58,33 @@ def prepare(data, enhanced=False):
             return out.getvalue(), "image/jpeg"
 
 
-def retry(data, task, readers, first, final, read):
-    """Only fill unresolved cells. A prior contrary digit vetoes the proposed recovery."""
-    keys = [k for k, v in final.items() if type(v) is not int]
+def retry(data, task, readers, first, final, read, skip=()):
+    """Only fill unresolved cells. A prior contrary digit vetoes the proposed recovery. The second reader (the paid one) is asked only for the cells where the first
+    now proposes a number, because a cell is filled only when both agree; it is not told what the first one read."""
+    keys = [k for k, v in final.items() if type(v) is not int and k not in skip]
     if not keys:
         return None
     log = {"keys": keys, "recovered": [], "reads": []}
+
+    def compatible(v, a):
+        return v is None or (len(str(v)) == len(str(a)) and all(x == "?" or x == y for x, y in zip(str(v), str(a))))
+
     try:
         image, mime = prepare(data, enhanced=True)
         log["sha256"] = digest(image)
+        open_ = keys
         for reader in readers:
-            vals, raw, _ = read(reader, image, mime, task, keys=keys)
+            vals, raw, _ = read(reader, image, mime, task, keys=open_)
             log["reads"].append({"model": reader.model, "values": vals, "raw": raw})
-        for k in keys:
-            a, b = [x["values"].get(k) for x in log["reads"]]
-            if type(a) is not int or a != b:
-                continue
-            def compatible(v):
-                if v is None:
-                    return True
-                return len(str(v)) == len(str(a)) and all(x == "?" or x == y for x, y in zip(str(v), str(a)))
-            if all(compatible(v.get(k)) for v in first if v):
-                final[k] = a
-                log["recovered"].append(k)
+            open_ = [k for k in open_ if type(vals.get(k)) is int and all(compatible(v.get(k), vals[k]) for v in first if v)]
+            if not open_:
+                break
+        if len(log["reads"]) == 2:
+            for k in open_:
+                a, b = [x["values"].get(k) for x in log["reads"]]
+                if a == b:
+                    final[k] = a
+                    log["recovered"].append(k)
     except Exception as exc:
         log["error"] = type(exc).__name__
     return log

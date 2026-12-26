@@ -180,7 +180,8 @@ def challenges(d, db, env):
         task = AR.task_for(parties)
         vals, raws = [], []
         for prov in ps:
-            v, raw, _ = AI.read_cells(prov, img, MIME[ext], task, keys=[key])
+            prov.data_dir = d
+            v, raw, _ = AI.read_cells(prov, img, MIME[ext], task, keys=[key], fresh=True)      # a challenge gets a new reading, never a kept one
             vals.append(v[key]); raws.append({"model": prov.model, "raw": raw})
         new, conflict = merge(vals[0], vals[1])
         if conflict:
@@ -282,7 +283,7 @@ def claims(d, db, env):
         inec = XC.latest_inec(db).get((c["election"], c["pu_code"]))
         if verdict is None and to_ai and ext in MIME:
             try:
-                rec = AI.run(data, MIME[ext], AR.task_for(parties), acfg, env, table_checks=False)
+                rec = AI.run(data, MIME[ext], AR.task_for(parties), dict(acfg, _data=d), env, table_checks=False)
                 if not AI.primary_record(rec, acfg):
                     RR.failed(db, "claim", c["id"], sha, "unapproved reader", rec)
                     continue

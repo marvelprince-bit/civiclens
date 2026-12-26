@@ -14,6 +14,7 @@ AC run "$FOLDER" --workers 1 >/tmp/civiclens-formcheck.log 2>&1
 [ -f "$DATA/ai_autocheck.json" ] && [ "$(stat -c %Y "$DATA/ai_autocheck.json")" -ge "$START" ] || { echo "The check did not finish:"; tail -15 /tmp/civiclens-formcheck.log; exit 1; }
 python3 "$APP/src/deploy/formcheck_report.py" "$DATA/ai_autocheck.json"
 if [ "$?" -ne 0 ]; then exit 1; fi
+echo; echo "== What it used today"; runuser -u civiclens -- "$APP/venv/bin/python" "$APP/src/spend.py" "$DATA" --days 1; echo
 runuser -u civiclens -- env PYTHONPATH="$APP/src" "$APP/venv/bin/python" -c '
 import ai_reader, autocheck, sys
 sample = autocheck.status(sys.argv[1])

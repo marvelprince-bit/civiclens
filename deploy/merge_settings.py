@@ -5,7 +5,7 @@ import os
 import sys
 
 
-MANAGED = {"ai_reader": ("readers", "arbiter", "backups", "rereaders", "paid_names", "enhanced_retry"),
+MANAGED = {"ai_reader": ("readers", "arbiter", "backups", "rereaders", "paid_names", "enhanced_retry", "single_call", "no_cap_days"),
            "investigate": ("extractor", "checker", "paid_providers")}
 
 

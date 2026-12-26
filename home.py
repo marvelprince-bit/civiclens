@@ -1,7 +1,7 @@
 """The CivicLens homepage: what the autonomous investigator is doing now. Built on each request from the ledger and the public files, no scripts.
 
-Sections, in order: live investigations, discoveries, intelligence activity, election intelligence, financial intelligence, evidence archive,
-submit evidence. Every number links to where it comes from. Nothing here is an accusation: cases are questions, published items say what documents show.
+The elections lead: countdown, what the forms show, the latest election findings and the way to send a photo come first, whatever else is running. Then: live investigations
+(election cases before money cases), discoveries, intelligence activity, financial intelligence, evidence archive, submit evidence. Every number links to where it comes from. Nothing here is an accusation: cases are questions, published items say what documents show.
 """
 import html
 import json
@@ -12,8 +12,10 @@ import investigator as inv
 E = html.escape
 MONEY = ("budget_amount", "amount_released", "amount_spent", "contract_value", "contracts_awarded")
 # What the Discoveries card shows: findings and updates about documents or forms. Daily records, method changes and other upkeep stay in the public history only.
+ELECTION_KINDS = ("uploaded_form_check", "replaced_upload_differs", "tabulation_bound", "collation_bound", "form_check", "witness_photos_differ", "photo_differs_from_inec_form",
+                  "posted_form_differs_from_upload", "reported_figure_differs", "claim_check", "structured_difference")
 DISCOVERY_KINDS = ("form_check", "witness_photos_differ", "photo_differs_from_inec_form", "collation_bound", "reported_figure_differs", "claim_check", "finding_withdrawn",
-                   "documents_differ", "investigation_update", "structured_difference")
+                   "documents_differ", "investigation_update", "structured_difference", "uploaded_form_check", "replaced_upload_differs", "tabulation_bound", "posted_form_differs_from_upload")
 LIVE = ("open", "seeking", "lead", "challenged", "unresolved", "evidence_found")
 STATUS_WORDS = {"open": "comparing", "seeking": "looking for evidence", "lead": "lead (not published)", "challenged": "testing ordinary explanations",
                 "unresolved": "unresolved", "evidence_found": "new evidence found", "verified": "verified", "published": "published"}
@@ -45,10 +47,10 @@ ul.feed{list-style:none;padding:0;margin:0}ul.feed li{padding:10px 0;border-top:
 @media(max-width:760px){.lay{grid-template-columns:1fr}.side{columns:2}.strip .w{gap:12px}.top nav{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap}}
 """
 ROUTES = ("/", "/capture", "/records", "/contests", "/check")
-SIDE = [("Investigate", [("#live", "Live investigations"), ("#discoveries", "Discoveries"), ("/investigations.html", "All cases"), ("/hypotheses.html", "Open questions"),
-                         ("/flags.html", "Flags"), ("/discrepancies.html", "Discrepancies")]),
-        ("Elections", [("#elections", "Election intelligence"), ("/results.html", "Results"), ("/contests", "Contests"), ("/live.html", "Live figures"), ("/irev.html", "INEC result forms"),
+SIDE = [("Elections", [("#elections", "Election centre"), ("/election_night.html", "Election night"), ("/results.html", "Results"), ("/contests", "Contests"), ("/live.html", "Live figures"), ("/irev.html", "INEC result forms"),
                        ("/coverage.html", "Coverage"), ("/register.html", "Voter register totals"), ("/pvc.html", "PVC collection"), ("/unitdir.html", "Polling units"), ("/dates.html", "Key dates")]),
+        ("Investigate", [("#live", "Live investigations"), ("#discoveries", "Discoveries"), ("/investigations.html", "All cases"), ("/hypotheses.html", "Open questions"),
+                         ("/flags.html", "Flags"), ("/discrepancies.html", "Discrepancies")]),
         ("Money", [("#money", "Financial intelligence"), ("/procurement.html", "Procurement"), ("/commitments.html", "Commitments"), ("/announced.html", "Announcements"), ("/disclosures.html", "Disclosures")]),
         ("Evidence", [("#archive", "Evidence archive"), ("/data.html", "Documents"), ("/evidence.html", "Evidence pages"), ("/records", "Public history"), ("/checkpoints.html", "Signed checkpoints"),
                       ("/verify.html", "Verify it yourself"), ("/corrections.html", "Corrections")]),
@@ -91,6 +93,12 @@ def _days_to(day):
     return (dt.date.fromisoformat(day) - lagos).days
 
 
+def _day_words(day):
+    import datetime as dt
+    t = dt.date.fromisoformat(day)
+    return "%d %s" % (t.day, t.strftime("%B %Y"))
+
+
 def _json(d, *p):
     try:
         return json.load(open(os.path.join(d, "public", *p), encoding="utf-8"))
@@ -119,6 +127,54 @@ def num(v, label, href=None):
     return '<div class="n">%s</div>' % ('<a href="%s" style="text-decoration:none;color:inherit">%s</a>' % (E(href), inner) if href else inner)
 
 
+def _strip_days():
+    n = [(x, _days_to(x)) for x, _ in ELECTIONS if _days_to(x) >= 0]
+    if not n:
+        return "2027 elections held"
+    day, k = n[0]
+    short = " ".join((_day_words(day).split()[0], _day_words(day).split()[1][:3]))
+    return "polling day" if k == 0 else "<b>%d</b>day%s to %s" % (k, "" if k == 1 else "s", short)
+
+
+def election_card(d, db):
+    """The first thing on the page. Before a poll: the countdown and what will happen. From polling day: what INEC's forms show, counted, with no call and no cause."""
+    left = [(day, name, _days_to(day)) for day, name in ELECTIONS]
+    now = [x for x in left if -3 <= x[2] <= 0]
+    ahead = [x for x in left if x[2] > 0]
+    if now:
+        head = "%s: %s" % (now[0][1], "polling day" if now[0][2] == 0 else "results coming in")
+        line = "INEC's result forms are collected as they are uploaded, read twice and added up again. Figures only. CivicLens does not call results."
+    elif ahead:
+        head = "Nigeria votes in %d day%s" % (ahead[0][2], "" if ahead[0][2] == 1 else "s")
+        line = ("From polling day, every result form INEC uploads is saved with its fingerprint, read by two independent readers and added up again. "
+                "Any total the forms do not support is shown here, with the forms.")
+    else:
+        head, line = "The 2027 elections", "The forms, the sums and every difference found stay here, with their evidence."
+    out = ['<section class="card pin" id="elections"><h2>%s</h2><p style="margin:0 0 10px">%s</p><div class="grid">' % (E(head), E(line))]
+    for day, name, n in left:
+        out.append(num(("%d days" % n if n != 1 else "1 day") if n > 0 else ("today" if n == 0 else "held"), "%s, %s" % (name, _day_words(day))))
+    if db:
+        forms = _q(db, "SELECT COUNT(DISTINCT election || pu_code) FROM irev_forms WHERE form_sha256 IS NOT NULL")
+        page = lambda h: h if have(d, h) else None
+        for v, label, href in ((_q(db, "SELECT COUNT(DISTINCT pu_code) FROM pu_list"), "polling units on INEC's list", "/unitdir.html"),
+                               (forms, "units with an INEC form saved", "/irev.html"),
+                               (_q(db, "SELECT COUNT(*) FROM machine_tally_latest WHERE status='read'"), "forms read and added up again", "/coverage.html"),
+                               (_q(db, "SELECT COUNT(*) FROM agent_published WHERE kind IN (%s)" % ",".join("?" * len(ELECTION_KINDS)), ELECTION_KINDS), "election findings published", "/records"),
+                               (_q(db, "SELECT COUNT(*) FROM discrepancies WHERE status='open'"), "open discrepancies", "/discrepancies.html"),
+                               (_q(db, "SELECT COUNT(*) FROM captures"), "photos from polling units", None)):
+            if v or now:                                    # before polling day a zero says nothing; on the day it does
+                out.append(num(v, label, page(href) if href else None))
+    out.append("</div>")
+    pub = _rows(db, "SELECT at, kind, text FROM agent_published WHERE kind IN (%s) ORDER BY at DESC LIMIT 5" % ",".join("?" * len(ELECTION_KINDS)), ELECTION_KINDS) if db else []
+    if pub:
+        out.append("<h3 style='font-size:15px;margin:14px 0 0'>Latest from the election records</h3><ul class='feed'>")
+        out += ['<li>%s<div class="m">%s &middot; <a href="/records">in the public history</a></div></li>' % (E(p["text"]), E(when(p["at"]))) for p in pub]
+        out.append("</ul>")
+    out.append('<p style="margin:14px 0 6px"><a class="cta" href="/capture">Photograph a result form</a></p><p class="m" style="margin-bottom:0">No account and no name needed. %s</p></section>'
+               % links(d, [("/election_night.html", "Election night"), ("/contests", "Contests"), ("/coverage.html", "Coverage"), ("/live.html", "Live figures"), ("/results.html", "Results")]))
+    return "".join(out)
+
+
 def home_page(d):
     import investigate as IV
     try:
@@ -135,8 +191,8 @@ def home_page(d):
     w = out.append
     nd = lambda v, label, href=None: num(v, label, href if href and have(d, href) else None)
     w('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-      '<meta http-equiv="refresh" content="120"><title>CivicLens: autonomous investigation of Nigerian public election records</title><style>%s</style></head><body>' % CSS)
-    topnav = [("/", "Home"), ("#live", "Investigations"), ("#discoveries", "Discoveries"), ("#elections", "Elections"), ("#money", "Money"), ("#archive", "Archive"),
+      '<meta http-equiv="refresh" content="120"><title>CivicLens: Nigeria 2027 elections, checked form by form</title><style>%s</style></head><body>' % CSS)
+    topnav = [("/", "Home"), ("#elections", "Elections"), ("#live", "Investigations"), ("#discoveries", "Discoveries"), ("#money", "Money"), ("#archive", "Archive"),
               ("/method.html", "Method"), ("/verify.html", "Verify")]
     w('<div class="top"><div class="w"><a class="logo" href="/"><i>CL</i>CivicLens</a><nav>%s</nav><a class="btn" href="/capture">+ Submit evidence</a></div></div>'
       % "".join('<a href="%s"%s>%s</a>' % (h, ' class="on"' if h == "/" else "", t) for h, t in topnav if have(d, h)))
@@ -156,9 +212,9 @@ def home_page(d):
     stats = [(docs, pl(docs, "document", "documents"), "#archive"), (len(hosts), pl(len(hosts), "source watched", "sources watched"), "#sources"),
              (live_n, pl(live_n, "open case", "open cases"), "#live"), (pub_n, pl(pub_n, "published finding", "published findings"), "#discoveries"),
              (runs, pl(runs, "crawler pass", "crawler passes"), None)]
-    w('<div class="strip"><div class="w"><span class="t">Nigeria 2027</span><span>%s</span>%s<span style="margin-left:auto"><b>%d</b>days to 16 Jan</span></div></div>'
+    w('<div class="strip"><div class="w"><span class="t">Nigeria 2027</span><span>%s</span>%s<span style="margin-left:auto">%s</span></div></div>'
       % (pulse, "".join('<a href="%s"><b>%s</b>%s</a>' % (h, "{:,}".format(v) if isinstance(v, int) else E(str(v)), t) if h else '<span><b>%s</b>%s</span>' % ("{:,}".format(v) if isinstance(v, int) else E(str(v)), t)
-                        for v, t, h in stats), max(_days_to(ELECTIONS[0][0]), 0)))
+                        for v, t, h in stats), _strip_days()))
     # three columns: menu, feed, panels
     w('<div class="lay"><aside class="side">')
     for group, items in SIDE:
@@ -166,11 +222,12 @@ def home_page(d):
         if shown:
             w("<h4>%s</h4>%s" % (E(group), "".join('<a href="%s">%s</a>' % (E(h), E(t)) for h, t in shown)))
     w('</aside><main>')
-    w('<div class="card pin"><span class="tag">How it works</span><b>An autonomous investigator of Nigerian public election records.</b> '
+    w(election_card(d, db))
+    w('<div class="card"><span class="tag">How it works</span><b>An autonomous investigator of Nigerian public election records.</b> '
       '<p style="margin:6px 0 0">It finds public documents, keeps them, compares them, tests ordinary explanations, verifies, and publishes what documents show, with its work. '
       'It runs whether or not anyone sends anything. %s</p></div>' % ("Last investigation cycle: %s." % E(when(last["finished"])) if last else "The first investigation cycle has not finished yet."))
     # 1 live investigations
-    live = [c for c in cases if c.get("status") in LIVE]
+    live = sorted((c for c in cases if c.get("status") in LIVE), key=lambda c: c.get("metric") in MONEY)        # stable: election cases first, newest order kept within each
     w('<section class="card" id="live"><h2>Live investigations %s</h2>' % ('<a href="/investigations.html">all cases</a>' if have(d, "/investigations.html") else ""))
     if live:
         w("<ul class='feed'>")
@@ -203,7 +260,7 @@ def home_page(d):
     w("</div>")
 
     # 4 election intelligence
-    w('</section><section class="card" id="elections"><h2>Election intelligence</h2><div class="grid">')
+    w('</section><section class="card" id="election-checks"><h2>Election intelligence</h2><div class="grid">')
     if db:
         w(nd(_q(db, "SELECT COUNT(*) FROM discrepancies WHERE status='open'"), "open discrepancies", "/discrepancies.html"))
         w(nd(_q(db, "SELECT COUNT(*) FROM agent_published WHERE agent IN ('crosscheck','collation','sheets','tabulate','audit','news')"), "election checks published", "/records"))
@@ -242,14 +299,8 @@ def home_page(d):
     w("<p class='m'>CivicLens states what public documents show and how it checked them. It does not call results and does not accuse anyone. "
       "Statements are taken only when their sentence and number are printed in an archived document.</p></main>")
 
-    # right column: countdown, sources, latest documents, autonomy test
+    # right column: sources, latest documents, autonomy test
     w('<aside>')
-    w('<div class="card"><h2>Election countdown</h2>')
-    for day, name in ELECTIONS:
-        n = _days_to(day)
-        w('<div style="margin:6px 0 10px"><span class="big">%s</span> <span class="m">%s</span><div>%s &middot; %s</div></div>'
-          % (max(n, 0), "days" if n != 1 else "day", E(name), E(day)))
-    w('</div>')
     w('<div class="card" id="sources"><h2>Sources watched</h2>')
     if hosts:
         w('<ul class="rl">%s</ul><p class="m" style="margin-bottom:0"><span class="k"></span>official &nbsp; <span class="k news"></span>news and observers (context only, never a source of figures)</p>'

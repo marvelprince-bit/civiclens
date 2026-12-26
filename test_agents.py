@@ -63,14 +63,14 @@ class Fake(http.server.BaseHTTPRequestHandler):
                         out = json.dumps({"choices": [{"message": {"content": content}}], "usage": {"prompt_tokens": 1, "completion_tokens": 1}}).encode()
                         self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
                         return
-                    if "parties_printed" in txt:
+                    if "parties_printed" in txt and "keys:" not in txt:
                         content = json.dumps(FORM.get(model, lambda s: {"pu_code": "", "parties_printed": [], "words": {}})(sha))
                         out = json.dumps({"choices": [{"message": {"content": content}}], "usage": {"prompt_tokens": 1, "completion_tokens": 1}}).encode()
                         self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
                         return
                     m = re.search(r"these \d+ keys: (.*)$", txt.strip(), re.S) or re.search(r"exactly as written:\n(.*?)\n", txt, re.S)
                     keys = [k.strip() for k in m.group(1).split(", ")]
-                    content = json.dumps({"cells": IMG[model](keys, sha)})
+                    content = json.dumps(dict(FORM.get(model, lambda s: {})(sha) if "parties_printed" in txt else {}, cells=IMG[model](keys, sha)))
             out = json.dumps({"choices": [{"message": {"content": content}}], "usage": {"prompt_tokens": 1, "completion_tokens": 1}}).encode()
             self.send_response(200)
         self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)

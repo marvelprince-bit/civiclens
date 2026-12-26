@@ -33,6 +33,12 @@ UNIT
 # The INEC collector runs beside the investigator, so a slow investigation never delays INEC's uploads. Its browser is installed once.
 export PLAYWRIGHT_BROWSERS_PATH=$APP/browsers
 "$APP/venv/bin/pip" install -q "pillow>=11.3" pillow-heif
+# Reading PDFs needs these.
+if ! command -v tesseract >/dev/null || ! command -v pdftoppm >/dev/null; then
+  (apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q tesseract-ocr poppler-utils) >/tmp/civiclens-apt.log 2>&1 \
+    && echo "PDF reading tools: installed" || echo "WARNING: PDF reading tools could not be installed (see /tmp/civiclens-apt.log); scanned PDFs stay unread until they are"
+fi
+"$APP/venv/bin/python" -c "import cv2" 2>/dev/null || "$APP/venv/bin/pip" install -q opencv-python-headless || echo "WARNING: opencv could not be installed; scanned PDFs stay unread"
 "$APP/venv/bin/python" -c 'import playwright' 2>/dev/null || "$APP/venv/bin/pip" install -q playwright
 if "$APP/venv/bin/python" -m playwright install --with-deps chromium >/tmp/civiclens-browser.log 2>&1; then chmod -R a+rX "$APP/browsers"; echo "INEC collector browser: installed"
 else echo "INEC collector browser: INSTALL FAILED (see /tmp/civiclens-browser.log). Everything else runs; INEC lists would have to be saved by hand."; fi

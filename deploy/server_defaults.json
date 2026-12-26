@@ -17,18 +17,18 @@
   "extractor": {
    "name": "gemini",
    "kind": "openai",
-   "model": "gemini-flash-latest",
+   "model": "gemini-3.5-flash-lite",
    "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
    "key_env": "GEMINI_API_KEY",
    "accept_images": true,
    "accept_text": true
   },
   "checker": {
-   "name": "mistral",
+   "name": "groq",
    "kind": "openai",
-   "model": "mistral-medium-latest",
-   "url": "https://api.mistral.ai/v1/chat/completions",
-   "key_env": "MISTRAL_API_KEY",
+   "model": "qwen/qwen3.8-27b",
+   "url": "https://api.groq.com/openai/v1/chat/completions",
+   "key_env": "GROQ_API_KEY",
    "accept_images": true,
    "accept_text": true
   },
@@ -196,12 +196,12 @@
  },
  "ai_reader": {
   "enhanced_retry": true,
-  "_note": "Form reading uses exactly two models: Gemini (free) reads and OpenAI gpt-4o-mini (paid, from the owner's prepaid credit; owner's instruction 2026-12-25) reads blind alongside it. No tie-break model: a digit they disagree on stays ? for a person to look at. Groq (free) is only the independent confirmer: before a failed check on a form becomes a finding, a model that did not read it must read the same cells (agents.confirm). Mistral's API is not free and was dropped. token_cap is a per-run safety stop. The investigator still limits paid reading to 2 runs a day. Backups (ai_reader.backups, tried in order): if a reader fails (quota used up, credit finished, outage), a backup model that is not the other reader reads in its place. A form read with a substituted model is never treated as cleared by the accuracy gate, so it cannot become a finding on its own.",
+  "_note": "Two models read every form, blind to each other: Gemini (free tier) and OpenAI (paid from the owner's prepaid credit). gpt-4o-mini is shut down by OpenAI on 14 Jan 2027, two days before the election; gpt-6-luna is OpenAI's named replacement and costs far less per picture. The Gemini model is named exactly, not by the 'latest' alias, so it cannot change under the accuracy certificate. Groq (free) stands in when a reader is down (kept, not counted) and independently confirms a failed check before it becomes a finding. Cost: one call per reader and form (single_call), a second look only at cells a check needs and only where the free reader now sees a number, and no answer is ever paid for twice (spend.py). token_cap is per day (UTC); it does not apply on no_cap_days: each election day and the three days after. See what was spent: python spend.py WORKSPACE.",
   "readers": [
    {
     "name": "gemini",
     "kind": "openai",
-    "model": "gemini-flash-latest",
+    "model": "gemini-3.5-flash-lite",
     "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
     "key_env": "GEMINI_API_KEY",
     "accept_images": true,
@@ -210,12 +210,18 @@
    {
     "name": "openai",
     "kind": "openai",
-    "model": "gpt-4o-mini",
+    "model": "gpt-6-luna",
     "url": "https://api.openai.com/v1/chat/completions",
     "key_env": "OPENAI_API_KEY",
     "accept_images": true,
     "accept_text": true,
-    "token_cap": 2000000
+    "token_cap": 2000000,
+    "token_param": "max_completion_tokens",
+    "extra": {
+     "reasoning_effort": "none"
+    },
+    "price_in": 0.1,
+    "price_out": 0.5
    }
   ],
   "paid_names": [],
@@ -240,6 +246,17 @@
     "accept_images": true,
     "accept_text": true
    }
+  ],
+  "single_call": true,
+  "no_cap_days": [
+   [
+    "2027-01-16",
+    "2027-01-19"
+   ],
+   [
+    "2027-02-06",
+    "2027-02-09"
+   ]
   ]
  },
  "social": {

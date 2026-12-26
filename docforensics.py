@@ -205,10 +205,10 @@ def _visual(d, env, data, mime):
     import ai_reader as AI
     import re
     cfg = A.config(d).get("ai_reader") or {}
-    (r1, r2), _ = AI.providers_from(cfg, env)
+    (r1, r2), _ = AI.providers_from(dict(cfg, _data=d), env)
     got = []
     for p in (r1, r2):
-        raw, _, _ = p.call(data, mime, VISUAL_PROMPT, max_tokens=800)
+        _, raw = AI.ask(p, data, mime, VISUAL_PROMPT, 800, lambda t: t)
         m = re.search(r"\{.*\}", raw, re.S)
         got.append(json.loads(m.group(0)) if m else {})
     a, b = got

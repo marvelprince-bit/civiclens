@@ -33,7 +33,12 @@ def _party_patterns(extra=()):
 BASE = _party_patterns()
 
 UNITS = re.compile(r"\b(?:polling[\s-]+(?:units?|stations?|centres?|centers?|booths?)|PUs?|wards?|LGAs?|local government areas?|seats?|states?)\b", re.I)
-UNIT_COUNT = re.compile(r"\d\s+(?:of\s+(?:the\s+)?(?:\d+\s+)?)?(?:%s)(?!\s*[:=]\s*\d)|(?:%s)\s+(?:won|carried|secured)\b" % (UNITS.pattern, UNITS.pattern), re.I)
+# "12 polling units", "1 ward", "12 of 15 wards" count areas. "900 Ward B" does not: a number followed by one named area is the end of one row and the start of the next.
+_ONE = r"(?:polling[\s-]+(?:unit|station|centre|center|booth)|PU|ward|LGA|local government area|seat|state)"
+_MANY = r"(?:polling[\s-]+(?:units|stations|centres|centers|booths)|PUs|wards|LGAs|local government areas|seats|states)"
+COUNTED = r"(?:\s+of\s+(?:the\s+)?(?:\d+\s+)?(?:%s|%s)\b|\s+%s\b|(?<=\b1)\s+%s\b(?!\s+[A-Z0-9][\w'/-]*\s*[,:;(-]))" % (_MANY, _ONE, _MANY, _ONE)
+UNIT_COUNT = re.compile(r"(?i:\d%s)(?!\s*[:=]\s*\d)|(?i:%s)\s+(?:won|carried|secured)\b" % (COUNTED.replace("[A-Z0-9][", "(?-i:[A-Z0-9])["), UNITS.pattern))
+TAIL = re.compile(r"(?i:%s)" % COUNTED.replace("[A-Z0-9][", "(?-i:[A-Z0-9])["))
 ORDER = re.compile(r"\brespectively\b", re.I)
 JOIN = re.compile(r"\s*(?:,\s*(?:and\b)?|and\b|&)\s*", re.I)
 BREAK = re.compile(r"[!?]|\.(?!\d)|\n\s*\n")
@@ -123,7 +128,7 @@ def bind(quote, extra=()):
             owner = nxt
         if owner and owner[2] == "party":
             after = q[t[1]:]
-            if re.match(r"\s+" + UNITS.pattern, after, re.I):
+            if TAIL.match(q, t[1]):
                 continue
             if unit_context and not (re.match(r"\s*(?:votes?|ballots?)\b",after,re.I)
                                      or re.search(r"\b(?:votes?|ballots?)\s*(?:of|:|=)?\s*$",gap_p,re.I)):

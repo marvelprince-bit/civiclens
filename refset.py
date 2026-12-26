@@ -206,7 +206,8 @@ def benchmark(out, cfg_path, workspace=None, workers=8, env=None):
         raise SystemExit("only %d forms have reference figures; at least 50 are needed (the gate also needs 100 decided cells)" % len(forms))
 
     def work(m):
-        return AI.run(open(os.path.join(out, "forms", m["id"] + ".png"), "rb").read(), "image/png", task, dict(cfg,backups=[]), env, table_checks=False)
+        return AI.run(open(os.path.join(out, "forms", m["id"] + ".png"), "rb").read(), "image/png", task, dict(cfg, backups=[], _data=workspace), env, table_checks=False,
+                      detail_rows=AR.DETAIL_ROWS(cfg.get("parties") or AR.DEFAULT_PARTIES) if cfg.get("read_form_details", True) else None)
 
     tot = {"cells": 0, "right": 0, "wrong": 0, "abstained": 0}
     per, errors, failed, models = [], [], [], set()

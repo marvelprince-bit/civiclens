@@ -104,7 +104,7 @@ def run(d, items, cfg, env=None, workers=8):
 
     def work(it):
         data = open(it[1], "rb").read()
-        return AI.run(data, _mime(it[1]), task, dict(cfg,backups=[]), env, table_checks=False)
+        return AI.run(data, _mime(it[1]), task, dict(cfg, backups=[], _data=d), env, table_checks=False, detail_rows=AR.DETAIL_ROWS(parties) if cfg.get("read_form_details", True) else None)       # the same question as in real use
 
     for it, rec, err in AI.parallel(items, work, workers):
         if err is None and not AI.primary_record(rec, cfg):
@@ -146,7 +146,10 @@ def probe(d, env=None):
     import providers as PV
     cfg = inv.load_config(d).get("ai_reader") or {}
     env = os.environ if env is None else env
-    rows = AI.form_readers(cfg) + ([cfg["arbiter"]] if cfg.get("arbiter") else [])
+    rows, seen = [], set()
+    for c in AI.form_readers(cfg) + ([cfg["arbiter"]] if cfg.get("arbiter") else []) + list(cfg.get("backups") or []) + list(cfg.get("rereaders") or []):
+        if (c.get("name"), c.get("model")) not in seen:
+            seen.add((c.get("name"), c.get("model"))); rows.append(c)
     bad = 0
     for c in rows:
         p = PV.Provider(c, env)

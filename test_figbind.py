@@ -36,5 +36,14 @@ class Bind(unittest.TestCase):
         self.assertNotIn(926, F.bind("4.926 \u2013 Number of Registered Voters").get("registered", set()))
 
 
+class RowsAndCounts(unittest.TestCase):
+    def test_a_named_area_after_a_number_is_the_next_row_not_a_count(self):
+        import figbind as FB
+        for q in ("Ward A, Gboko: APC 450; LP 300; valid 900 Ward B, Gboko: APC 410", "Ward A: APC 450, LP 300 Ward B: APC 410", "Ward A: APC 3, LP 1 Ward B: APC 5"):
+            self.assertFalse(FB.UNIT_COUNT.search(q), q); self.assertIn("LP", FB.bind(q))
+        for q in ("APC won 12 polling units while LP won 3 polling units", "APC won 1 ward and LP won 12 of 15 wards", "APC took 12 wards"):
+            self.assertTrue(FB.UNIT_COUNT.search(q), q); self.assertEqual(FB.bind(q), {})
+
+
 if __name__ == "__main__":
     unittest.main()

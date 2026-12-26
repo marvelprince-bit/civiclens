@@ -52,6 +52,11 @@ SHEET_TITLES = {
 LEVEL_OF = {"EC8B": "ward", "EC8C": "lga", "EC8D": "state", "EC8E": "national"}
 
 
+def DETAIL_ROWS(parties):
+    """The rows whose figure in words is compared with the figure in digits."""
+    return list(parties) + ["TOTAL VALID VOTES", "REJECTED", "TOTAL USED", "ACCREDITED", "REGISTERED"]
+
+
 def task_for(parties, form_type="EC8A"):
     rows = list(parties) + [r for r in ACCOUNT]
     return {"title": SHEET_TITLES.get(form_type, SHEET_TITLES["EC8A"]), "rows": rows, "cols": ["FIGURE"], "total": "TOTAL VALID VOTES"}
@@ -195,7 +200,7 @@ def once(d, env=None):
     max_bits = int(AG.acfg(d, "reuse").get("max_distance_bits", 12))
     n = {"read": 0, "failed": 0, "published": 0, "cleared": cleared}
     try:
-        detail_rows = list(parties) + ["TOTAL VALID VOTES", "REJECTED", "TOTAL USED", "ACCREDITED", "REGISTERED"]
+        detail_rows = DETAIL_ROWS(parties)
 
         def work(item):
             cap_, f_ = item
@@ -203,11 +208,12 @@ def once(d, env=None):
             if not mime_ or not os.path.exists(path_):
                 return None
             data_ = open(path_, "rb").read()
-            rec_ = AI.run(data_, mime_, task_for(parties, cap_["form_type"]), cfg, env, table_checks=False)
+            want = detail_rows if cfg.get("read_form_details", True) and cap_["form_type"] == "EC8A" else None
+            rec_ = AI.run(data_, mime_, task_for(parties, cap_["form_type"]), dict(cfg, _data=d), env, table_checks=False, detail_rows=want)
             rec_["form_type"] = cap_["form_type"]
-            if AI.primary_record(rec_, cfg) and cfg.get("read_form_details", True) and cap_["form_type"] == "EC8A":
+            if want and "form" not in rec_ and AI.primary_record(rec_, cfg):
                 try:
-                    rec_["form"] = AI.form_details(cfg, env, data_, mime_, detail_rows)
+                    rec_["form"] = AI.form_details(dict(cfg, _data=d), env, data_, mime_, detail_rows)
                 except Exception as e_:
                     rec_["form"] = {"error": type(e_).__name__}
             return rec_

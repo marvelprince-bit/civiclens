@@ -49,6 +49,7 @@ class Auto(T.T):
         res = AC.run(self.d, AC.from_folder(self.f, 300), c, {}, 2)
         self.assertLess(res["measured"]["cell_agreement"], 1.0)
         # arbiter settles the dispute, so the sums hold; now break the sums on every form with both readers agreeing on the wrong total
+        os.remove(os.path.join(self.d, "reader_cache.db"))                    # same pictures, new made-up answers: forget the kept ones
         T.SCRIPT["model-a"] = lambda keys, sha: {k: truth(999)[k] for k in keys}
         T.SCRIPT["model-b"] = lambda keys, sha: {k: truth(999)[k] for k in keys}
         res = AC.run(self.d, AC.from_folder(self.f, 300), c, {}, 2)

@@ -2,6 +2,14 @@
 
 The attached code adds durable retries, release-managed provider settings and primary-reader checks. See READING.md and test_read_recovery.py. This is not a deployment or an accuracy certificate.
 
+## 26 Dec 2026: cheaper reading, and the election leads the front page
+
+- Paid reader changed from gpt-4o-mini (shut down 14 Jan 2027) to gpt-6-luna. Free reader named exactly: gemini-3.5-flash-lite. Investigation checker is Groq.
+- One call per reader and form, answers reused, second look only where it can help, daily cap except on election days, cost report (spend.py). Details in READING.md.
+- Fixed: correct ward results were refused when a page or sheet listed several wards. Retries wait at most an hour. The installer adds tesseract and opencv.
+- Front page: the election comes first, before, on and after polling day. Four kinds of form finding that never showed on the front page now do.
+- Not yet proven: reading accuracy of these models on full-size forms. Run deploy/formcheck.sh, then the accuracy check. An earlier certificate does not carry over.
+
 ## Earlier handover, 17 Dec 2026, 22:20 UTC
 
 Read this first when picking the work back up.

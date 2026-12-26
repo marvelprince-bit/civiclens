@@ -58,7 +58,7 @@ class Digest(Base):
         r = S.run(self.d, self.ENV, self.http, reach=lambda u: True)
         self.assertEqual(r["social"], "nothing to post today"); self.assertEqual(self.calls, [])
         self.seed(2)
-        self.assertEqual(len(S.preview(self.d, "2026-12-26")["items"]), 2)
+        self.assertEqual(len(S.preview(self.d, "2031-01-02")["items"]), 2)      # never the day the test runs on: run() above has already written today's digest
 
     def test_long_text_is_cut_only_at_sentences_and_a_too_long_first_sentence_gets_the_fixed_sentence(self):
         pub(self.db, self.d, "long", "documents_differ", "INEC " + ("x" * 400) + " differ. " + N)

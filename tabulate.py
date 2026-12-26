@@ -98,7 +98,7 @@ def tabulate(d, db, env):
         return {"skipped": "no ai_reader configured"}
     parties = cfg.get("parties") or AR.DEFAULT_PARTIES
     task = AR.task_for(parties)
-    rows_ = list(parties) + ["TOTAL VALID VOTES", "REJECTED", "TOTAL USED", "ACCREDITED", "REGISTERED"]
+    rows_ = AR.DETAIL_ROWS(parties)
     gate = A.gate_ok(d)
     n = {"read": 0, "failed": 0, "published": 0, "held_until_gate": 0}
 
@@ -108,10 +108,11 @@ def tabulate(d, db, env):
             raise ValueError("form copy not found")
         data = open(p, "rb").read()
         mime = MIME.get(ext, "application/octet-stream")
-        rec = AI.run(data, mime, task, cfg, env, table_checks=False)
-        if AI.primary_record(rec, cfg) and cfg.get("read_form_details", True):
+        want = rows_ if cfg.get("read_form_details", True) else None
+        rec = AI.run(data, mime, task, dict(cfg, _data=d), env, table_checks=False, detail_rows=want)
+        if want and "form" not in rec and AI.primary_record(rec, cfg):
             try:
-                rec["form"] = AI.form_details(cfg, env, data, mime, rows_)
+                rec["form"] = AI.form_details(dict(cfg, _data=d), env, data, mime, rows_)
             except Exception as e:
                 rec["form"] = {"error": type(e).__name__}
         return rec

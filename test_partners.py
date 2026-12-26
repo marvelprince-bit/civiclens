@@ -28,6 +28,11 @@ class Posts(TR.Base):
         s = json.load(open(os.path.join(self.d, "public", "intake_summary.json")))["channels"][0]
         self.assertEqual((s["items"], s["distinct_after_removing_copies"], s["flagged_for_a_person_to_look_at"]), (2, 1, 1))
 
+    def test_every_ward_of_a_sheet_is_filed(self):
+        self.units(); db = N.open_db(self.d)
+        n = N.add_partner_sheet(db, self.d, "pres2027", "Some Party", "party", "state,lga,ward,APC,LP,valid\nBenue,Gboko,Ward A,450,300,900\nBenue,Gboko,Ward B,410,310,800\n")
+        self.assertEqual((n["filed"], n["refused"]), (2, []))
+
     def test_a_different_photo_is_not_flagged_and_logins_are_refused(self):
         N.add_post(self.cn, self.d, {"election": "pres2027", "url": "https://x.com/u/1", "image_path": self.a, "state": "Benue"})
         r = N.add_post(self.cn, self.d, {"election": "pres2027", "url": "https://x.com/u/3", "image_path": self.c, "state": "Kano"})

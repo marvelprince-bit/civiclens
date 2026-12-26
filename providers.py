@@ -65,6 +65,10 @@ class Provider:
         self.token_cap = int(c.get("token_cap") or 0)
         self.token_param = c.get("token_param") or "max_tokens"
         self.paid = bool(c.get("paid"))
+        self.extra = {k: v for k, v in (c.get("extra") or {}).items() if k in ("reasoning_effort", "temperature", "service_tier")}      # sent as given, for services that need them
+        self.image_detail = c.get("image_detail") or ("high" if "api.openai.com" in self.url else "")
+        self.price_in, self.price_out = float(c.get("price_in") or 0), float(c.get("price_out") or 0)      # US dollars per million tokens, for the cost report
+        self.data_dir, self.no_cap_days = None, None                                                        # set by ai_reader: where use is counted, and the days without a cap
         self.used = 0
         self.fails = 0
         self.rest_until = 0.0
@@ -98,10 +102,12 @@ class Provider:
             body = {"model": self.model, "max_tokens": max_tokens, "messages": [{"role": "user", "content": [{"type": "image", "source": {"type": "base64", "media_type": mime, "data": b64}}, {"type": "text", "text": prompt}]}]}
             hdr = {"content-type": "application/json", "x-api-key": self.key, "anthropic-version": "2023-06-01"}
         else:
-            body = {"model": self.model, self.token_param: max_tokens, "messages": [{"role": "user", "content": [{"type": "text", "text": prompt}, {"type": "image_url", "image_url": dict({"url": "data:%s;base64,%s" % (mime, b64)}, **({"detail": "high"} if "api.openai.com" in str(self.url) else {}))}]}]}   # OpenAI is told to read at full detail; handwriting needs it
+            body = {"model": self.model, self.token_param: max_tokens, "messages": [{"role": "user", "content": [{"type": "text", "text": prompt}, {"type": "image_url", "image_url": dict({"url": "data:%s;base64,%s" % (mime, b64)}, **({"detail": self.image_detail} if self.image_detail else {}))}]}]}   # OpenAI is told to read at full detail; handwriting needs it
             hdr = {"content-type": "application/json"}
             if self.key:
                 hdr["authorization"] = "Bearer " + self.key
+        if self.kind == "openai":
+            body.update(self.extra)
         hdr["user-agent"] = "CivicLens/1.0 (+https://github.com/marvelprince-bit/civiclens)"      # some providers' firewalls refuse the default Python agent (Groq answers 403 code 1010)
         last = "failed"
         for attempt in range(3):

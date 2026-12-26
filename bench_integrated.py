@@ -93,7 +93,7 @@ class Fake(http.server.BaseHTTPRequestHandler):
         txt = parts if isinstance(parts, str) else "".join(p.get("text", "") for p in parts if isinstance(p, dict))
         imgs = [] if isinstance(parts, str) else [p["image_url"]["url"] for p in parts if isinstance(p, dict) and p.get("type") == "image_url"]
         sha = hashlib.sha256(base64.b64decode(imgs[0].split(",", 1)[1])).hexdigest() if imgs else None
-        if sha and "parties_printed" in txt:
+        if sha and "parties_printed" in txt and "keys:" not in txt:
             content = json.dumps(World.form.get(sha, {"pu_code": "", "parties_printed": [], "words": {}}))
         elif sha and "physical condition" in txt:
             content = json.dumps({})
@@ -101,7 +101,7 @@ class Fake(http.server.BaseHTTPRequestHandler):
             m = re.search(r"these \d+ keys: (.*)$", txt.strip(), re.S) or re.search(r"exactly as written:\n(.*?)\n", txt, re.S)
             keys = [k.strip() for k in m.group(1).split(", ")]
             f = World.figs.get(sha, {})
-            content = json.dumps({"cells": {k: _noisy(model, sha, k, f.get(k.split("|")[0])) for k in keys}})
+            content = json.dumps(dict(World.form.get(sha, {}) if "parties_printed" in txt else {}, cells={k: _noisy(model, sha, k, f.get(k.split("|")[0])) for k in keys}))
         else:
             content = json.dumps({"figures": []})
         out = json.dumps({"choices": [{"message": {"content": content}}], "usage": {"prompt_tokens": 1, "completion_tokens": 1}}).encode()

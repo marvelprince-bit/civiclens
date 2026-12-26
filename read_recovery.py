@@ -45,7 +45,7 @@ def config(db):
 def failed(db, stream, sid, sha, reason, rec=None):
     now = time.time()
     n = db.execute("SELECT COUNT(*) FROM read_attempts WHERE stream=? AND sid=? AND sha=?", (stream,sid,sha)).fetchone()[0]
-    delay = min(21600, 60 * 2**min(n, 9))
+    delay = min(3600, 60 * 2**min(n, 9))          # never more than an hour: results night does not wait
     db.execute("INSERT INTO read_attempts(stream,sid,sha,attempted,retry_at,reason,record) VALUES(?,?,?,?,?,?,?)",
                (stream,sid,sha,now,now+delay,reason[:300],json.dumps(rec) if rec else None))
     db.commit()

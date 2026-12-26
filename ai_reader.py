@@ -29,6 +29,7 @@ import sys
 
 import addup
 import providers as PV
+import spend
 from transcribe import Vault, merge
 from evidence_workflow import require, text
 
@@ -39,7 +40,7 @@ Rules:
 - If you cannot read one digit with certainty, write ? in its place and keep the other digits (for example 31?468).
 - If you cannot read the number at all, write ?.
 - Never guess. Never correct the form's arithmetic. Never fill a cell from other cells or totals.
-- If a cell is empty or shows a dash, write ?.
+- If a cell is empty or shows only a dash, write -.
 
 Table: {title}
 Rows (in order): {rows}
@@ -47,8 +48,32 @@ Columns: {cols}
 The row called {total} is the form's own total row.
 
 Answer with JSON only, no other text, in exactly this shape:
-{{"cells": {{"ROW|COLUMN": "digits or ?", ...}}}}
+{{"cells": {{"ROW|COLUMN": "digits, ? or -", ...}}}}
 It must contain every one of these {n} keys: {keys}
+"""
+
+# One look instead of two: the cells and what the form says about itself, in the same answer. The picture is most of what a call costs.
+SINGLE = """You are reading a photographed or scanned official result form. Copy ONLY what is written or printed on it.
+
+Rules:
+- Write each number as digits only (no commas, no spaces).
+- If you cannot read one digit with certainty, write ? in its place and keep the other digits (for example 31?468).
+- If you cannot read the number at all, write ?.
+- Never guess. Never correct the form's arithmetic. Never fill a cell from other cells or totals.
+- If a cell is empty or shows only a dash, write -.
+
+Table: {title}
+Rows (in order): {rows}
+Columns: {cols}
+The row called {total} is the form's own total row.
+
+Answer with JSON only, no other text, in exactly this shape:
+{{"pu_code": "the polling unit code written or printed on the form (digits and slashes), or empty if you cannot read it",
+ "parties_printed": ["every party acronym printed in the party column, top to bottom"],
+ "words": {{"ROW": "the number written in WORDS for this row, exactly as written"}},
+ "cells": {{"ROW|COLUMN": "digits, ? or -", ...}}}}
+"words": only these rows, and only where words are written: {word_rows}
+"cells" must contain every one of these {n} keys: {keys}
 """
 
 ARBITER = """You are reading a photographed or scanned official result form. Read ONLY these cells, exactly as written:
@@ -83,16 +108,60 @@ def _norm(v):
     return addup.normal(s)
 
 
-def read_cells(provider, image, mime, task, keys=None, prompt=None):
-    """One provider reads the listed cells. Returns (values {key: normalized}, raw_text, prompt)."""
+class ReaderUnavailable(RuntimeError):
+    """The model could not be asked or did not answer: quota, credit, outage, spending stop, no key."""
+
+
+def ask(provider, image, mime, prompt, max_tokens, parse, fresh=False):
+    """The one way a form image goes to a model. An answer this model already gave to this question about this picture is reused (unless fresh); otherwise the call is
+    booked against the model's daily cap, sent, counted and, if it could be parsed, kept. Returns (parsed, raw)."""
+    d = getattr(provider, "data_dir", None)
+    k = spend.key(provider, image, mime, prompt)
+    raw = None if fresh else spend.recall(d, provider, k)
+    if raw is not None:
+        return parse(raw), raw
+    why = provider.usable(0) or ("resting after its quota or credit was refused" if spend.resting(provider) else "")
+    if why:
+        raise ReaderUnavailable("provider %s cannot be used: %s" % (provider.name, why))
+    day = spend.book(d, provider)
+    if not day:
+        raise ReaderUnavailable("provider %s has reached its spending stop for today (token_cap %d)" % (provider.name, provider.token_cap))
+    try:
+        raw, ti, to = provider.call(image, mime, prompt, max_tokens=max_tokens)
+    except Exception as e:
+        spend.settle(d, provider, day, ok=False)
+        spend.outcome(provider, False, re.match(r"HTTP (401|402|403|429)\b", str(e)) is not None)
+        raise ReaderUnavailable(str(e))
+    spend.settle(d, provider, day, ti, to)
+    spend.outcome(provider, True)
+    out = parse(raw)
+    spend.keep(d, k, raw)
+    return out, raw
+
+
+def read_cells(provider, image, mime, task, keys=None, prompt=None, details=None, fresh=False):
+    """One provider reads the listed cells. Returns (values {key: normalized}, raw_text, prompt). With details (rows whose words are wanted) the same answer also
+    carries the unit code, the printed parties and the words; form_facts() takes them out of raw_text."""
     keys = keys or _keys(task)
+    if details and not prompt:
+        prompt = SINGLE.format(title=task["title"], rows=", ".join(task["rows"]), cols=", ".join(task["cols"]), total=task["total"], word_rows=", ".join(details), n=len(keys), keys=", ".join(keys))
     prompt = prompt or PROMPT.format(title=task["title"], rows=", ".join(task["rows"]), cols=", ".join(task["cols"]), total=task["total"], n=len(keys), keys=", ".join(keys))
-    why = provider.usable(0)
-    require(not why, "provider %s cannot be used: %s" % (provider.name, why))
-    raw, _, _ = provider.call(image, mime, prompt, max_tokens=8000)
-    cells = _json(raw)
-    require(any(k in cells for k in keys), "the model returned none of the cells asked for")
-    return {k: (_norm(cells[k]) if k in cells else None) for k in keys}, raw, prompt          # a cell the model left out is unread, never guessed
+
+    def parse(raw):
+        cells = _json(raw)
+        require(any(k in cells for k in keys), "the model returned none of the cells asked for")
+        return {k: (_norm(cells[k]) if k in cells else None) for k in keys}          # a cell the model left out is unread, never guessed
+
+    vals, raw = ask(provider, image, mime, prompt, 8000, parse, fresh)
+    return vals, raw, prompt
+
+
+def blanks(raw):
+    """The cells this answer says are empty on the form (as opposed to unreadable)."""
+    try:
+        return {k for k, v in _json(raw).items() if v is not None and re.fullmatch(r"\s*[-\u2013\u2014]*\s*", str(v))}
+    except Exception:
+        return set()
 
 
 def majority(a, b, c):
@@ -165,7 +234,16 @@ def primary_record(rec, cfg):
     arb = rec.get("arbiter")
     if arb and (not isinstance(arb, dict) or not cfg.get("arbiter") or any(arb.get(k) != cfg["arbiter"].get(v) for k,v in (("model","model"),("provider","name")))):
         return False
-    return rec.get("pipeline", "base") == ("enhanced-v1" if cfg.get("enhanced_retry") else "base")
+    return rec.get("pipeline", "base") == pipeline_name(cfg)
+
+
+def pipeline_name(cfg):
+    """How the pair is used. Part of the certificate: a changed way of reading has to be checked again, like a changed model."""
+    s = ("enhanced-v2" if cfg.get("enhanced_retry") else "base") + ("+single" if cfg.get("single_call") else "")
+    for c in form_readers(cfg):
+        if (c.get("extra") or {}).get("reasoning_effort"):
+            s += "+%s:%s" % (c.get("name"), c["extra"]["reasoning_effort"])
+    return s
 
 
 def providers_from(cfg, env=None):
@@ -175,49 +253,64 @@ def providers_from(cfg, env=None):
     arb = PV.Provider(cfg["arbiter"], env) if cfg.get("arbiter") else None
     if arb:
         require(arb.model not in (rs[0].model, rs[1].model), "the arbiter must be a third model")
+    for p in rs + ([arb] if arb else []):
+        p.data_dir, p.no_cap_days = cfg.get("_data"), cfg.get("no_cap_days")
     return rs, arb
 
 
-def _read_or_backup(main, taken, backups, env, image, mime, task, log):
-    """The configured reader reads; if it fails (quota, no credit, outage, bad answer) the next backup model that is not already in use reads instead. Returns (provider_used, values, raw, prompt)."""
+# Rows no published check needs: never worth a second paid look on their own.
+OPTIONAL_ROWS = ("BALLOTS ISSUED", "UNUSED", "SPOILED")
+
+
+def _read_or_backup(main, taken, backups, env, read, log):
+    """The configured reader reads; if it fails (quota used up, credit finished, outage, bad answer) the next backup model that is not already in use reads instead.
+    Returns (provider_used, values, raw, prompt)."""
     try:
-        v, raw, p = read_cells(main, image, mime, task)
-        return main, v, raw, p
+        return (main,) + tuple(read(main))
     except Exception as e:
-        why = str(e)[:160]
+        first, why = e, str(e)[:160]
     for c in backups:
         try:
             b = PV.Provider(c, env)
-        except Exception:
+        except (Exception, SystemExit):
             continue
+        b.data_dir, b.no_cap_days = main.data_dir, main.no_cap_days
         if b.model in taken or b.model == main.model:
             continue
         try:
-            v, raw, p = read_cells(b, image, mime, task)
+            got = tuple(read(b))
         except Exception as e:
             log.append({"wanted": main.model, "tried": b.model, "failed": str(e)[:120]})
             continue
         log.append({"wanted": main.model, "used": b.model, "because": why})
-        return b, v, raw, p
-    raise ValueError("%s failed (%s) and no backup model could read it (%s)" % (main.model, why, "; ".join(x.get("failed", "") for x in log)[:200] or "none configured"))
+        return (b,) + got
+    kind = ReaderUnavailable if isinstance(first, ReaderUnavailable) else ValueError
+    raise kind("%s failed (%s) and no backup model could read it (%s)" % (main.model, why, "; ".join(x.get("failed", "") for x in log)[:200] or "none configured"))
 
 
-def run(image, mime, task, cfg, env=None, table_checks=True):
-    """Full AI-run reading of one table. Returns a record with every reading, the decision and the add-up checks. A reader that fails is replaced by a backup (ai_reader.backups)."""
+def run(image, mime, task, cfg, env=None, table_checks=True, detail_rows=None):
+    """Full AI-run reading of one table. Returns a record with every reading, the decision and the add-up checks. A reader that fails is replaced by a backup (ai_reader.backups).
+    With detail_rows and ai_reader.single_call, the unit code, party list and words come from the same two answers (record "form") and form_details() is not needed."""
     import formvision as FV
     original_sha = FV.digest(image)
     if cfg.get("enhanced_retry") or mime not in ("image/png", "image/jpeg"):
         image, mime = FV.prepare(image)
     (r1, r2), arb = providers_from(cfg, env)
     backups, subs = list(cfg.get("backups") or []), []
-    r1, A, rawA, pA = _read_or_backup(r1, {r2.model}, backups, env, image, mime, task, subs)
-    r2, B, rawB, _ = _read_or_backup(r2, {r1.model}, backups, env, image, mime, task, subs)
+    single = bool(cfg.get("single_call") and detail_rows)
+    read = (lambda p: read_cells(p, image, mime, task, details=detail_rows)) if single else (lambda p: read_cells(p, image, mime, task))
+    r1, A, rawA, pA = _read_or_backup(r1, {r2.model}, backups, env, read, subs)
+    r2, B, rawB, _ = _read_or_backup(r2, {r1.model}, backups, env, read, subs)
+    substituted = [x for x in subs if "used" in x]
     C = rawC = None
     third = [k for k in A if needs_third(A[k], B[k])]
     if third and arb:
         C, rawC, _ = read_cells(arb, image, mime, task, keys=third, prompt=ARBITER.format(keys=", ".join(third), title=task["title"]))
     final, disputed = decide_cells(A, B, C)
-    retry = FV.retry(image, task, (r1, r2), (A, B, C), final, read_cells) if cfg.get("enhanced_retry") else None
+    empty = blanks(rawA) & blanks(rawB)                      # both say nothing is written there: a second look has nothing to find
+    skip = empty | {k for k in final if k.split("|")[0] in OPTIONAL_ROWS}
+    # A reading with a stand-in is not counted, so it gets no second look; the configured pair will read the form again.
+    retry = FV.retry(image, task, (r1, r2), (A, B, C), final, read_cells, skip) if cfg.get("enhanced_retry") and not substituted else None
     values = {r: {c: final[r + "|" + c] for c in task["cols"]} for r in task["rows"]}
     checks = addup.check_table({"rows": task["rows"], "cols": task["cols"], "total": task["total"], "values": values}) if table_checks else None
     unread = sum(1 for v in final.values() if v is None or isinstance(v, str))
@@ -225,10 +318,11 @@ def run(image, mime, task, cfg, env=None, table_checks=True):
             "arbiter": {"provider": arb.name, "model": arb.model, "cells": disputed, "values": C, "raw": rawC} if C is not None else None,
             "prompt_sha256": hashlib.sha256(pA.encode()).hexdigest(), "image_sha256": original_sha,
             "working_sha256": FV.digest(image), "enhanced_retry": retry,
-            "pipeline": "enhanced-v1" if cfg.get("enhanced_retry") else "base",
+            "pipeline": pipeline_name(cfg), "empty": sorted(empty),
+            **({"form": form_facts([(r1.model, rawA), (r2.model, rawB)], detail_rows, pA)} if single else {}),
             "unresolved": [k for k,v in final.items() if type(v) is not int],
             "values": values, "disputed": disputed, "cells": len(final), "not_fully_read": unread, "addup": checks,
-            "third_read": third if C is not None else [], "substituted": [x for x in subs if "used" in x],
+            "third_read": third if C is not None else [], "substituted": substituted,
             "method": "two independent models read blind; a third model read the cells where they conflict or where only one read a digit; 2-of-3 agreement per digit; unreadable never guessed"}
 
 
@@ -299,8 +393,8 @@ def configured_models(d):
     except (OSError, ValueError, SystemExit):
         return None
     ms = {x.get("model") for x in form_readers(c) if x.get("model")}
-    if ms and c.get("enhanced_retry"):
-        ms.add("pipeline:enhanced-v1")
+    if ms and pipeline_name(c) != "base":
+        ms.add("pipeline:" + pipeline_name(c))
     if (c.get("arbiter") or {}).get("model"):
         ms.add(c["arbiter"]["model"])
     return ms or None
@@ -430,21 +524,26 @@ def _code(s):
 
 
 def form_details(cfg, env, image, mime, rows):
-    """Both readers, blind, read the unit code, the printed party list and the figures in words. Words are turned into numbers here (numwords), not by a model.
-    Kept: the unit code if both read the same; a word value if both readings convert to the same number. Parties: the union of both lists (to detect a party the
-    configuration does not know, which would otherwise make the party sum look short)."""
-    import numwords
+    """Both readers, blind, read the unit code, the printed party list and the figures in words, in a call of their own (when single_call is off)."""
     if cfg.get("enhanced_retry") or mime not in ("image/png", "image/jpeg"):
         import formvision
         image, mime = formvision.prepare(image)
     (r1, r2), _ = providers_from(cfg, env)
     prompt = FORM_PROMPT.format(rows=", ".join(rows))
+    return form_facts([(p.model, ask(p, image, mime, prompt, 4000, _form_json)[1]) for p in (r1, r2)], rows, prompt)
+
+
+def form_facts(answers, rows, prompt):
+    """What two blind answers say about the form itself. Words are turned into numbers here (numwords), not by a model.
+    Kept: the unit code if both read the same; a word value if both readings convert to the same number. Parties: the union of both lists (to detect a party the
+    configuration does not know, which would otherwise make the party sum look short)."""
+    import numwords
     got = []
-    for p in (r1, r2):
-        raw, _, _ = p.call(image, mime, prompt, max_tokens=4000)
+    for model, raw in answers:
         j = _form_json(raw)
-        got.append({"model": p.model, "raw": raw, "pu_code": _code(j.get("pu_code")), "parties": [str(x).strip().upper() for x in (j.get("parties_printed") or []) if str(x).strip()],
-                    "words": {str(k).strip().upper(): str(v) for k, v in (j.get("words") or {}).items() if v not in (None, "")}})
+        ps, ws = j.get("parties_printed"), j.get("words")
+        got.append({"model": model, "raw": raw, "pu_code": _code(j.get("pu_code")), "parties": [str(x).strip().upper() for x in (ps if isinstance(ps, list) else []) if str(x).strip()],
+                    "words": {str(k).strip().upper(): str(v) for k, v in (ws if isinstance(ws, dict) else {}).items() if v not in (None, "")}})
     a, b = got
     words = {}
     for row in rows:
@@ -452,8 +551,8 @@ def form_details(cfg, env, image, mime, rows):
         if wa is not None and wa == wb:
             words[row] = wa
     return {"pu_code": "/".join(str(x) for x in a["pu_code"]) if a["pu_code"] and a["pu_code"] == b["pu_code"] else None,
-            "parties_printed": sorted(set(a["parties"]) | set(b["parties"])), "party_order": a["parties"] if a["parties"] == b["parties"] else None, "words": words, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-            "readers": [{"model": x["model"], "raw": x["raw"]} for x in got]}
+            "parties_printed": sorted(set(a["parties"]) | set(b["parties"])), "party_order": a["parties"] if a["parties"] == b["parties"] else None, "words": words,
+            "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(), "readers": [{"model": x["model"], "raw": x["raw"]} for x in got]}
 
 
 def parallel(items, fn, workers=8):
