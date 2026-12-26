@@ -189,7 +189,7 @@ def promote(d, cid, category, outlet="", date="", outcome="reported_only", outco
         db.close()
 
 
-def page(d, base, title, wrap, E):
+def page(d, base, title, wrap, E, extra=""):
     rows = read(d)
     vis = [r for r in rows if shown(r)]
     held = len(rows) - len(vis)
@@ -204,7 +204,7 @@ def page(d, base, title, wrap, E):
             (" on " + E(r["report_date"])) if r["report_date"] else "", E(r["source_url"]), E(OUTCOMES[r["outcome"]]),
             (" (<a href=\"%s\">document</a>)" % E(r["outcome_url"])) if r["outcome_url"] else "", ("<p>Response: %s</p>" % E(r["response"])) if r["response"] else "",
             ("<p class=mono>Earlier versions of this entry: %d</p>" % len(r["earlier"])) if r["earlier"] else "") for r in vis)
-    body = intro + (cards or "<p>No entries are shown yet.</p>") + ("<p>%d further entr%s kept privately until checked.</p>" % (held, "y is" if held == 1 else "ies are") if held else "")
+    body = intro + (cards or "<p>No entries are shown yet.</p>") + ("<p>%d further entr%s kept privately until checked.</p>" % (held, "y is" if held == 1 else "ies are") if held else "") + ("<hr>" + extra.replace("<h1>", "<h2>").replace("</h1>", "</h2>") if extra else "")
     return {"named.html": wrap("Named in reports", "Who published reports name, where, and what followed.", body, "", base, "named.html", title)}
 
 

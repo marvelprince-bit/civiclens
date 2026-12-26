@@ -305,7 +305,6 @@ def run(out, n=2000, error=0.02, unclear=0.03, seed=7):
     quarantined = {r[0] for r in db.execute("SELECT s.pu_code FROM agent_quarantine q JOIN submissions s ON s.id=q.submission_id")}
     claims = [dict(r) for r in db.execute("SELECT verdict FROM agent_claim_results")]
     tally = {r["pu_code"]: r for r in TB.tally(db)}
-    held_wards = {r[0].split(":")[5] for r in db.execute("SELECT key FROM agent_held WHERE key LIKE 'tab:%:ward:%'")}
     tallies = [dict(r) for r in db.execute("SELECT pu_code, version, record FROM machine_tally WHERE status='read'")]
     db.close()
     CP.Sealer(d, threading.Lock(), env).once(); M.checkpoint(d, env)
@@ -328,8 +327,7 @@ def run(out, n=2000, error=0.02, unclear=0.03, seed=7):
     infl = plant["inflated_ward"]
     area_lines = [p for p in pub if p["kind"] == "tabulation_bound"]
     hit_w = [w for w in infl if any(p["key"].split(":")[2] == "ward" and p["key"].split(":")[5] == w for p in area_lines)]
-    held_w = held_wards - set(hit_w)
-    found["inflated_ward"] = {"planted": len(infl), "found": len(hit_w), "caught_but_held_for_a_person": sorted(set(infl) & held_w), "missed": sorted(set(infl) - set(hit_w) - held_w)}
+    found["inflated_ward"] = {"planted": len(infl), "found": len(hit_w), "missed": sorted(set(infl) - set(hit_w))}
     found["reused_photo"] = {"planted": 2, "found": sum(1 for x, y in ((plant["reused_photo"][0], plant["reused_photo"][2]), (plant["reused_photo"][1], plant["reused_photo"][3])) if x in quarantined and y in quarantined),
                              "missed": []}
     found["circulating"] = {"planted": 1, "found": sum(1 for c in claims if c["verdict"] == "picture_of_other_unit"), "missed": []}
@@ -435,7 +433,7 @@ def scale(out, n=176846, seed=11):
     import rlacore as RC
     import tabulate as TB
     d = os.path.join(out, "scale"); shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
-    json.dump({"publisher": "benchmark", "ai_reader": {"parties": PARTIES, "confirm_findings": False}}, open(os.path.join(d, "sources.json"), "w"))
+    json.dump({"publisher": "benchmark", "ai_reader": {"parties": PARTIES, "confirm_findings": False, "readers":[{"name":"a","model":"model-a"},{"name":"b","model":"model-b"}]}}, open(os.path.join(d, "sources.json"), "w"))
     json.dump({"passed": True, "configured_models": sorted(__import__("ai_reader").configured_models(d) or [])}, open(os.path.join(d, "ai_gate.json"), "w"))
     rnd = random.Random(seed)
     db = A.open_db(d); db.executescript(results.RSCHEMA + irev.SCHEMA + pulist.SCHEMA + TB.TSCHEMA)
@@ -449,7 +447,7 @@ def scale(out, n=176846, seed=11):
         a = int(valid * rnd.uniform(.3, .6)); b = int((valid - a) * rnd.uniform(.4, .7)); c_ = int((valid - a - b) * .6); e = valid - a - b - c_
         vals = {"APC": a, "LP": b, "PDP": c_, "NNPP": e, "REGISTERED": reg, "ACCREDITED": used, "REJECTED": rej, "TOTAL VALID VOTES": valid, "TOTAL USED": used}
         rows_list.append(("scale", code, st, lga, ward, "u", reg))
-        rec = {"values": {k: {"FIGURE": v} for k, v in vals.items()}, "readers": [{"model": "model-a"}, {"model": "model-b"}], "arbiter": None}
+        rec = {"values": {k: {"FIGURE": v} for k, v in vals.items()}, "readers": [{"provider":"a","model": "model-a"}, {"provider":"b","model": "model-b"}], "arbiter": None}
         rows_tally.append((hashlib.sha256(code.encode()).hexdigest(), "pres2027", code, 1, "t", "read", json.dumps(rec), "[]", None))
         for key in (("ward", st, lga, ward), ("lga", st, lga, ""), ("state", st, "", ""), ("national", "", "", "")):
             g = agg.setdefault(key, {p: 0 for p in PARTIES})

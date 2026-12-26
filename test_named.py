@@ -48,6 +48,16 @@ class Register(Base):
         self.assertEqual(len(r["earlier"]), 1)
 
 
+    def test_approved_cases_and_names_in_reports_share_one_page(self):
+        import civiclens_site as CS, runner, inspect
+        NM.load(self.d, csvf(os.path.join(self.d, "n.csv"), [A]))
+        extra = CS.named_body(os.path.join(self.d, "public"))
+        html = NM.page(self.d, "", "T", lambda t, ds, b, r, base, p, st, **k: b, lambda x: str(x), extra=extra)["named.html"]
+        self.assertIn("Named in reports", html); self.assertIn("Named cases", html); self.assertIn("Ada Obi", html)
+        src = inspect.getsource(runner)
+        self.assertLess(src.index("named_cases.export"), src.index("import civiclens_site"))      # exported before the site is built
+
+
 class Gw:
     def __init__(self, text):
         self.text = text

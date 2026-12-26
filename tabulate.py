@@ -31,13 +31,14 @@ import ag_crosscheck as XC
 import ai_reader as AI
 import autoread as AR
 import investigator as inv
-import readqueue as RQ
+import read_recovery as RR
 
 TSCHEMA = """
 CREATE TABLE IF NOT EXISTS machine_tally(form_sha256 TEXT PRIMARY KEY, election TEXT, pu_code TEXT, version INTEGER, read_at TEXT, status TEXT, record TEXT,
   checks TEXT, error TEXT);
 CREATE TRIGGER IF NOT EXISTS machine_tally_no_update BEFORE UPDATE ON machine_tally BEGIN SELECT RAISE(ABORT,'machine_tally is write-once'); END;
 """
+TSCHEMA += RR.SCHEMA + RR.history("machine_tally", "form_sha256")
 SRC = {"agent": "tabulate", "kind": "tabulation_bound", "key": "tab", "forms": "result form(s) uploaded by INEC, as read",
        "read": "Uploaded forms machine-read by independent AI models", "file": "tabulation_bounds.json"}
 MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
@@ -45,7 +46,8 @@ MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp
 
 def _file(d, sha):
     od = os.path.join(d, "archive", "objects")
-    for ext in (".pdf", ".jpg", ".jpeg", ".png", ".webp", ".bin"):
+    import formvision
+    for ext in formvision.EXTS + (".bin",):
         p = os.path.join(od, sha + ext)
         if os.path.exists(p):
             return p, ext
@@ -53,23 +55,31 @@ def _file(d, sha):
 
 
 def pending(db, limit):
-    try:
-        rows = db.execute("SELECT election, pu_code, version, form_sha256 FROM irev_forms WHERE form_sha256 IS NOT NULL "
-                          "AND form_sha256 NOT IN (SELECT form_sha256 FROM machine_tally) ORDER BY election, pu_code, version LIMIT ?", (limit,)).fetchall()
-    except Exception:
+    if limit <= 0 or not db.execute("SELECT 1 FROM sqlite_master WHERE name='irev_forms'").fetchone():
         return []
-    seen, out = set(), []
+    cfg = RR.config(db)
+    seen = {sha for _,sha in RR.blocked(db, "portal")}
+    seen.update(r[0] for r in db.execute("SELECT form_sha256,record FROM machine_tally_latest WHERE status='read'") if RR.valid(r[1],cfg))
+    rows = db.execute("SELECT election, pu_code, version, form_sha256 FROM irev_forms WHERE form_sha256 IS NOT NULL ORDER BY election, pu_code, version")
+    out = []
     for r in rows:
         if r[3] not in seen:
             seen.add(r[3]); out.append(dict(r))
+            if len(out) >= limit:
+                break
     return out
 
 
 def tally(db, election=None):
     """Readings of INEC's uploaded forms in the same shape as agents.readings(): latest readable version per unit, identity mismatches left out."""
-    sql = "SELECT * FROM machine_tally WHERE status='read'" + (" AND election=?" if election else "") + " ORDER BY pu_code, version"
+    cfg = RR.config(db)
+    sql = "SELECT * FROM machine_tally_latest WHERE status='read'" + (" AND election=?" if election else "") + " ORDER BY pu_code, version"
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='irev_forms'").fetchone():
+        sql = sql.replace("WHERE status", "WHERE NOT EXISTS (SELECT 1 FROM irev_forms f WHERE f.election=machine_tally_latest.election AND f.pu_code=machine_tally_latest.pu_code AND f.version>machine_tally_latest.version) AND status")
     out = {}
     for r in db.execute(sql, (election,) if election else ()):
+        if not RR.valid(r["record"], cfg):
+            continue
         chk = json.loads(r["checks"] or "[]")
         if AR.identity_mismatch(chk):
             continue
@@ -97,43 +107,37 @@ def tabulate(d, db, env):
         if not p:
             raise ValueError("form copy not found")
         data = open(p, "rb").read()
-        mime = MIME.get(ext)
-        if ext == ".pdf":
-            data, mime = AI.pdf_first_page_png(data), "image/png"
-        if not mime:
-            raise ValueError("format not readable (%s)" % ext)
-        again = (queue.get(item["form_sha256"]) or {}).get("provisional")          # a backup already read it: only the configured pair can settle it, so no backup is paid for twice
-        return AI.read_form(dict(cfg, backups=[]) if again else cfg, env, data, mime, task, rows_ if cfg.get("read_form_details", True) else None)
+        mime = MIME.get(ext, "application/octet-stream")
+        rec = AI.run(data, mime, task, cfg, env, table_checks=False)
+        if AI.primary_record(rec, cfg) and cfg.get("read_form_details", True):
+            try:
+                rec["form"] = AI.form_details(cfg, env, data, mime, rows_)
+            except Exception as e:
+                rec["form"] = {"error": type(e).__name__}
+        return rec
 
-    cfg = dict(cfg, _data=d)
-    RQ.move_old(db, "uploaded", "machine_tally", "form_sha256")
-    queue = RQ.state(db, "uploaded")
-    todo = [r for r in pending(db, -1) if RQ.due(queue.get(r["form_sha256"]))][: int(tc.get("max_per_round", 2000))]
+    todo = pending(db, int(tc.get("max_per_round", 2000)))
     for item, rec, err in AI.parallel(todo, work, int(tc.get("workers", 16))):
-        if err is not None:
-            n["failed"] += 1
-            if not RQ.failed(db, "uploaded", item["form_sha256"], err, queue.get(item["form_sha256"])):
-                continue
-            db.execute("INSERT INTO machine_tally VALUES(?,?,?,?,?,?,?,?,?)", (item["form_sha256"], item["election"], item["pu_code"], item["version"], inv.now(), "failed", None, None, str(err)[:300]))
-            continue
-        if rec["substituted"]:
-            RQ.log(db, "uploaded", item["form_sha256"], "provisional", record=rec)
-            n["provisional"] = n.get("provisional", 0) + 1; continue
+        if err is not None or not AI.primary_record(rec, cfg):
+            RR.failed(db, "portal", 0, item["form_sha256"], type(err).__name__ if err is not None else "unapproved reader", rec)
+            n["failed"] += 1; continue
         ch = AR.checks(rec["values"], parties, rec.get("form"), item["pu_code"])
-        db.execute("INSERT INTO machine_tally VALUES(?,?,?,?,?,?,?,?,?)", (item["form_sha256"], item["election"], item["pu_code"], item["version"], inv.now(), "read", json.dumps(rec), json.dumps(ch), None))
+        RR.store(db, "machine_tally", "form_sha256,election,pu_code,version,read_at,status,record,checks,error", (item["form_sha256"], item["election"], item["pu_code"], item["version"], inv.now(), "read", json.dumps(rec), json.dumps(ch), None))
+        db.commit()
         n["read"] += 1
         if AR.identity_mismatch(ch):
             continue
         models = ", ".join(x["model"] for x in rec["readers"])
         failing = [c for c in ch if c["status"] == "fails" and c["check"] != AR.IDENTITY]
-        good, held = AR.confirmed_failures(d, db, env, item["form_sha256"], rec["values"], failing, parties, AR.models_of(rec)) if (gate and failing) else (failing, [])
+        good, held = AR.confirmed_failures(d, db, env, item["form_sha256"], rec["values"], failing, parties, AR.models_of(rec), allow_range=True) if (gate and failing) else (failing, [])
         for c, why in held:
             A.hold(db, "tabulate", "tf:%s:%s" % (item["form_sha256"][:16], c["check"]), "uploaded_form_check",
                    "Polling unit %s (%s), uploaded form %s: check '%s' fails as read" % (item["pu_code"], item["election"], item["form_sha256"][:16], c["check"]), "not confirmed: " + why)
             n["held_unconfirmed"] = n.get("held_unconfirmed", 0) + 1
         for c in (x for x, *_ in good) if gate and failing else failing:
             det = c.get("detail") or {}
-            what = ("the figure reads %s and the words read %s" % tuple(c["values"]) if c["check"].startswith("figure and words") else
+            what = ("no value of the unclear digits in the independent checks makes the sum balance" if c.get("range_proof") else
+                    "the figure reads %s and the words read %s" % tuple(c["values"]) if c["check"].startswith("figure and words") else
                     "parts %s, total %s, difference %+d" % (det.get("sum"), det.get("total"), det.get("gap", 0)) if "gap" in det else
                     "cannot be satisfied by any reading of the unclear digits" if det.get("proven_despite_unreadable") or c.get("proven_despite_unreadable") else
                     "%s against %s" % tuple(c.get("values") or ("?", "?")))
@@ -147,7 +151,9 @@ def tabulate(d, db, env):
     db.commit()
     # replaced uploads whose figures changed
     vers = {}
-    for r in db.execute("SELECT * FROM machine_tally WHERE status='read' ORDER BY version"):
+    for r in db.execute("SELECT * FROM machine_tally_latest WHERE status='read' ORDER BY version"):
+        if not RR.valid(r["record"], cfg):
+            continue
         if AR.identity_mismatch(json.loads(r["checks"] or "[]")):
             continue
         vers.setdefault((r["election"], r["pu_code"]), []).append(r)
@@ -173,10 +179,15 @@ def tabulate(d, db, env):
     for r in T:
         byel.setdefault(r["election"], {}).setdefault(r["pu_code"], []).append(r)
     aggs = COL.latest_aggs(db)
-    if aggs:
+    if aggs or os.path.exists(os.path.join(d,"public","agents",SRC["file"])):
         db.executescript(COL.CSCHEMA)
-        res = COL.check_totals(d, db, aggs, byel, SRC, env)
+        res = COL.check_totals(d, db, aggs or [], byel, SRC, env)
         n["published"] += res["published"]; n["held_until_gate"] += res["held_until_gate"]; n["totals_contradicted"] = res["contradictions"]
+    previous = os.path.join(d, "public", "agents")
+    if os.path.isdir(previous):
+        for name in os.listdir(previous):
+            if name.startswith("tabulation_") and name.endswith(".csv") and (not gate or name[11:-4] not in byel):
+                A.write_public(d, name, "pu_code,version,form_sha256,models\n")
     if gate:
         for el in byel:
             buf = io.StringIO(); w = csv.writer(buf)
@@ -200,7 +211,7 @@ def main(argv=None):
         if a.cmd == "run":
             print(json.dumps(tabulate(a.dir, db, os.environ), indent=1)); db.commit()
         else:
-            for r in db.execute("SELECT form_sha256, version, status, checks, error FROM machine_tally WHERE pu_code=? ORDER BY version", (a.code,)):
+            for r in db.execute("SELECT form_sha256, version, status, checks, error FROM machine_tally_latest WHERE pu_code=? ORDER BY version", (a.code,)):
                 print(dict(r))
     finally:
         db.close()

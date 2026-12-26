@@ -86,8 +86,13 @@ def sniff(data):
         return ".png", "image"
     if h[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return ".webp", "image"
+    for sig, ext in ((b"BM", ".bmp"), (b"II*\x00", ".tif"), (b"MM\x00*", ".tif"), (b"GIF87a", ".gif"), (b"GIF89a", ".gif")):
+        if h.startswith(sig):
+            return ext, "image"
     if data[4:8] == b"ftyp":
         brand = data[8:12]
+        if brand in (b"avif", b"avis"):
+            return ".avif", "image"
         if brand in (b"heic", b"heix", b"hevc", b"mif1", b"msf1", b"heim", b"heis"):
             return ".heic", "image"
         if brand == b"qt  ":

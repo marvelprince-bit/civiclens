@@ -65,6 +65,12 @@ def swapped_numbers_and_missing_quotes():
         through = []
         if not _refused(lambda: RT.add_report(db, d, dict(base, totals={"votes for APC": 540, "valid": 2000}), "rigger")):
             through.append("a figure that is not in the quote (540 for 450)")
+        two = "Ward B, Gboko: APC 450 votes, LP 300 votes and total valid votes of 900, the returning officer announced."
+        sw = dict(base, ward="Ward B", quote=two, source_sha256=_archived(d, two))
+        if _refused(lambda: RT.add_report(db, d, dict(sw, totals={"votes for APC": 450, "votes for LP": 300, "valid": 900}), "rigger")):
+            through.append("the control report was refused, so the swap probe proves nothing")
+        if not _refused(lambda: RT.add_report(db, d, dict(sw, totals={"votes for APC": 300, "votes for LP": 450, "valid": 900}), "rigger")):
+            through.append("two parties' figures swapped")
         if not _refused(lambda: RT.add_report(db, d, dict(base, quote="Ward A had 450 votes and valid votes 2000 and more words", totals={"votes for APC": 450, "valid": 2000}), "rigger")):
             through.append("a quote that is not in the archived copy")
         if not _refused(lambda: RT.add_report(db, d, dict(base, source_sha256="0" * 64, totals={"votes for APC": 450, "valid": 2000}), "rigger")):

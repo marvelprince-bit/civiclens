@@ -56,7 +56,7 @@ def _quarantine(db, d, sha, sid, reason, other, dist):
         return 0
     db.execute("INSERT INTO agent_quarantine(file_sha256,submission_id,reason,other_submission,distance,at) VALUES(?,?,?,?,?,?)", (sha, sid, reason, other, dist, inv.now()))
     pu = db.execute("SELECT election, pu_code FROM submissions WHERE id=?", (sid,)).fetchone()
-    was = db.execute("SELECT COUNT(*) FROM ai_form_reads WHERE submission_id=? AND published=1", (sid,)).fetchone()[0]
+    was = db.execute("SELECT COUNT(*) FROM ai_form_reads_latest WHERE submission_id=? AND published=1", (sid,)).fetchone()[0]
     was += db.execute("SELECT COUNT(*) FROM agent_published WHERE key LIKE ? OR key LIKE ?", ("%%:%d:%%" % sid, "%%:%d" % sid)).fetchone()[0]
     if was:
         A.publish(db, d, "reuse", "withdraw:%d:%s" % (sid, sha), "finding_withdrawn",

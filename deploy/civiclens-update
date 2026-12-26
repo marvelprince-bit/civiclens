@@ -7,12 +7,13 @@ OLD="$(git -C "$SRC" rev-parse HEAD)"
 git -C "$SRC" fetch -q origin "$BRANCH"
 NEW="$(git -C "$SRC" rev-parse "origin/$BRANCH")"
 [ "$OLD" = "$NEW" ] && { echo "Already up to date ($OLD)."; exit 0; }
+trap 'echo "UPDATE STOPPED at line $LINENO"' ERR
 git -C "$SRC" reset -q --hard "$NEW"
-"$APP/venv/bin/pip" install -q cryptography pillow numpy
-rollback() { echo "FAILED: rolling back to $OLD"; git -C "$SRC" reset -q --hard "$OLD"; systemctl restart civiclens-capture; systemctl restart civiclens-autoread civiclens-agents civiclens-runner 2>/dev/null || true; exit 1; }
-( cd "$SRC" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_agents test_rla test_tabulate test_forensics test_record test_sheets test_refset test_investigate test_home test_election_data test_readqueue >/tmp/civiclens-update-tests.log 2>&1 ) || { tail -20 /tmp/civiclens-update-tests.log; rollback; }
+"$APP/venv/bin/pip" install -q cryptography "pillow>=11.3" pillow-heif numpy playwright
+rollback() { echo "FAILED: rolling back to $OLD"; git -C "$SRC" reset -q --hard "$OLD"; systemctl restart civiclens-capture; systemctl restart civiclens-autoread civiclens-agents civiclens-runner civiclens-inec 2>/dev/null || true; exit 1; }
+( cd "$SRC" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_read_recovery test_agents test_rla test_tabulate test_forensics test_record test_sheets test_refset test_investigate test_home test_election_data test_livefeed test_figbind test_reported_totals test_twin test_irev test_irev_auto test_earlywarning test_named test_named_cases test_rigger test_partners test_listener >/tmp/civiclens-update-tests.log 2>&1 ) || { tail -20 /tmp/civiclens-update-tests.log; rollback; }
 install -m 755 "$SRC/deploy/civiclens-history" /usr/local/bin/civiclens-history
-systemctl restart civiclens-capture; systemctl restart civiclens-autoread civiclens-agents 2>/dev/null || true
+systemctl restart civiclens-capture
 bash "$SRC/deploy/refresh.sh" || rollback
 sleep 3
 curl -fsS http://127.0.0.1:8090/healthz >/dev/null || rollback

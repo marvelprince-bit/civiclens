@@ -82,7 +82,10 @@ def cycle(d, now=None):
         _skip("ingest saved responses", "no runner.saved_dirs listed", log)
 
     els = _elections(d, conf)
-    for el in els:
+    own = ((conf.get("results") or {}).get("auto") or {}).get("enabled") and ((conf.get("results") or {}).get("auto") or {}).get("archive", True)
+    if own:
+        _skip("archive forms", "the INEC collector (irev_auto.py, its own service) lists and keeps the forms", log)
+    for el in els if not own else []:
         _stage("archive forms (%s)" % el, lambda el=el: irev.archive(d, el, limit=int(rc.get("archive_limit", 200))), log)
     if have_ai:
         import reader
@@ -132,6 +135,8 @@ def cycle(d, now=None):
             _stage("private documentary proof (%s)" % el, lambda el=el,target=target: {k:v for k,v in integrity_workspace.run(d,el,target).items() if k != "private_output"}, log)
     else:
         _skip("private documentary proofs", "runner.integrity_proofs is not enabled", log)
+    import named_cases
+    _stage("publish approved named cases and approved private-store items", lambda: {"cases": named_cases.export(named_cases.open_db(d), d), "items": holdings.export(holdings.open_db(d), d)}, log)
     import civiclens_site
     import social
     _stage("daily digest cards (only when due)", lambda: social.prepare(d), log)

@@ -33,6 +33,20 @@ class Base(TA.Base):
 
 
 class Status(Base):
+    def test_clipped_quotes_cannot_turn_units_into_votes(self):
+        db = RT.open_db(self.d)
+        text = "Ward A: APC won 12 polling units while LP won 3."
+        for quote, party, value in (("APC won 12","APC",12),("LP won 3","LP",3)):
+            with self.assertRaisesRegex(ValueError,"surrounding words"):
+                RT.add_report(db,self.d,self.spec(text,"https://example.org/results",quote=quote,totals={"votes for "+party:value}),"test")
+
+    def test_historical_misread_is_not_an_active_total(self):
+        db = RT.open_db(self.d)
+        db.execute("INSERT INTO rt_reports(election,level,state,lga,ward,quote,totals) VALUES('pres2027','ward','Benue','Gboko','Ward A',?,?)",
+                   ("APC and LP got 450 and 300 votes respectively",json.dumps({"votes for LP":450})))
+        self.assertEqual(RT.as_aggs(db),[])
+        self.assertEqual(RT.area_rows(db,"pres2027","ward","Benue","Gboko","Ward A"),[])
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM rt_reports").fetchone()[0],1)
     def test_a_report_needs_the_words_in_a_stored_copy_and_the_figures_in_the_words(self):
         db = RT.open_db(self.d)
         self.assertEqual(RT.add_report(db, self.d, self.spec(PAGE, "https://www.punchng.com/a"), "me"), 1)
@@ -63,6 +77,23 @@ class Status(Base):
         RT.add_report(db, self.d, self.spec(other, "https://www.thesun.ng/z", totals={"votes for APC": 380, "valid": 1900}, source_kind="party"), "me")
         self.assertEqual(RT.status(db, "pres2027", "ward", "Benue", "Gboko", "Ward A")["status"], "conflicting")
         self.assertEqual(len(RT.conflicts(db, "pres2027")), 1)
+
+    def test_a_figure_is_refused_when_the_words_give_it_to_someone_else(self):
+        db = RT.open_db(self.d)
+        q = "Ward A, Gboko: APC 450 votes, LP 300 votes, valid votes 900, the returning officer announced."
+        ok = self.spec(q, "https://x.com/b", totals={"votes for APC": 450, "votes for LP": 300, "valid": 900})
+        RT.add_report(db, self.d, ok, "me")
+        for wrong in ({"votes for APC": 300, "votes for LP": 450}, {"votes for APC": 900}, {"valid": 450}):
+            with self.assertRaises(Exception): RT.add_report(db, self.d, dict(ok, totals=wrong), "me")
+
+    def test_a_site_correcting_itself_is_an_earlier_version_not_a_conflict(self):
+        db = RT.open_db(self.d)
+        RT.add_report(db, self.d, self.spec(PAGE, "https://www.punchng.com/live"), "me")
+        new = "Ward A, Gboko: the APC scored 460 votes and total valid votes were 2010, the corrected sheet shows."
+        RT.add_report(db, self.d, self.spec(new, "https://www.punchng.com/live", totals={"votes for APC": 460, "valid": 2010}), "me")
+        s = RT.status(db, "pres2027", "ward", "Benue", "Gboko", "Ward A")
+        self.assertEqual((s["status"], s["sets"][0]["totals"]["valid"], len(s["earlier"])), ("reported", 2010, 1))
+        self.assertEqual(RT.conflicts(db, "pres2027"), [])
 
     def test_an_official_copy_marks_the_area_official(self):
         db = RT.open_db(self.d)

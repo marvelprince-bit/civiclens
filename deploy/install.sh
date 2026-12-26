@@ -2,7 +2,7 @@
 # CivicLens server install. Ubuntu 22.04 or 24.04, run as root:
 #   curl -fsSL https://raw.githubusercontent.com/OWNER/civiclens/main/deploy/install.sh | sudo bash -s -- [DOMAIN] [REPO_URL]
 # DOMAIN: your domain pointed at this server (A record). Without one, <server-ip>.sslip.io is used.
-# Safe to run again: it never overwrites keys, evidence or settings that already exist.
+# Keeps keys and evidence. Release-managed AI providers replace old settings.
 set -euo pipefail
 
 DOMAIN="${1:-}"
@@ -20,7 +20,7 @@ case "$ID" in ubuntu|debian) ;; *) echo "Ubuntu or Debian only."; exit 1;; esac
 echo "== packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-apt-get install -y -q python3 python3-venv python3-pip git curl ufw ca-certificates debian-keyring debian-archive-keyring apt-transport-https gnupg openssl poppler-utils tesseract-ocr
+apt-get install -y -q python3 python3-venv python3-pip git curl ufw ca-certificates debian-keyring debian-archive-keyring apt-transport-https gnupg openssl poppler-utils
 if ! command -v caddy >/dev/null; then
   if ! apt-get install -y -q caddy 2>/dev/null; then
     curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --batch --yes --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
@@ -40,7 +40,7 @@ if [ -d "$APP/src/.git" ]; then git -C "$APP/src" fetch -q origin "$BRANCH" && g
 else git clone -q --branch "$BRANCH" "$REPO" "$APP/src"; fi
 [ -d "$APP/venv" ] || python3 -m venv "$APP/venv"
 "$APP/venv/bin/pip" install -q --upgrade pip
-"$APP/venv/bin/pip" install -q cryptography pillow numpy
+"$APP/venv/bin/pip" install -q cryptography "pillow>=11.3" pillow-heif numpy playwright
 
 echo "== domain"
 if [ -z "$DOMAIN" ]; then
@@ -199,7 +199,7 @@ fi
 
 echo "== checks before start"
 echo "selfcheck: $(sudo -u civiclens "$APP/venv/bin/python" "$APP/src/investigator.py" selfcheck | grep -c MISSING) files missing"
-( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_agents test_rla test_tabulate test_forensics test_record test_sheets test_refset test_investigate test_home test_election_data test_readqueue 2>&1 | tail -1 )
+( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_read_recovery test_agents test_rla test_tabulate test_forensics test_record test_sheets test_refset test_investigate test_home test_election_data test_livefeed test_figbind test_reported_totals test_twin test_irev test_irev_auto test_earlywarning test_named test_named_cases test_rigger test_partners test_listener 2>&1 | tail -1 )
 
 systemctl daemon-reload
 systemctl enable --now civiclens-capture civiclens-autoread civiclens-agents civiclens-backup.timer

@@ -164,10 +164,12 @@ def corrections(db):
 
 
 def _reads(db, election, include_quarantined, sheets):
+    import read_recovery as RR
+    cfg = RR.config(db)
     q = quarantined(db)
     cor = corrections(db)
     sql = ("SELECT r.id, r.submission_id, r.file_sha256, r.election, r.pu_code, r.record, r.checks, r.published, COALESCE(m.form_type,'EC8A') AS form_type, "
-           "COALESCE(m.capacity,'citizen') AS capacity, m.party, c.how_seen FROM ai_form_reads r LEFT JOIN capture_meta m ON m.submission_id=r.submission_id "
+           "COALESCE(m.capacity,'citizen') AS capacity, m.party, c.how_seen FROM ai_form_reads_latest r LEFT JOIN capture_meta m ON m.submission_id=r.submission_id "
            "LEFT JOIN captures c ON c.submission_id=r.submission_id WHERE r.status='read'")
     args = ()
     if election:
@@ -177,6 +179,8 @@ def _reads(db, election, include_quarantined, sheets):
         if (r["form_type"] != "EC8A") != sheets:
             continue
         if r["submission_id"] in q and not include_quarantined:
+            continue
+        if not RR.valid(r["record"], cfg):
             continue
         rec = json.loads(r["record"])
         chk = json.loads(r["checks"] or "[]")
@@ -207,14 +211,12 @@ def sheet_readings(db, election=None, include_quarantined=False):
 def image_of(d, sha):
     """(bytes, mime) of a kept photo or form copy; PDFs as their first page."""
     od = os.path.join(d, "archive", "objects")
-    for ext, mime in ((".jpg", "image/jpeg"), (".jpeg", "image/jpeg"), (".png", "image/png"), (".webp", "image/webp"), (".pdf", None)):
+    import formvision
+    for ext in formvision.EXTS + (".bin",):
         p = os.path.join(od, sha + ext)
         if os.path.exists(p):
             data = open(p, "rb").read()
-            if mime is None:
-                import ai_reader as AI
-                return AI.pdf_first_page_png(data), "image/png"
-            return data, mime
+            return formvision.prepare(data)
     return None, None
 
 
@@ -229,7 +231,6 @@ def _confirm_read(d, db, env, prov, sha, rows, parties):
             raise ValueError("the image is not available")
         task = AR.task_for(parties)
         task = dict(task, rows=sorted(set(task["rows"]) | set(miss)))
-        prov.data_dir = d
         vals, _, _ = AI.read_cells(prov, img, mime, task, keys=[r + "|FIGURE" for r in miss])
         for r in miss:
             have[r] = vals.get(r + "|FIGURE")
@@ -237,7 +238,7 @@ def _confirm_read(d, db, env, prov, sha, rows, parties):
     return have
 
 
-def confirm(d, db, env, sha, cells, exclude=()):
+def confirm(d, db, env, sha, cells, exclude=(), partial=None):
     """No AI reading becomes a finding unconfirmed (after Testigo Digital's rule). A model that was not one of the two readers re-reads, blind, every cell the
     finding relies on. A cell is confirmed if that model reads the same value; if it does not (a different digit, or unclear), two further models are asked
     and both must read the same value. Values with an unclear digit need a consistent reading. Returns (ok, explanation); readings are cached write-once."""
@@ -274,6 +275,11 @@ def confirm(d, db, env, sha, cells, exclude=()):
             except Exception:
                 more.append(None)
         if len(more) == 2 and all(agrees(x, want) for x in more):
+            continue
+        if (partial is not None and isinstance(want, int) and isinstance(got, str)
+                and "?" in got and any(c.isdigit() for c in got) and len(got) == len(str(want))
+                and not XC.apart(got, want) and more and all(x == want for x in more)):
+            partial[r] = got
             continue
         bad.append("%s reads %s to %s%s, against %s" % (r, fmt(got), chain[0].model, (" and %s to the next two" % " / ".join(fmt(x) for x in more)) if more else "", fmt(want)))
     return (not bad), ("; ".join(bad) if bad else "confirmed by models other than the readers")
@@ -414,7 +420,7 @@ def status(d):
             x = db.execute("SELECT * FROM agent_runs WHERE id=?", (r[1],)).fetchone()
             last[r[0]] = {"finished": x["finished"], "status": x["status"], "summary": json.loads(x["summary"]) if x["summary"] else None, "error": (x["error"] or "").split("\n")[0] or None}
         caps = db.execute("SELECT COUNT(*) FROM captures").fetchone()[0]
-        reads = db.execute("SELECT COUNT(*) FROM ai_form_reads").fetchone()[0]
+        reads = db.execute("SELECT COUNT(*) FROM ai_form_reads_latest WHERE status='read'").fetchone()[0]
         pub = {r[0]: r[1] for r in db.execute("SELECT agent, COUNT(*) FROM agent_published GROUP BY agent")}
         held = db.execute("SELECT COUNT(*) FROM agent_held").fetchone()[0]
         q = db.execute("SELECT COUNT(DISTINCT submission_id) FROM agent_quarantine").fetchone()[0]

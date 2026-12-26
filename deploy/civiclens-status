@@ -3,7 +3,7 @@
 DATA=/var/lib/civiclens; APP=/opt/civiclens
 echo "Address:   https://$(cat /etc/civiclens/domain 2>/dev/null)"
 echo "Version:   $(git -C $APP/src log -1 --format='%h %s (%cr)')"
-echo "Service:   capture $(systemctl is-active civiclens-capture), AI reader $(systemctl is-active civiclens-autoread), agents $(systemctl is-active civiclens-agents), investigator $(systemctl is-active civiclens-runner), Caddy $(systemctl is-active caddy)"
+echo "Service:   capture $(systemctl is-active civiclens-capture), AI reader $(systemctl is-active civiclens-autoread), agents $(systemctl is-active civiclens-agents), investigator $(systemctl is-active civiclens-runner), INEC collector $(systemctl is-active civiclens-inec), Caddy $(systemctl is-active caddy)"
 echo "Health:    $(curl -fsS http://127.0.0.1:8090/healthz 2>/dev/null || echo DOWN)"
 sudo -u civiclens "$APP/venv/bin/python" - <<PY
 import sys, os; sys.path.insert(0, "$APP/src")
@@ -32,6 +32,16 @@ try:
     print("Investig.: %d documents collected, %d analysed, %d statements, %d cases %s, %d published" % (a["documents_collected"], a["documents_analysed"], a["statements_extracted"], a["cases"], a["cases_by_status"], a["published"]))
 except Exception:
     print("Investig.: no investigation pass yet")
+try:
+    c = json.load(open(os.path.join(d, "public", "inec_collection.json"))); l = c.get("last_pass") or {}
+    print("INEC:      last pass %s; %s" % (l.get("finished", "-"), l.get("refused") or l.get("error") or "%d errors" % len(l.get("errors") or [])))
+    for e in c["elections"]:
+        print("   %s (%s): %d wards, %d opened, %d waiting, %d failing; INEC counts %d uploads" % (e["election"], e["name"], e["wards"], e["wards_opened"], e["wards_waiting"], e["wards_failing"], e["uploads_by_inecs_count"]))
+except Exception:
+    print("INEC:      no collection pass yet")
 PY
 echo "Disk:      $(df -h $DATA | awk 'NR==2{print $4" free of "$2}')"
+if [ -d "$DATA/archive/objects" ]; then
+  echo "Archive:   $(df -h "$DATA/archive/objects" | awk 'NR==2{print $4" free of "$2}')"
+fi
 echo "Backup:    $(ls -1t /var/backups/civiclens 2>/dev/null | head -1 || echo none yet)"

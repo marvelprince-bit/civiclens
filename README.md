@@ -39,7 +39,7 @@ Without BVAS data, at a 2% planting rate: added votes 100% recall, consistent st
 - Anything outside the forms supplied.
 
 ## Before publishing any finding
-Pre-register the analysis plan, publish code and hashes, send flagged items to INEC and observers for reply, get legal review, and describe flags as anomalies with the alternative explanations in `review_queue`.
+Pre-register the analysis plan, publish code and hashes, send flagged items to INEC and observers for reply, and describe flags as anomalies with the alternative explanations in `review_queue`.
 
 ## Register audit (pre-election)
 `register_audit.py` checks LGA-level register aggregates: roll-forward identity (R1), registered above projected adult population (R2), growth outliers within state (R3, spread estimated nationally), coverage outliers (R4), and an optional mortality benchmark that requires you to state the death rate and years. Synthetic calibration: about 0.25% of clean LGAs flagged (mostly R2 by construction of the simulation); all 333 LGAs planted with 25 extra points of growth were flagged. Smaller planted growth would be harder to catch; this was not tested. Needs LGA aggregates from INEC's register display or a document request. `python register_audit.py audit register.csv --years 3.5 --adult-death-rate 0.008`. 23 tests in total across both modules.
@@ -171,15 +171,15 @@ Do not list social media sites, sites behind a login or paywall, or any site who
 
 ## Result forms listed by INEC's results portal (irev.py)
 
-INEC's results portal lists, for each polling unit, the form that was uploaded and when. This tool records that listing without logging in to anything and without calling the service behind the page.
+INEC's results portal lists, for each polling unit, the form that was uploaded and when.
 
-1. Open a ward page on INEC's results portal in your own browser.
-2. Open the browser's developer tools, choose Network, then Fetch/XHR, and refresh the page.
-3. Right-click the request whose name starts with `pus?ward=`, choose Copy, then Copy response, and paste it into a text file.
-4. Save one file per ward in a folder, for example `saved`.
-5. Run `py irev.py ingest $HOME\civiclens saved --election ekiti-governorship-2026`.
-6. Run `py irev.py archive $HOME\civiclens --election ekiti-governorship-2026 --limit 200 --delay 2` to keep a fingerprinted copy of each form from the links in the files.
-7. Run `py irev.py scan $HOME\civiclens --election ekiti-governorship-2026` and rebuild the site.
+**This is collected automatically.** `irev_auto.py` (service `civiclens-inec`) opens INEC's public result pages in an ordinary browser from election day, keeps the answer each page itself receives, files every ward's list, and fetches and fingerprints the forms. It opens a ward again when INEC's upload count for it changes, and works slowly through the rest to notice replaced forms. It does not log in, and does not read, store or reuse the portal's keys. If the portal refuses access it stops for an hour and says so in `sudo civiclens-status`.
+
+- See what would be collected: `python irev_auto.py find DIR`
+- One pass now: `python irev_auto.py once DIR`
+- Rehearse on a past or mock election: add it under `results.auto.rehearse` with an election id of its own. Mock elections are never filed as real ones.
+
+**By hand, only if the collector is refused or down:** open a ward page on the portal, open developer tools, Network, Fetch/XHR, refresh, right-click the request starting `pus?ward=`, Copy response, save one file per ward in a folder, then run `py irev.py ingest DIR FOLDER --election pres2027` and `py irev.py archive DIR --election pres2027`.
 
 The saved file is kept unchanged with its fingerprint. The request headers are never needed and must not be shared. Only form links on hosts in `results.form_hosts` are kept. The host `inc-s3-cache.incportals.com` is linked from INEC's own portal; its ownership is not independently verified.
 
@@ -196,7 +196,7 @@ A page where anyone can send photos, videos or PDF files about a published resul
 
 Files are kept exactly as received, write-once, and never served by any address. The receipt code is shown once and only its hash is stored. No network address, account or cookie is stored. At receipt only the combined fingerprint and the time enter the public history. Publishing shows the unit, category, times, fingerprints and the short description, labelled submitted and not verified; the files stay private. The level is Preliminary unless INEC's own listing shows the same thing (the same form on two units). Submissions are counted, not trusted, because anonymous senders cannot prove they are separate.
 
-Not done: nothing analyses the pictures, so a fake or edited picture is not detected; a fingerprint shows a file did not change after receipt, not that it is genuine. Set `intake.public_url` in `sources.json` when the page is public so the site links to it. Limits are in the `intake` section (files, MB, submissions per connection per day). Before opening it to the public: put it behind HTTPS, test the limits under load, and have a lawyer read the page wording and the handling of personal photos. If a file shows a child in an illegal way, do not open it again, do not publish it, and report it to the authorities.
+Not done: nothing analyses the pictures, so a fake or edited picture is not detected; a fingerprint shows a file did not change after receipt, not that it is genuine. Set `intake.public_url` in `sources.json` when the page is public so the site links to it. Limits are in the `intake` section (files, MB, submissions per connection per day). Before opening it to the public: put it behind HTTPS, test the limits under load, and verify that private photos stay private. If a file shows a child in an illegal way, do not open it again, do not publish it, and report it to the authorities.
 
 
 ## Triage of pages from other sources (triage.py)
@@ -297,7 +297,7 @@ Everything that was vetted is already public. When a tribunal, court or anyone e
 - Every entry needs the report it came from, the outlet and date, a short statement in your own words of what the report says, and the outcome on record (reported only, investigated, charged, court finding, cleared, retracted, disputed). Anything past "reported only" needs the document that shows it. The page says CivicLens does not say anyone did what a report says.
 - Shown publicly: people acting in a public capacity (office holders, candidates, election officials, party officials). Anyone else is shown after a person has marked the entry reviewed, or when a charge or court finding is documented. Everything else is kept privately and counted. Nothing is deleted; a retraction or clearing is a new version beside the old one, and a named person's response is added to the entry.
 - `py named.py load WORKSPACE file.csv`; `py named.py extract WORKSPACE` has an AI provider read saved documents and list names. Only names that appear word for word in the document are kept, and they stay private as candidates until `py named.py promote WORKSPACE ID --category election_official --outlet NAME --date DATE` creates the entry.
-- Legal risk: Nigerian defamation and cybercrime law has been used against publishers. A Nigerian media or digital-rights lawyer should read this page's wording and decide whether the "shown" rules suit you before it goes live.
+- Check attribution, evidence and replies before publishing a named allegation.
 
 **Released photos and videos (media.py).** A reviewed photo or video from a submission can go live as the file itself.
 - `py media.py release WORKSPACE ID --file 0 --viewed --no-marked-ballot [--blur X,Y,W,H] [--note TEXT]`. The public copy has all hidden file data (location, device, time) removed. Photos can have regions blurred. The original stays unchanged in the private archive and its fingerprint is shown beside the public copy. The page says a fingerprint does not show a file is genuine.
@@ -318,7 +318,7 @@ Everything that was vetted is already public. When a tribunal, court or anyone e
 **Public contracts (ocds.py).** Procurement records in the Open Contracting Data Standard, which Nigeria's federal portal (NOCOPO, Bureau of Public Procurement) and many state portals publish as JSON; the Open Contracting Partnership registry (data.open-contracting.org) lists them. Check each licence before republishing.
 - `py ocds.py load WORKSPACE files-or-folder` imports saved release or record packages; `scan` imports any saved `.json` in the archive that is OCDS (the crawler keeps those, and the runner does this each cycle); `check` runs the checks; `show` lists flags.
 - Every release is kept unchanged with its fingerprint; a later release is a new version. Checks use only the record and its earlier versions: P1 contract differs from award; P2 value rose between versions (default 25 percent); P3 single tenderer; P4 payments exceed the contract; P5 dates out of order; P6 duplicate buyer, supplier, title and value; P7 value far above peers (a lead only); P8 no payment record published after a wait (default 180 days).
-- `"procurement": {"buyers": ["Independent National Electoral Commission"], "increase_percent": 25}` limits checks to listed buyers; everything is still imported and kept. Flags stay forever even when a later release fixes the record. The page `procurement.html` says no line means anyone did anything wrong. Names are as the record gives them; nothing links a person or company to anything outside the record. A Nigerian lawyer should read the wording.
+- `"procurement": {"buyers": ["Independent National Electoral Commission"], "increase_percent": 25}` limits checks to listed buyers; everything is still imported and kept. Flags stay forever even when a later release fixes the record. The page `procurement.html` says no line means anyone did anything wrong. Names are as the record gives them; nothing links a person or company to anything outside the record.
 - Not done: linking company ownership, comparing contracts with approved budgets, benchmarking unit prices, or checking that goods were delivered. Those need budget documents and delivery evidence that are not yet in the system.
 
 **Polling unit lists (unitdir.py).** Keeps every polling unit list as received (write-once, SHA-256) and compares lists. `py unitdir.py load WORKSPACE file.csv --label "..." --taken 2026-11-09`, then `diff OLD_SHA NEW_SHA`, `ref WORKSPACE table.csv --label "INEC 2021 table"` (columns state,count) to compare state totals with a published table, `show`. Columns: unit, ward, LGA, state, and optionally a code. Without codes on both lists, units cannot be matched one by one (unit wording differs between lists), so unit counts per LGA are compared and a renamed LGA shows as one removed and one added; with codes on both lists, units are matched by code and edits show as "changed". The page `unitdir.html` and `public/results/unit_directory_counts.csv` give counts only and say a difference does not show when or why a unit changed. A list copied by a third party should be checked against the publisher's fingerprint.

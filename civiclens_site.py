@@ -519,8 +519,8 @@ def irev_page(d, base, title):
     except Exception:
         data = {}
     if not data:
-        body = ("<h1>Result forms listed by INEC's portal</h1><div class=box>No form listing has been recorded yet. When a person saves a ward's polling unit list from INEC's results portal "
-                "and it is loaded here, every unit, form link and upload time appears on this page.</div>")
+        body = ("<h1>Result forms listed by INEC's portal</h1><div class=box>No form listing has been recorded yet. The collector opens INEC's public result pages from election day; as each ward's "
+                "polling unit list arrives, every unit, form link and upload time appears on this page.</div>")
         return {"irev.html": wrap("IReV forms", "Result forms INEC's portal lists for each polling unit.", body, "", base, "irev.html", title)}
     out = ""
     for el in sorted(data):
@@ -555,7 +555,7 @@ def irev_page(d, base, title):
                 "<h3>Units listed (first %d)</h3><div class=w><table><tr><th>Code</th><th>Name</th><th>Ward</th><th>Uploaded</th><th>Form</th><th>Fingerprint</th></tr>%s</table></div></article>") % (
             E(el), money(len(units)), money(n_form), money(n_kept), rng, E(R_slug(el)), E(R_slug(el)),
             group(c["same_link"], "same link"), group(c["same_doc"], "same document"), group(c["same_file"], "same file"), pat, sn, min(400, len(units)), rows)
-    body = ("<h1>Result forms listed by INEC's portal</h1><div class=box>These are the polling units, form links and upload times that INEC's results portal listed, as saved by a person and kept "
+    body = ("<h1>Result forms listed by INEC's portal</h1><div class=box>These are the polling units, form links and upload times that INEC's results portal listed, kept "
             "unchanged with a fingerprint. No figures are read here. The same checks run on every unit in every ward. Nothing here is a result, a call or a claim about anyone. "
             "Open the form and look.</div>" + out)
     return {"irev.html": wrap("IReV forms", "Result forms INEC's portal lists for each polling unit.", body, "", base, "irev.html", title)}
@@ -1303,7 +1303,7 @@ def build(d, out=None, today=None):
         pass
     try:
         import named as NM
-        pages.update(NM.page(d, base, title, wrap, E))
+        pages.update(NM.page(d, base, title, wrap, E, extra=named_body(pub)))      # approved cases and names in published reports share one page
     except ImportError:
         pass
     try:

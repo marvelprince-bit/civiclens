@@ -12,7 +12,14 @@ echo; echo "== Reading the forms (a few minutes, please wait)"
 START=$(date +%s)
 AC run "$FOLDER" --workers 1 >/tmp/civiclens-formcheck.log 2>&1
 [ -f "$DATA/ai_autocheck.json" ] && [ "$(stat -c %Y "$DATA/ai_autocheck.json")" -ge "$START" ] || { echo "The check did not finish:"; tail -15 /tmp/civiclens-formcheck.log; exit 1; }
-runuser -u civiclens -- env PYTHONPATH="$APP/src" "$APP/venv/bin/python" -c "
-import spend
-for n, m, t, c in spend.used('$DATA'): print('Used today: %s (%s) %s tokens in %d calls' % (n, m, format(t, ','), c))"
 python3 "$APP/src/deploy/formcheck_report.py" "$DATA/ai_autocheck.json"
+if [ "$?" -ne 0 ]; then exit 1; fi
+runuser -u civiclens -- env PYTHONPATH="$APP/src" "$APP/venv/bin/python" -c '
+import ai_reader, autocheck, sys
+sample = autocheck.status(sys.argv[1])
+gate = ai_reader.gate_status(sys.argv[1])
+print("Automatic sample check:", "PASS" if sample.get("passed") else "NOT PASSED")
+print("Publication accuracy gate:", "PASS" if gate.get("passed") else "NOT PASSED")
+print(gate.get("reason") or gate.get("basis") or "See the benchmark report.")
+print("Reader agreement alone is not proof of accuracy.")
+' "$DATA"

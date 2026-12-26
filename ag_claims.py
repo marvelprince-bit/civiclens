@@ -25,7 +25,6 @@ import autoread as AR
 import capture as CP
 import intake as IN
 import investigator as inv
-import readqueue as RQ
 from evidence_workflow import require
 from transcribe import merge
 
@@ -139,7 +138,7 @@ def _recheck_published(db, d, sid, parties):
         if not holds:
             out += A.publish(db, d, "challenges", "withdraw-key:" + k, "finding_withdrawn",
                              "A finding published earlier no longer holds after a public challenge and a re-read, and is withdrawn: \"%s\" %s." % (text[:240] + ("..." if len(text) > 240 else ""), A.NOT_CAUSE.capitalize()))
-    for r in db.execute("SELECT id, submission_id, file_sha256, pu_code, election, checks FROM ai_form_reads WHERE submission_id=? AND published=1", (sid,)).fetchall():
+    for r in db.execute("SELECT id, submission_id, file_sha256, pu_code, election, checks FROM ai_form_reads_latest WHERE submission_id=? AND published=1", (sid,)).fetchall():
         now = [x for x in A.readings(db, include_quarantined=True) if x["read_id"] == r[0]]
         if not now:
             continue
@@ -229,15 +228,16 @@ def _fetch(d, url):
 
 
 def claims(d, db, env):
+    import read_recovery as RR
     db.executescript(XC.FP_SCHEMA)
     gate = A.gate_ok(d)
     acfg = A.config(d).get("ai_reader") or {}
     to_ai = bool(A.acfg(d, "claims").get("send_to_ai")) and bool(acfg.get("readers"))
     parties = _parties(d)
     n = {"checked": 0, "published": 0}
-    queue = RQ.state(db, "claim")
+    cooling = {sid for sid,sha in RR.blocked(db, "claim")}
     for c in db.execute("SELECT * FROM agent_claims WHERE id NOT IN (SELECT claim_id FROM agent_claim_results) ORDER BY id").fetchall():
-        if not RQ.due(queue.get(str(c["id"]))):
+        if c["id"] in cooling:
             continue
         detail, data, ext = {}, None, c["ext"]
         if c["file_sha256"]:
@@ -282,7 +282,10 @@ def claims(d, db, env):
         inec = XC.latest_inec(db).get((c["election"], c["pu_code"]))
         if verdict is None and to_ai and ext in MIME:
             try:
-                rec = AI.run(data, MIME[ext], AR.task_for(parties), dict(acfg, _data=d, backups=[]), env, table_checks=False)     # only the certified pair may check a claim
+                rec = AI.run(data, MIME[ext], AR.task_for(parties), acfg, env, table_checks=False)
+                if not AI.primary_record(rec, acfg):
+                    RR.failed(db, "claim", c["id"], sha, "unapproved reader", rec)
+                    continue
                 vals = {k: v.get("FIGURE") for k, v in rec["values"].items()}
                 detail["reading"] = vals; detail["models"] = AR.models_of(rec)
                 ai_based = True
@@ -310,12 +313,9 @@ def claims(d, db, env):
                 else:
                     verdict = "figures_match"
                     lines.append("its figures are consistent with " + " and with ".join(w for w, _, _ in cmp_))
-            except AI.ReaderUnavailable as e:
-                RQ.log(db, "claim", str(c["id"]), "unavailable", e)
-                n["waiting"] = n.get("waiting", 0) + 1
-                continue                                                       # the claim stays open and is tried again
             except Exception as e:
-                detail["error"] = str(e)[:300]
+                RR.failed(db, "claim", c["id"], sha, type(e).__name__)
+                continue
         if verdict is None:
             verdict = "nothing_to_compare"
             lines.append("no witness photo of that unit is the same picture, and its figures were not read" + ("" if to_ai else " (reading submitted images with AI is switched off)"))

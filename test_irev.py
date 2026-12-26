@@ -233,6 +233,8 @@ class Archive(Base):
             json.dump(conf, fh)
         self.put(self.f, ward_file(host="http://127.0.0.1:%d" % port))
         I.ingest(self.d, [self.f], "e")
+        paused = I.archive(self.d, "e", delay=0, reserve=10**24)
+        self.assertEqual((paused["paused_low_disk"], paused["recorded"]), (1, 0))
         s = I.archive(self.d, "e", delay=0)
         self.assertEqual((s["recorded"], s["failed"]), (10, 0))
         again = I.archive(self.d, "e", delay=0)

@@ -28,7 +28,7 @@ def _safe(s):
 
 def reasons_by_submission(db):
     why = {}
-    for r in db.execute("SELECT submission_id, checks FROM ai_form_reads WHERE published=1"):
+    for r in db.execute("SELECT submission_id, checks FROM ai_form_reads_latest WHERE published=1"):
         for c in json.loads(r[1] or "[]"):
             if c["status"] == "fails":
                 why.setdefault(r[0], set()).add("check fails: " + c["check"])

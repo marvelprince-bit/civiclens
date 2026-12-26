@@ -64,41 +64,54 @@ def witness_units(db, election):
 
 
 def build_nodes(areas, forms, witness):
-    """areas: pu_code -> (state, lga, ward, registered). Returns {('ward',st,lga,ward): node, ('lga',st,lga): node, ('state',st): node, ('national',): node}."""
-    nodes = {}
+    """areas: pu_code -> (state, lga, ward, registered). Returns {('ward',st,lga,ward): node, ('lga',st,lga): node, ('state',st): node, ('national',): node}.
 
-    def node(key):
-        return nodes.setdefault(key, {"key": key, "units": [], })
+    A form is counted as read only for the figures that were actually read on it. A unit whose valid votes could not be read leaves the area partial and widens the upper limit by that unit's
+    registered voters; a party's sum is exact only when that party was read on every form in the area."""
+    units_of = {}
     for pu, (st, lg, wd, reg) in areas.items():
         s, l, w = COL._norm(st), COL._norm(lg), COL._norm(wd)
         for key in (("national",), ("state", s), ("lga", s, l), ("ward", s, l, w)):
-            node(key)["units"].append(pu)
+            units_of.setdefault(key, []).append(pu)
     out = {}
-    for key, n in nodes.items():
-        units = n["units"]
+    for key, units in units_of.items():
         have = [u for u in units if u in forms]
         wit_only = [u for u in units if u not in forms and u in witness]
-        sums = {m: 0 for m in PARTY_ROWS}
-        party = {}
-        for u in have:
-            f = forms[u]
-            for m in PARTY_ROWS:
-                sums[m] += int(f[m] or 0)
-            for p, v in f["parties"].items():
-                party[p.upper()] = party.get(p.upper(), 0) + int(v or 0)
         missing = [u for u in units if u not in forms]
+        unread = [u for u in have if forms[u]["valid"] is None]
+        sums = {m: sum(int(forms[u][m] or 0) for u in have) for m in PARTY_ROWS}
+        party, read_on, reg_read, reg_unknown = {}, {}, {}, {}
+        for u in have:
+            for p, v in forms[u]["parties"].items():
+                if v is None:
+                    continue
+                p = p.upper()
+                party[p] = party.get(p, 0) + int(v)
+                read_on[p] = read_on.get(p, 0) + 1
+                reg_read[p] = reg_read.get(p, 0) + int(areas[u][3] or 0)
+                reg_unknown[p] = reg_unknown.get(p, 0) + (areas[u][3] is None)
+        gap = missing + unread
+        gap_reg = sum(int(areas[u][3] or 0) for u in gap)
+        gap_known = all(areas[u][3] is not None for u in gap)
         missing_reg = sum(int(areas[u][3] or 0) for u in missing)
-        known_missing_reg = all(areas[u][3] is not None for u in missing)
-        cov = len(have) / float(len(units)) if units else 0.0
-        label = "no forms" if not have else ("complete" if not missing else "partial")
+        missing_known = all(areas[u][3] is not None for u in missing)
+        all_reg = sum(int(areas[u][3] or 0) for u in units)
+        none_reg = sum(1 for u in units if areas[u][3] is None)
+        label = "no forms" if not have else ("complete" if not gap else "partial")
+        full = {p: v for p, v in party.items() if read_on[p] == len(units)}
+        part = sorted(p for p in party if p not in full)
+        # a party's most: what was read, plus every registered voter of each unit where that party was not read (unknown if any such unit has no registered figure)
+        upper = {p: (v + all_reg - reg_read[p] if none_reg == reg_unknown[p] else None) for p, v in party.items()}
         node = {"level": key[0], "area": " / ".join(key[1:]) or "Nigeria", "units_in_list": len(units), "units_with_inec_form": len(have), "units_with_witness_photo_only": len(wit_only),
-                "units_with_nothing": len(missing) - len(wit_only), "coverage": round(cov, 4), "uncertainty": label, "sums_of_forms": sums, "party_sums_of_forms": party,
-                "registered_in_missing_units": missing_reg if known_missing_reg else None, "units_needing_review": sum(1 for u in have if forms[u]["status"] not in ("ok", None, ""))}
+                "units_with_nothing": len(missing) - len(wit_only), "units_with_unread_valid_votes": len(unread), "coverage": round(len(have) / float(len(units)), 4), "uncertainty": label,
+                "sums_of_forms": sums, "party_sums_of_forms": party, "parties_not_read_on_every_form": part,
+                "registered_in_missing_units": missing_reg if missing_known else None, "units_needing_review": sum(1 for u in have if forms[u]["status"] not in ("ok", None, ""))}
         if label == "complete":
-            node["prediction"] = {"kind": "exact", "valid": sums["valid"], "parties": party}
+            node["prediction"] = {"kind": "exact", "valid": sums["valid"], "parties": full}
+            if part:
+                node["prediction"].update({"parties_lower": {p: party[p] for p in part}, "parties_upper": {p: upper[p] for p in part}})
         elif have:
-            node["prediction"] = {"kind": "range", "valid_lower": sums["valid"], "valid_upper": sums["valid"] + missing_reg if known_missing_reg else None,
-                                  "parties_lower": party, "parties_upper": {p: v + missing_reg for p, v in party.items()} if known_missing_reg else None}
+            node["prediction"] = {"kind": "range", "valid_lower": sums["valid"], "valid_upper": sums["valid"] + gap_reg if gap_known else None, "parties_lower": party, "parties_upper": upper}
         out[key] = node
     return out
 
@@ -106,6 +119,7 @@ def build_nodes(areas, forms, witness):
 def compare_announced(db, election, nodes):
     """Attach the reported totals for each area and say how they sit against the prediction. Neutral wording: a range miss is a lead, not a conclusion."""
     flags = 0
+    index = RT.by_area(db, election)
     for key, n in nodes.items():
         level = key[0]
         st = lg = wd = ""
@@ -115,7 +129,7 @@ def compare_announced(db, election, nodes):
             lg = key[2]
         if level == "ward":
             wd = key[3]
-        s = RT.status(db, election, level, st, lg, wd)
+        s = RT.status(db, election, level, st, lg, wd, index)
         n["announced"] = {"status": s["status"], "origins": s["origins"], "figure_sets": [{"totals": x["totals"], "sources": sorted({r["url"] for r in x["rows"]})} for x in s["sets"]]}
         n["announced_vs_prediction"] = "nothing announced or reported"
         pred = n.get("prediction")

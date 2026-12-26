@@ -138,7 +138,7 @@ def staging_dir(d):
 def _find(d, sha):
     for base in (staging_dir(d), os.path.join(d, "archive", "objects")):
         if os.path.isdir(base):
-            for ext in (".jpg", ".png", ".webp", ".heic", ".mp4", ".mov", ".webm"):
+            for ext in (".jpg", ".png", ".webp", ".heic", ".avif", ".tif", ".gif", ".bmp", ".mp4", ".mov", ".webm"):
                 p = os.path.join(base, sha + ext)
                 if os.path.exists(p):
                     return p, ext
@@ -220,6 +220,7 @@ def server_quality(path, kind):
     if kind != "image":
         return {"checked": False}
     try:
+        import formvision
         from PIL import Image
         with Image.open(path) as im:
             w, h = im.size

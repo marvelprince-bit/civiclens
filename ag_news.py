@@ -17,6 +17,7 @@ import re
 import urllib.parse
 
 import agents as A
+import figbind as FB
 import investigator as inv
 import providers as PV
 import triage
@@ -87,7 +88,9 @@ def extract(providers, text):
         lists.append({_key(c): c for c in (clean(x) for x in (j.get("figures") or []) if isinstance(x, dict)) if c})
         models.append(p.model)
     both = [lists[0][k] for k in lists[0] if k in lists[1]]
-    return [f for f in both if printed(f["value"], text)], models
+    linked = FB.bind(text[:30000], {f["party"] for f in both if f["party"]})
+    return [f for f in both if printed(f["value"], text[:30000]) and
+            (f["metric"] != "party_votes" or f["value"] in linked.get(f["party"],set()))], models
 
 
 def _object(d, sha):
@@ -148,7 +151,23 @@ def news(d, db, env):
         db.execute("INSERT INTO news_pages VALUES(?,?,?,?,?,?,?)", (url, sha, inv.now(), "read", len(figs), json.dumps(models), None))
         n["pages_read"] += 1; n["figures_kept"] += len(figs)
     groups = {}
-    for r in db.execute("SELECT * FROM news_figures"):
+    # Revalidate older immutable entries against the archived page once per hash.
+    last_sha, linked = None, {}
+    for r in db.execute("SELECT * FROM news_figures ORDER BY sha256"):
+        if r["metric"] == "party_votes":
+            if last_sha != r["sha256"]:
+                last_sha, linked = r["sha256"], {}
+                p, ext = _object(d,last_sha)
+                if p:
+                    try:
+                        with open(p,"rb") as src:
+                            page = triage.page_text(ext,src.read(),p,limit=60000)
+                        parties = {x[0] for x in db.execute("SELECT DISTINCT party FROM news_figures WHERE sha256=?",(last_sha,))}
+                        linked = FB.bind(page[:30000],parties)
+                    except (OSError,ValueError):
+                        continue
+            if r["value"] not in linked.get(r["party"],set()):
+                continue
         groups.setdefault((r["election"], r["level"], r["state"], r["party"], r["metric"]), {}).setdefault(r["value"], {}).setdefault(r["host"], r["url"])
     need = int(c.get("min_outlets", 2))
     rows = []

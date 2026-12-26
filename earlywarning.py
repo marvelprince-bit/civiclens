@@ -1,7 +1,7 @@
 """Early warning on government announcements and spending, from the public pages we have archived (government hosts only: budget, procurement, treasury, auditor, National Assembly).
 
 What it does, with fixed rules only (no model): reads each archived government page once, finds sentences that state a naira amount together with a spending or giveaway word (cash transfer, palliative, grant, recruitment, salary, bonus, award of contract,
-distribution, inauguration ...), stores each one word for word with its page and the date we first saw the page, and counts them per week. A week is shown as a "spike" when it has at least `min_items` such items and at least `ratio` times the median of the
+distribution, inauguration ...), stores each one word for word with its page, the date the page gives for itself and the date we first saw it, and counts them per week of the page's own date (pages without one are listed apart). A week is shown as a "spike" when it has at least `min_items` such items and at least `ratio` times the median of the
 previous `baseline_weeks` weeks. It also lists the items inside the `window_days` before each election date in settings (earlywarning.election_dates).
 
 What it never does: say why a number is high, say it is connected to the election, or call anything improper. A timing note says only "a public page announced X on date D, N days before the election". The decision to say more is a person's.
@@ -21,6 +21,7 @@ from evidence_workflow import require
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS ew_items(id INTEGER PRIMARY KEY AUTOINCREMENT, sha256 TEXT, url TEXT, host TEXT, seen_on TEXT, amount_naira REAL, category TEXT, quote TEXT, collected_at TEXT, UNIQUE(sha256, quote));
+CREATE TABLE IF NOT EXISTS ew_dates(sha256 TEXT PRIMARY KEY, stated TEXT, how TEXT);
 CREATE TABLE IF NOT EXISTS ew_done(sha256 TEXT PRIMARY KEY, at TEXT, items INTEGER);
 """
 CATEGORIES = [("cash transfer or palliative", r"cash transfer|palliative|conditional cash|stipend|relief material|food (?:items|distribution)"),
@@ -72,6 +73,30 @@ def items_in(text):
     return out
 
 
+MONTHS = {m: i for i, m in enumerate("january february march april may june july august september october november december".split(), 1)}
+
+
+def stated_date(ext, data, url, text, first_seen=""):
+    """(YYYY-MM-DD, how) as the page itself states it, or ('', ''): its own publication tag, a date in its address, or "Published/Posted/Date: 5 January 2027" in its words. The day we first
+    saw a page is not the day it was published, so it is never used as one."""
+    import livefeed as LF
+    f = LF.page_facts(ext, data, url)
+    day, how = f["published"], "the page's own publication date"
+    if not day:
+        m = re.search(r"\b(?:published|posted|date|dated|updated)\b\s*(?:on|:)?\s*(?:[A-Z][a-z]+day,?\s*)?(\d{1,2})(?:st|nd|rd|th)?\s+([A-Z][a-z]+),?\s+(20\d\d)", text[:6000], re.I)
+        n = re.search(r"\b(?:published|posted|date|dated|updated)\b\s*(?:on|:)?\s*(?:[A-Z][a-z]+day,?\s*)?([A-Z][a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d\d)", text[:6000], re.I)
+        got = (m.group(3), m.group(2), m.group(1)) if m else (n.group(3), n.group(1), n.group(2)) if n else None
+        if got and got[1].lower() in MONTHS:
+            day, how = "%s-%02d-%02d" % (got[0], MONTHS[got[1].lower()], int(got[2])), "a date written on the page"
+    try:
+        datetime.strptime(day, "%Y-%m-%d")
+    except (ValueError, TypeError):
+        return "", ""
+    if first_seen and day > first_seen[:10]:
+        return "", ""                                             # a page cannot be published after we saw it: that date is about something else
+    return day, how
+
+
 def host_ok(url, hosts):
     h = (urlparse(url or "").hostname or "").lower()
     return bool(h) and (h in hosts or (not hosts and any(x in h for x in GOV_HINTS)))
@@ -81,7 +106,7 @@ def collect(db, d, limit=300):
     c = cfg(d)
     hosts = {x.lower() for x in c["hosts"]}
     n = {"pages": 0, "items": 0}
-    rows = db.execute("SELECT v.sha256, v.ext, v.source_id, s.url, v.first_seen FROM versions v JOIN sources s ON s.id=v.source_id WHERE v.sha256 NOT IN (SELECT sha256 FROM ew_done) LIMIT ?", (limit * 5,)).fetchall()
+    rows = db.execute("SELECT v.sha256, v.ext, v.source_id, s.url, v.first_seen FROM versions v JOIN sources s ON s.id=v.source_id WHERE v.sha256 NOT IN (SELECT e.sha256 FROM ew_done e JOIN ew_dates t ON t.sha256=e.sha256) LIMIT ?", (limit * 5,)).fetchall()
     for r in rows:
         if n["pages"] >= limit:
             break
@@ -90,7 +115,9 @@ def collect(db, d, limit=300):
         p, ext = IV.object_path(d, r[0], r[1], r[2])
         if not p:
             continue
-        text = IV.doc_text(ext, open(p, "rb").read(), p)
+        data = open(p, "rb").read()
+        text = IV.doc_text(ext, data, p)
+        db.execute("INSERT OR IGNORE INTO ew_dates VALUES(?,?,?)", (r[0],) + stated_date(ext, data, r[3], text, r[4] or ""))
         k = 0
         for a, cat, s in items_in(text):
             require(IV.norm_space(s) in IV.norm_space(text), "quote must be in the page")
@@ -111,7 +138,7 @@ def week_of(day):
 
 def weekly(db):
     wk = {}
-    for r in db.execute("SELECT seen_on, amount_naira FROM ew_items WHERE seen_on!=''"):
+    for r in db.execute("SELECT t.stated, i.amount_naira FROM ew_items i JOIN ew_dates t ON t.sha256=i.sha256 WHERE t.stated!=''"):
         w = week_of(r[0]); e = wk.setdefault(w, {"items": 0, "naira": 0.0}); e["items"] += 1; e["naira"] += r[1]
     return dict(sorted(wk.items()))
 
@@ -130,16 +157,26 @@ def spikes(wk, baseline_weeks=4, ratio=3.0, min_items=5):
 
 
 def timing(db, c):
+    """Items whose page states a publication date inside the window. Pages without one are listed apart, as first seen by CivicLens, and are not counted as announced then."""
     res = {}
     for el, day in (c.get("election_dates") or {}).items():
         t0 = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc)
-        items = []
-        for r in db.execute("SELECT seen_on, url, category, amount_naira, quote, sha256 FROM ew_items WHERE seen_on!='' ORDER BY amount_naira DESC"):
-            dd = (t0 - datetime.strptime(r[0], "%Y-%m-%d").replace(tzinfo=timezone.utc)).days
-            if 0 <= dd <= int(c["window_days"]):
-                items.append({"seen_on": r[0], "days_before_election": dd, "page": r[1], "category": r[2], "amount_naira": round(r[3]), "quote": r[4], "page_sha256": r[5],
-                              "note": "A public page announced this on %s, %d days before the election; not a statement about cause." % (r[0], dd)})
-        res[el] = {"election_date": day, "items_in_window": len(items), "largest": items[:25]}
+        items, undated = [], []
+        for r in db.execute("SELECT i.seen_on, i.url, i.category, i.amount_naira, i.quote, i.sha256, t.stated, t.how FROM ew_items i JOIN ew_dates t ON t.sha256=i.sha256 ORDER BY i.amount_naira DESC"):
+            on = r[6] or r[0]
+            if not on:
+                continue
+            dd = (t0 - datetime.strptime(on, "%Y-%m-%d").replace(tzinfo=timezone.utc)).days
+            if not 0 <= dd <= int(c["window_days"]):
+                continue
+            it = {"seen_on": r[0], "published_on": r[6], "page": r[1], "category": r[2], "amount_naira": round(r[3]), "quote": r[4], "page_sha256": r[5]}
+            if r[6]:
+                it.update({"days_before_election": dd, "date_basis": r[7], "note": "A public page dated %s, %d days before the election, says this; not a statement about cause." % (r[6], dd)})
+                items.append(it)
+            else:
+                it["note"] = "First seen by CivicLens on %s. The page does not say when it was published, so it may be much older; not a statement about cause." % r[0]
+                undated.append(it)
+        res[el] = {"election_date": day, "items_in_window": len(items), "largest": items[:25], "undated_items_first_seen_in_window": len(undated), "undated": undated[:25]}
     return res
 
 

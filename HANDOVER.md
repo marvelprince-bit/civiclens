@@ -18,12 +18,12 @@ Election dates: **Presidential, Senate and House on Saturday 16 January 2027. Go
 
 Nothing is published until the AI accuracy test has passed. Every AI finding is then confirmed by models that took no part in the reading.
 
-**Needs a person, because the law needs a person:**
+**People and operations:**
 1. A witness at the polling unit takes the photo and sends it.
-2. That witness reads and corrects the drafted statement, then swears it before a commissioner for oaths.
-3. A person who managed the system signs the certificate for electronic evidence (Evidence Act 2011, s.84).
-4. Someone applies to INEC for the certified true copies the system lists, and pays the fees.
-5. Counsel files the petition. Under the Constitution, s.285(5), a petition must be filed within 21 days after the result is declared. Confirm this deadline with counsel.
+2. A reviewer checks named allegations, evidence and responses before publication.
+3. Use fresh witness keys on a clean production host. Never import the test key.
+4. Before starting services, provision storage for originals at `/var/lib/civiclens/archive/objects`. Never mount over existing records. For migration, stop writers, copy and verify all files before switching. Keep backups separate.
+5. Check archive capacity with `sudo civiclens-status`. When the reserve is reached, outstanding current links remain queued. Once capacity returns, the next pass retries them. A changed or removed remote original may already be lost.
 
 ## 2. The server (one evening)
 
@@ -123,10 +123,9 @@ Where this guide writes `python X.py`, run it on the server as `sudo -u civiclen
 
 **On election day and while results come in:**
 - Witness photos arrive and are read automatically.
-- Save INEC's portal ward listings from your own browser and ingest them:
-  - `python irev.py ingest /var/lib/civiclens FOLDER --election pres2027`, then `python irev.py archive /var/lib/civiclens --election pres2027 --limit 2000`;
-  - the archive keeps a fingerprinted copy of every listed form, and the tabulation agent reads all of them.
-  - Do not log in anywhere, do not guess addresses, and do not copy the portal's internal keys.
+- INEC's portal is read automatically by the `civiclens-inec` service. Watch the INEC lines in `sudo civiclens-status`: wards waiting should fall, failing should stay near 0.
+  - If it says the portal refused access, save ward lists by hand (README, "Result forms listed by INEC's results portal").
+  - Form images are large (about 4 MB each in the Osun rehearsal). All 176,846 units would be roughly 0.7 TB for EACH nationwide election, and three are held on 16 January. When the disk runs low the collector keeps recording links but stops keeping images.
 - When INEC announces collated totals, enter them: `python results.py import-totals /var/lib/civiclens totals.csv --election pres2027`.
 
 **Watch:**

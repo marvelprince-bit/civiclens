@@ -103,6 +103,12 @@ class HostDown(Exception):
     pass
 
 
+def s3_missing(code, headers, data):
+    """Amazon's file storage answers 403 AccessDenied, not 404, for a file that is not there when listing is off. So this exact answer means the host publishes no robots.txt
+    (RFC 9309, 2.3.1.3, also treats it so). Any other 403 still means keep out, and a refusal of the file itself is never retried another way."""
+    return code == 403 and any(k.lower() == "server" and str(v).lower() == "amazons3" for k, v in (headers or {}).items()) and b"<Code>AccessDenied</Code>" in (data or b"")
+
+
 class Crawler:
     def __init__(self, cfg):
         self.cfg = cfg
@@ -158,7 +164,7 @@ class Crawler:
                         raise TimeoutError("transfer took longer than %d seconds" % limit)
                 return r.status, dict(r.headers), b"".join(parts)
         except urllib.error.HTTPError as e:
-            return e.code, dict(e.headers), b""
+            return e.code, dict(e.headers), e.read(4096) if e.code == 403 else b""
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
             if not isinstance(e, urllib.error.HTTPError):
                 self.down[host] = type(getattr(e, "reason", e)).__name__
@@ -205,10 +211,10 @@ class Crawler:
         if key not in self.robots:
             rp = urllib.robotparser.RobotFileParser()
             try:
-                code, _, data, _, _ = self.get("%s://%s/robots.txt" % key, for_robots=True, max_bytes=1_000_000)
+                code, h, data, _, _ = self.get("%s://%s/robots.txt" % key, for_robots=True, max_bytes=1_000_000)
                 if code == 200:
                     rp.parse(data.decode("utf-8", "replace").splitlines())
-                elif code in (404, 410):
+                elif code in (404, 410) or s3_missing(code, h, data):
                     rp.parse([])
                 else:
                     rp.parse(["User-agent: *", "Disallow: /"])

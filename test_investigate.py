@@ -190,6 +190,51 @@ class PdfLeads(unittest.TestCase):
         self.assertEqual(IV.pdf_leads(IV.open_db(d), d), {"pdf_docs": 0, "pdf_claims": 0})
 
 
+def V(value, quote, url="https://a.org/1", metric="registered_voters", unit="people", method="rules", period="2023"):
+    return {"value": value, "quote": quote, "url": url, "metric": metric, "unit": unit, "method": method, "period": period, "kind": "statement", "subject": "registered voters", "actor": ""}
+
+
+class FalseCases(unittest.TestCase):
+    """Each of these opened a false public question on the live site before 25 December 2026."""
+    ALL = "INEC said Nigeria's register had 93,469,008 registered voters nationwide in 2023."
+
+    def why(self, a, b):
+        ok, why = IV.comparable(a, b)
+        self.assertFalse(ok); return why
+
+    def test_an_age_group_is_not_the_whole_register(self):
+        b = V(37060399, "Nigeria's registered voters aged 18-34 nationwide were 37,060,399 in 2023.", "https://b.org/2")
+        self.assertIn("different groups", self.why(V(93469008, self.ALL), b))
+
+    def test_the_whole_named_beside_a_group_is_the_whole(self):
+        q = "INEC recorded 37,060,399 registered voters aged 18 to 34 out of 93,469,008."
+        self.assertEqual(IV.group_of(93469008, q), ""); self.assertEqual(IV.group_of(37060399, q), "age 18-34")
+
+    def test_inecs_own_name_does_not_make_a_figure_national(self):
+        self.assertNotIn("national", IV.scope("The Independent National Electoral Commission recorded 891,947 voters."))
+        self.assertIn("national", IV.scope("The Independent National Electoral Commission recorded 93,469,008 voters nationwide."))
+
+    def test_two_copies_of_one_page_are_one_document(self):
+        self.assertIn("same web page", self.why(V(93469008, self.ALL), V(93469010, self.ALL.replace("008", "010"))))
+
+    def test_a_magazine_price_is_not_election_money(self):
+        k = dict(metric="budget_amount", unit="naira")
+        self.assertIn("cover price", self.why(V(12500, "Present issue N12,500 per copy.", **k), V(10500, "Present issue N10,500.00 per copy.", "https://b.org/2", **k)))
+        self.assertTrue(IV.not_deliverable(V(85000, "Annual Subscription from 1st January, 2026 is Local : N85,000.00", **k)))
+
+    def test_only_money_and_things_can_be_delivered(self):
+        for m in ("percentage", "date_deadline", "count", "staff"):
+            self.assertTrue(IV.not_deliverable(V(70, "attains the age of 70 years", metric=m)))
+        self.assertEqual(IV.not_deliverable(V(5000, "INEC will deploy 5,000 BVAS devices.", metric="devices")), "")
+
+    def test_the_same_pair_is_one_case(self):
+        a, b = V(93469008, self.ALL), V(94000000, self.ALL.replace("93,469,008", "94,000,000"), "https://b.org/2")
+        self.assertEqual(IV.pair_key(a, b), IV.pair_key(dict(b, url="https://c.org/9"), a))
+
+    def test_a_genuine_difference_still_passes(self):
+        self.assertEqual(IV.comparable(V(93469008, self.ALL), V(94000000, self.ALL.replace("93,469,008", "94,000,000"), "https://b.org/2")), (True, ""))
+
+
 if __name__ == "__main__":
     unittest.main()
 

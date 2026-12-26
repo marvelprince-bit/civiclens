@@ -29,7 +29,6 @@ import sys
 
 import addup
 import providers as PV
-import spend
 from transcribe import Vault, merge
 from evidence_workflow import require, text
 
@@ -84,35 +83,13 @@ def _norm(v):
     return addup.normal(s)
 
 
-class ReaderUnavailable(RuntimeError):
-    """The model could not be asked or did not answer: quota, credit, outage, spending stop, no key. Trying again later can help."""
-
-
-def ask(provider, image, mime, prompt, max_tokens):
-    """The one way a form image goes to a model: checks the provider can be used, books the tokens against its daily cap, calls, and settles the real count."""
-    d = getattr(provider, "data_dir", None)
-    why = provider.usable(0) or ("resting after its quota or credit was refused" if spend.resting(provider) else "")
-    if why:
-        raise ReaderUnavailable("provider %s cannot be used: %s" % (provider.name, why))
-    day = spend.book(d, provider)
-    if not day:
-        raise ReaderUnavailable("provider %s has reached its spending stop for today (token_cap %d)" % (provider.name, provider.token_cap))
-    try:
-        raw, ti, to = provider.call(image, mime, prompt, max_tokens=max_tokens)
-    except Exception as e:
-        spend.settle(d, provider, day, 0)
-        spend.outcome(provider, False, re.match(r"HTTP (401|402|403|429)\b", str(e)) is not None)
-        raise ReaderUnavailable(str(e))
-    spend.settle(d, provider, day, ti + to if ti + to > 0 else spend.EST)
-    spend.outcome(provider, True)
-    return raw
-
-
 def read_cells(provider, image, mime, task, keys=None, prompt=None):
     """One provider reads the listed cells. Returns (values {key: normalized}, raw_text, prompt)."""
     keys = keys or _keys(task)
     prompt = prompt or PROMPT.format(title=task["title"], rows=", ".join(task["rows"]), cols=", ".join(task["cols"]), total=task["total"], n=len(keys), keys=", ".join(keys))
-    raw = ask(provider, image, mime, prompt, 8000)
+    why = provider.usable(0)
+    require(not why, "provider %s cannot be used: %s" % (provider.name, why))
+    raw, _, _ = provider.call(image, mime, prompt, max_tokens=8000)
     cells = _json(raw)
     require(any(k in cells for k in keys), "the model returned none of the cells asked for")
     return {k: (_norm(cells[k]) if k in cells else None) for k in keys}, raw, prompt          # a cell the model left out is unread, never guessed
@@ -170,6 +147,27 @@ def form_readers(cfg):
     return [c for c in (cfg.get("readers") or []) if c.get("name") not in paid and not c.get("paid")]
 
 
+def primary_record(rec, cfg):
+    """Fail closed on a substitute, missing provenance or a different reader pipeline."""
+    if not isinstance(rec, dict) or rec.get("substituted"):
+        return False
+    if any("error" in (rec.get(k) or {}) for k in ("form","enhanced_retry")):
+        return False
+    rows = rec.get("readers")
+    pair = form_readers(cfg)
+    if not isinstance(rows, list) or len(rows) != 2 or len(pair) != 2 or not all(isinstance(r, dict) for r in rows):
+        return False
+    expected = {(p.get("name"), p.get("model")) for p in pair}
+    if len({p.get("model") for p in pair}) != 2 or any(not a or not b for a,b in expected):
+        return False
+    if {(r.get("provider"), r.get("model")) for r in rows} != expected:
+        return False
+    arb = rec.get("arbiter")
+    if arb and (not isinstance(arb, dict) or not cfg.get("arbiter") or any(arb.get(k) != cfg["arbiter"].get(v) for k,v in (("model","model"),("provider","name")))):
+        return False
+    return rec.get("pipeline", "base") == ("enhanced-v1" if cfg.get("enhanced_retry") else "base")
+
+
 def providers_from(cfg, env=None):
     rs = [PV.Provider(c, env) for c in form_readers(cfg)]
     require(len(rs) == 2, "configure exactly two readers")
@@ -177,74 +175,61 @@ def providers_from(cfg, env=None):
     arb = PV.Provider(cfg["arbiter"], env) if cfg.get("arbiter") else None
     if arb:
         require(arb.model not in (rs[0].model, rs[1].model), "the arbiter must be a third model")
-    for p in rs + ([arb] if arb else []):
-        p.data_dir = cfg.get("_data")                      # where today's token count is kept (spend.py)
     return rs, arb
 
 
-def _with_backup(main, taken, backups, env, data_dir, read, log):
-    """read(provider) by the configured reader; if it fails (quota, no credit, outage, spending stop, bad answer) the next backup model not already in use reads instead.
-    Returns (provider_used, result). Raises ReaderUnavailable if a retry later could help, ValueError if the models answered but not usably."""
+def _read_or_backup(main, taken, backups, env, image, mime, task, log):
+    """The configured reader reads; if it fails (quota, no credit, outage, bad answer) the next backup model that is not already in use reads instead. Returns (provider_used, values, raw, prompt)."""
     try:
-        return main, read(main)
+        v, raw, p = read_cells(main, image, mime, task)
+        return main, v, raw, p
     except Exception as e:
-        first, why = e, str(e)[:160]
-    tried = []
+        why = str(e)[:160]
     for c in backups:
         try:
             b = PV.Provider(c, env)
-        except (Exception, SystemExit):
+        except Exception:
             continue
-        b.data_dir = data_dir
         if b.model in taken or b.model == main.model:
             continue
         try:
-            got = read(b)
+            v, raw, p = read_cells(b, image, mime, task)
         except Exception as e:
-            tried.append("%s: %s" % (b.model, str(e)[:120]))
+            log.append({"wanted": main.model, "tried": b.model, "failed": str(e)[:120]})
             continue
         log.append({"wanted": main.model, "used": b.model, "because": why})
-        return b, got
-    kind = ReaderUnavailable if isinstance(first, ReaderUnavailable) else ValueError
-    raise kind("%s failed (%s)%s" % (main.model, why, "; backup " + "; ".join(tried) if tried else "; no backup was available"))
+        return b, v, raw, p
+    raise ValueError("%s failed (%s) and no backup model could read it (%s)" % (main.model, why, "; ".join(x.get("failed", "") for x in log)[:200] or "none configured"))
 
 
 def run(image, mime, task, cfg, env=None, table_checks=True):
     """Full AI-run reading of one table. Returns a record with every reading, the decision and the add-up checks. A reader that fails is replaced by a backup (ai_reader.backups)."""
+    import formvision as FV
+    original_sha = FV.digest(image)
+    if cfg.get("enhanced_retry") or mime not in ("image/png", "image/jpeg"):
+        image, mime = FV.prepare(image)
     (r1, r2), arb = providers_from(cfg, env)
     backups, subs = list(cfg.get("backups") or []), []
-    one = lambda p: read_cells(p, image, mime, task)
-    r1, (A, rawA, pA) = _with_backup(r1, {r2.model}, backups, env, cfg.get("_data"), one, subs)
-    r2, (B, rawB, _) = _with_backup(r2, {r1.model}, backups, env, cfg.get("_data"), one, subs)
+    r1, A, rawA, pA = _read_or_backup(r1, {r2.model}, backups, env, image, mime, task, subs)
+    r2, B, rawB, _ = _read_or_backup(r2, {r1.model}, backups, env, image, mime, task, subs)
     C = rawC = None
     third = [k for k in A if needs_third(A[k], B[k])]
     if third and arb:
         C, rawC, _ = read_cells(arb, image, mime, task, keys=third, prompt=ARBITER.format(keys=", ".join(third), title=task["title"]))
     final, disputed = decide_cells(A, B, C)
+    retry = FV.retry(image, task, (r1, r2), (A, B, C), final, read_cells) if cfg.get("enhanced_retry") else None
     values = {r: {c: final[r + "|" + c] for c in task["cols"]} for r in task["rows"]}
     checks = addup.check_table({"rows": task["rows"], "cols": task["cols"], "total": task["total"], "values": values}) if table_checks else None
     unread = sum(1 for v in final.values() if v is None or isinstance(v, str))
     return {"readers": [{"provider": r1.name, "model": r1.model, "values": A, "raw": rawA}, {"provider": r2.name, "model": r2.model, "values": B, "raw": rawB}],
             "arbiter": {"provider": arb.name, "model": arb.model, "cells": disputed, "values": C, "raw": rawC} if C is not None else None,
-            "prompt_sha256": hashlib.sha256(pA.encode()).hexdigest(), "image_sha256": hashlib.sha256(image).hexdigest(),
+            "prompt_sha256": hashlib.sha256(pA.encode()).hexdigest(), "image_sha256": original_sha,
+            "working_sha256": FV.digest(image), "enhanced_retry": retry,
+            "pipeline": "enhanced-v1" if cfg.get("enhanced_retry") else "base",
+            "unresolved": [k for k,v in final.items() if type(v) is not int],
             "values": values, "disputed": disputed, "cells": len(final), "not_fully_read": unread, "addup": checks,
-            "third_read": third if C is not None else [], "substituted": subs,
+            "third_read": third if C is not None else [], "substituted": [x for x in subs if "used" in x],
             "method": "two independent models read blind; a third model read the cells where they conflict or where only one read a digit; 2-of-3 agreement per digit; unreadable never guessed"}
-
-
-def read_form(cfg, env, image, mime, task, detail_rows=None):
-    """The cells and, with detail_rows, the unit code, party list and words of one form. A backup model used for either makes the whole reading provisional ("substituted").
-    If the details cannot be asked for now, the form is not final either: without them the unit code and the party order are unchecked, so ReaderUnavailable goes up and it is retried."""
-    rec = run(image, mime, task, cfg, env, table_checks=False)
-    if detail_rows:
-        try:
-            rec["form"] = form_details(cfg, env, image, mime, detail_rows)
-            rec["substituted"] = rec["substituted"] + rec["form"]["substituted"]
-        except ReaderUnavailable:
-            raise
-        except Exception as e:
-            rec["form"] = {"error": str(e)[:300]}
-    return rec
 
 
 class AIVault(Vault):
@@ -266,8 +251,7 @@ class AIVault(Vault):
 def page_image(path):
     b = open(path, "rb").read()
     mime = "image/png" if b.startswith(b"\x89PNG") else "image/jpeg" if b[:3] == b"\xff\xd8\xff" else None
-    require(mime is not None, "page image must be PNG or JPEG")
-    return b, mime
+    return b, mime or "application/octet-stream"
 
 
 def benchmark(record, reference, total_label="TOTAL"):
@@ -315,6 +299,8 @@ def configured_models(d):
     except (OSError, ValueError, SystemExit):
         return None
     ms = {x.get("model") for x in form_readers(c) if x.get("model")}
+    if ms and c.get("enhanced_retry"):
+        ms.add("pipeline:enhanced-v1")
     if (c.get("arbiter") or {}).get("model"):
         ms.add(c["arbiter"]["model"])
     return ms or None
@@ -371,12 +357,17 @@ def main(argv=None):
     ap.add_argument("--page-image", required=True); ap.add_argument("--config", required=True); ap.add_argument("--reference"); ap.add_argument("--workspace")
     a = ap.parse_args(argv)
     cfg = json.load(open(a.config)).get("ai_reader") or {}
+    if a.workspace:
+        import investigator
+        require(cfg == (investigator.load_config(a.workspace).get("ai_reader") or {}),
+                "Reader settings must match the workspace before certification or clearance")
     img, mime = page_image(a.page_image)
     if a.action == "benchmark-file":
         task = json.load(open(a.task))
         require(a.reference, "--reference required")
         ref = json.load(open(a.reference)); ref = ref.get("values", ref)
         rec = run(img, mime, task, cfg)
+        require(primary_record(rec,cfg), "substituted readers cannot certify the configured pair")
         res = benchmark(rec, ref)
         g = gate(res, cfg)
         out = {"task": task.get("task", a.task), "benchmark": res, "gate": g, "models": [x["model"] for x in rec["readers"]] + ([rec["arbiter"]["model"]] if rec["arbiter"] else []),
@@ -393,6 +384,7 @@ def main(argv=None):
         require(a.task in t["tasks"], "unknown task")
         task = t["tasks"][a.task]
         rec = run(img, mime, task, cfg)
+        require(primary_record(rec,cfg), "substituted readers cannot certify or decide this task")
         if a.action == "benchmark":
             require(a.reference, "--reference required")
             ref = json.load(open(a.reference)); ref = ref.get("values", ref)
@@ -442,16 +434,15 @@ def form_details(cfg, env, image, mime, rows):
     Kept: the unit code if both read the same; a word value if both readings convert to the same number. Parties: the union of both lists (to detect a party the
     configuration does not know, which would otherwise make the party sum look short)."""
     import numwords
+    if cfg.get("enhanced_retry") or mime not in ("image/png", "image/jpeg"):
+        import formvision
+        image, mime = formvision.prepare(image)
     (r1, r2), _ = providers_from(cfg, env)
     prompt = FORM_PROMPT.format(rows=", ".join(rows))
-    got, subs, backups = [], [], list(cfg.get("backups") or [])
-
-    def one(p):
-        raw = ask(p, image, mime, prompt, 4000)
-        return raw, _form_json(raw)
-
-    for main, other in ((r1, lambda: r2.model), (r2, lambda: got[0]["model"])):
-        p, (raw, j) = _with_backup(main, {other()}, backups, env, cfg.get("_data"), one, subs)
+    got = []
+    for p in (r1, r2):
+        raw, _, _ = p.call(image, mime, prompt, max_tokens=4000)
+        j = _form_json(raw)
         got.append({"model": p.model, "raw": raw, "pu_code": _code(j.get("pu_code")), "parties": [str(x).strip().upper() for x in (j.get("parties_printed") or []) if str(x).strip()],
                     "words": {str(k).strip().upper(): str(v) for k, v in (j.get("words") or {}).items() if v not in (None, "")}})
     a, b = got
@@ -462,7 +453,7 @@ def form_details(cfg, env, image, mime, rows):
             words[row] = wa
     return {"pu_code": "/".join(str(x) for x in a["pu_code"]) if a["pu_code"] and a["pu_code"] == b["pu_code"] else None,
             "parties_printed": sorted(set(a["parties"]) | set(b["parties"])), "party_order": a["parties"] if a["parties"] == b["parties"] else None, "words": words, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-            "substituted": subs, "readers": [{"model": x["model"], "raw": x["raw"]} for x in got]}
+            "readers": [{"model": x["model"], "raw": x["raw"]} for x in got]}
 
 
 def parallel(items, fn, workers=8):
@@ -484,7 +475,9 @@ def pdf_first_page_png(data, dpi=200):
     with tempfile.TemporaryDirectory() as t:
         p = os.path.join(t, "f.pdf")
         open(p, "wb").write(data)
-        subprocess.run(["pdftoppm", "-r", str(dpi), "-f", "1", "-l", "1", "-png", p, os.path.join(t, "page")], check=True, timeout=120, capture_output=True)
+        info = subprocess.run(["pdfinfo", p], env=dict(os.environ, LC_ALL="C"), check=True, timeout=20, capture_output=True)
+        require(re.search(rb"(?m)^Pages:\s+1\s*$", info.stdout), "PDF must contain one page; separate all pages for review")
+        subprocess.run(["pdftoppm", "-scale-to", "3600", "-f", "1", "-l", "1", "-png", p, os.path.join(t, "page")], check=True, timeout=120, capture_output=True)
         out = [x for x in os.listdir(t) if x.startswith("page") and x.endswith(".png")]
         require(out, "the PDF has no page")
         return open(os.path.join(t, out[0]), "rb").read()

@@ -5,8 +5,8 @@
     python irev.py archive DIR --election NAME --limit 200 --delay 2   # keep a fingerprinted copy of each listed form
     python irev.py scan DIR --election NAME                            # print the neutral checks
 
-FILE is the text you copy from your browser (Network tab, the polling-unit list for one ward, Response, Copy response). Nothing is fetched from
-the service that produced it: the file is read exactly as you saved it, kept unchanged with its fingerprint and the time you saved it, and the
+Ward files normally arrive by themselves: irev_auto.py opens INEC's public pages in a browser and hands each ward's list to this module. A file a person saved from the portal (Network tab, the
+polling-unit list for one ward, Response, Copy response) is accepted the same way. Either is read exactly as received, kept unchanged with its fingerprint, and the
 list of units, form links and upload times in it is recorded. Only form links on hosts in DIR/sources.json under results.form_hosts are kept.
 The archive step fetches those links one by one (robots.txt honoured, a delay between requests); it never guesses a link.
 
@@ -21,6 +21,7 @@ import io
 import json
 import os
 import re
+import shutil
 import sys
 import urllib.parse
 from collections import Counter, defaultdict
@@ -34,6 +35,17 @@ CREATE TABLE IF NOT EXISTS irev_forms(election TEXT, pu_code TEXT, version INTEG
   form_sha256 TEXT, pu_id INTEGER, path_ids TEXT, file_sha TEXT, state TEXT, lga TEXT, ward TEXT, pu_name TEXT, PRIMARY KEY(election, pu_code, version));
 """
 CODE = re.compile(r"\d{1,2}/\d{1,2}/\d{1,2}/\d{1,4}")
+
+
+# INEC's own order in unit codes: alphabetical, with the FCT last.
+STATES = ["Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano",
+          "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara", "FCT"]
+STATE_NAMES = {s.upper() for s in STATES} | {"FEDERAL CAPITAL TERRITORY", "NASSARAWA"}
+
+
+def state_of(code):
+    n = code.split("/")[0]
+    return STATES[int(n) - 1].upper() if n.isdigit() and 1 <= int(n) <= 37 else n
 
 
 def open_db(d):
@@ -66,7 +78,11 @@ def parse_ward(data, hosts):
         raise ValueError("the file has no list of polling units under 'data'")
     el = j.get("election") if isinstance(j.get("election"), dict) else {}
     label = squash(el.get("full_name"), 100)
+    if not label:                                                 # the election is named on each unit when the answer comes straight from the page
+        label = next((squash(it["election"].get("full_name"), 100) for it in j["data"] if isinstance(it, dict) and isinstance(it.get("election"), dict)), "")
     state = squash(label.split(" - ")[-1], 40) if " - " in label else ""
+    if state.upper() not in STATE_NAMES:                          # presidential, senate and house listings are not named after a state: the unit code says which state it is
+        state = ""
     rows, rejects = [], []
     for it in j["data"]:
         try:
@@ -87,7 +103,7 @@ def parse_ward(data, hosts):
             elif not R.host_ok(url, hosts):
                 reason = "form link not on a host in results.form_hosts"
             pid = it.get("polling_unit_id")
-            rows.append({"pu_code": code, "pu_name": squash(it.get("name") or pu.get("name"), 120), "state": state or code.split("/")[0], "lga": lga, "ward": ward,
+            rows.append({"pu_code": code, "pu_name": squash(it.get("name") or pu.get("name"), 120), "state": state or state_of(code), "lga": lga, "ward": ward,
                          "form_url": url[:500] if not reason else "", "uploaded_at": str(doc.get("updated_at") or "")[:40] or None,
                          "doc_id": re.sub(r"[^0-9A-Za-z_-]", "", str(doc.get("_id") or ""))[:40] or None,
                          "pu_id": pid if isinstance(pid, int) and 0 <= pid < 10 ** 9 else None, "note": reason})
@@ -122,7 +138,7 @@ def write_csv(db, d, election):
                ("irev:%s" % election, rel, h, len(rows), inv.now(), "Every form link INEC's portal listed for each polling unit in %s, with upload time and file fingerprint." % election))
 
 
-def ingest(d, paths, election=None, publish=True):
+def ingest(d, paths, election=None, publish=True, how="saved by a person and kept unchanged with its fingerprint"):
     conf = inv.load_config(d)
     hosts = [h.lower() for h in (conf.get("results") or {}).get("form_hosts", [])]
     if not hosts:
@@ -179,8 +195,8 @@ def ingest(d, paths, election=None, publish=True):
         elections = sorted({el for el, _ in events})
         for el in elections:
             if stats["units_new"] or stats["units_changed"]:
-                inv.event(db, "results_updated", "Form listing update for %s: %d new units, %d changed units. Source: INEC's results portal, saved by a person and kept unchanged with its fingerprint."
-                          % (el, stats["units_new"], stats["units_changed"]), author="system")
+                inv.event(db, "results_updated", "Form listing update for %s: %d new units, %d changed units. Source: INEC's results portal, %s."
+                          % (el, stats["units_new"], stats["units_changed"], how), author="system")
             write_csv(db, d, el)
         db.commit()
         if publish and (stats["units_new"] or stats["units_changed"]):
@@ -190,50 +206,83 @@ def ingest(d, paths, election=None, publish=True):
     return stats
 
 
-def archive(d, election, limit=200, delay=2.0, publish=True):
+def archive(d, election, limit=200, delay=2.0, publish=True, workers=1, recheck=0, reserve=0):
+    """Keeps a fingerprinted copy of each listed form. `workers` files are fetched side by side. `recheck` forms already kept, the ones checked longest ago, are fetched again: if the file behind
+    an unchanged link is now different, both files are kept and the unit gets a new version, so a quiet swap leaves a trace."""
     import crawler
+    from concurrent.futures import ThreadPoolExecutor
     conf = inv.load_config(d)
     rc = conf.get("results") or {}
     hosts = [h.lower() for h in rc.get("form_hosts", [])]
     if not hosts:
         raise SystemExit("Set results.form_hosts in sources.json first.")
     db = open_db(d)
-    st = {"fetched": 0, "recorded": 0, "changed": 0, "failed": 0, "skipped": 0}
+    db.execute("CREATE TABLE IF NOT EXISTS irev_rechecks(election TEXT, pu_code TEXT, at TEXT, PRIMARY KEY(election, pu_code))")
+    st = {"fetched": 0, "recorded": 0, "changed": 0, "failed": 0, "skipped": 0, "rechecked": 0}
     try:
-        units = [u for u in _latest(db, election) if u["form_url"]]
+        units = [dict(u) for u in _latest(db, election) if u["form_url"]]
         hs = sorted({urllib.parse.urlparse(u["form_url"]).hostname for u in units if R.host_ok(u["form_url"], hosts)})
-        c = crawler.Crawler({"allowed_hosts": hs, "allow_http_hosts": rc.get("allow_http_hosts", []), "delay": delay})
-        done = 0
+        opts = {"allowed_hosts": hs, "allow_http_hosts": rc.get("allow_http_hosts", []), "delay": delay}
+        gate = crawler.Crawler(opts)
+        todo = []
         for u in units:
-            if done >= limit:
-                break
-            if not R.host_ok(u["form_url"], hosts):
-                st["skipped"] += 1
-                continue
             if u["form_sha256"]:
                 continue
-            done += 1
-            try:
-                if not c.can_fetch(u["form_url"]):
-                    st["skipped"] += 1
-                    continue
-                code, _, data, _, _ = c.get(u["form_url"], max_bytes=8_000_000)
-            except Exception:
-                st["failed"] += 1
+            if len(todo) >= limit:
+                break
+            if not R.host_ok(u["form_url"], hosts) or not gate.can_fetch(u["form_url"]):
+                st["skipped"] += 1
                 continue
-            if code != 200 or not data:
+            todo.append(u)
+        if recheck:
+            when = dict(db.execute("SELECT pu_code, at FROM irev_rechecks WHERE election=?", (election,)).fetchall())
+            kept = sorted((u for u in units if u["form_sha256"] and R.host_ok(u["form_url"], hosts) and gate.can_fetch(u["form_url"])), key=lambda u: (when.get(u["pu_code"], ""), u["pu_code"]))
+            todo += kept[:recheck]
+        db.commit()
+
+        def fetch(u):
+            c = gate if workers == 1 else crawler.Crawler(opts)
+            c.robots, c.host_delay = gate.robots, gate.host_delay  # read once, not again for every image
+            try:
+                code, _, data, _, _ = c.get(u["form_url"], max_bytes=20_000_000)
+                return u, data if code == 200 and data else None
+            except Exception:
+                return u, None
+
+        def results():
+            if workers == 1:
+                for u in todo:
+                    yield fetch(u)
+                return
+            with ThreadPoolExecutor(workers) as ex:
+                for i in range(0, len(todo), workers * 4):        # small groups, so only a few images are in memory at once
+                    yield from ex.map(fetch, todo[i:i + workers * 4])
+        for u, data in results():
+            if data and reserve and shutil.disk_usage(os.path.join(d, "archive", "objects")).free < reserve + len(data):
+                st["paused_low_disk"] = 1
+                break
+            if data is None:
                 st["failed"] += 1
                 continue
             st["fetched"] += 1
             ext = os.path.splitext(urllib.parse.urlparse(u["form_url"]).path)[1][:8] or ".bin"
             h, _ = inv.store_object(d, data, ext)
-            db.execute("UPDATE irev_forms SET form_sha256=? WHERE election=? AND pu_code=? AND version=?", (h, election, u["pu_code"], u["version"]))
-            st["recorded"] += 1
-        # a unit whose file at an unchanged link now differs from what was recorded is checked on the next archive run with --recheck-style rerun
+            if not u["form_sha256"]:
+                db.execute("UPDATE irev_forms SET form_sha256=? WHERE election=? AND pu_code=? AND version=?", (h, election, u["pu_code"], u["version"]))
+                st["recorded"] += 1
+            else:
+                st["rechecked"] += 1
+                if h != u["form_sha256"] and _latest_version(db, election, u["pu_code"]) == u["version"]:
+                    n = dict(u, version=u["version"] + 1, seen_at=inv.now(), form_sha256=h)
+                    db.execute("INSERT INTO irev_forms(%s) VALUES(%s)" % (",".join(n), ",".join("?" * len(n))), list(n.values()))
+                    inv.event(db, "result_changed", "%s %s: the file behind the same form link changed (version %d to %d). Both files are kept." % (u["state"], u["pu_code"], u["version"], n["version"]), author="system")
+                    st["changed"] += 1
+            db.execute("INSERT OR REPLACE INTO irev_rechecks VALUES(?,?,?)", (election, u["pu_code"], inv.now()))
+            db.commit()                                           # one form at a time: no other service waits on the database while files download
         write_csv(db, d, election)
         db.commit()
-        if publish and st["recorded"]:
-            inv.event(db, "results_updated", "Kept %d fingerprinted copies of forms listed for %s." % (st["recorded"], election), author="system")
+        if publish and (st["recorded"] or st["changed"]):
+            inv.event(db, "results_updated", "Kept %d fingerprinted copies of forms listed for %s." % (st["recorded"] + st["changed"], election), author="system")
             db.commit()
             inv.publish(db, d, "election", conf.get("publisher", "operator"))
     finally:
@@ -241,7 +290,17 @@ def archive(d, election, limit=200, delay=2.0, publish=True):
     return st
 
 
+def _latest_version(db, election, pu):
+    return db.execute("SELECT MAX(version) FROM irev_forms WHERE election=? AND pu_code=?", (election, pu)).fetchone()[0]
+
+
 # ------------------------------------------------------------------ checks (same for every unit, no verdicts)
+def portal_state(n):
+    """The state number INEC writes in a unit code, from the number its results portal writes in a form link. The portal counts the 37 names in alphabetical order with the FCT among them (15th);
+    unit codes put the FCT last (37). So 1-14 agree, 15 is 37, and 16-37 are one higher in the link. Seen on Osun (30 in the link, 29 in the code), Zamfara (37, 36) and Ekiti (13, 13)."""
+    return n if n < 15 else 37 if n == 15 else n - 1
+
+
 def checks(rows):
     """rows: latest irev_forms rows as dicts. Returns neutral lists."""
     out = {"same_link": [], "same_file": [], "same_doc": [], "pattern": [], "state_number": []}
@@ -256,7 +315,7 @@ def checks(rows):
         ids = json.loads(r["path_ids"] or "[]")
         if r["pu_id"] is not None and len(ids) >= 5:
             wards[(r["state"], r["lga"], r["ward"])].append((r, r["pu_id"] - ids[4]))
-        if len(ids) >= 2 and r["state"] and r["pu_code"].split("/")[0].lstrip("0") != str(ids[1]):
+        if len(ids) >= 2 and r["state"] and r["pu_code"].split("/")[0].isdigit() and int(r["pu_code"].split("/")[0]) != portal_state(ids[1]):
             out["state_number"].append((r["pu_code"], ids[1], r["pu_code"].split("/")[0]))
     for k, items in wards.items():
         if len(items) < 5:

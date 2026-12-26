@@ -128,7 +128,10 @@ STATES = ("abia adamawa akwa ibom anambra bauchi bayelsa benue borno cross river
 STATE_NAMES = ("abia", "adamawa", "akwa ibom", "anambra", "bauchi", "bayelsa", "benue", "borno", "cross river", "delta", "ebonyi", "edo", "ekiti", "enugu", "gombe", "imo", "jigawa",
                "kaduna", "kano", "katsina", "kebbi", "kogi", "kwara", "lagos", "nasarawa", "ogun", "ondo", "osun", "oyo", "plateau", "rivers", "sokoto", "taraba", "yobe", "zamfara",
                "fct", "abuja")
-NATIONAL = re.compile(r"\b(nationwide|national(?:ly)?|across the country|all (?:36 )?states|entire country|whole country|in nigeria|nigeria['\u2019]s|nigerians? (?:registered|voters)|total (?:number )?of registered)\b", re.I)
+NATIONAL = re.compile(r"\b(nationwide|national(?:ly)?|across the country|all (?:36 )?states|entire country|whole country|in nigeria|nigeria['\u2019]s|nigerians? (?:registered|voters))\b", re.I)
+# Names of institutions that contain the word "national" say nothing about the place a figure covers.
+INSTITUTION = re.compile(r"\b(?:independent national electoral commission|national (?:assembly|population commission|bureau of statistics|identity management commission|commissioners?|chair(?:man|person)|secretar(?:y|iat)|"
+                         r"convention|working committee|executive committee|judicial council|security adviser|youth service corps|orientation agency|peace committee|party|leader|publicity secretary))\b", re.I)
 COUNTRIES = ("gambia", "ghana", "kenya", "liberia", "sierra leone", "senegal", "cameroon", "benin", "togo", "ivory coast", "mali", "burkina faso", "chad", "uganda", "tanzania", "zambia",
              "zimbabwe", "malawi", "south africa", "ethiopia", "egypt", "united states", "united kingdom", "india", "venezuela", "germany", "france", "brazil")
 SUBUNIT = re.compile(r"\b(?:ward|polling unit|pu|lga|local government area|registration area)s?\b", re.I)
@@ -147,7 +150,7 @@ def scope(text):
     if "abuja" in out or "fct" in out:
         out = (out - {"abuja"}) | {"fct"}
     out |= {"country:" + c for c in COUNTRIES if re.search(r"\b%s\b" % re.escape(c), t)}
-    if NATIONAL.search(text or ""):
+    if NATIONAL.search(INSTITUTION.sub(" ", text or "")):
         out.add("national")
     if SUBUNIT.search(text or ""):
         keys = {m.group(1).strip().lower() for m in SUBKEY_AFTER.finditer(text or "")} | {m.group(1).strip().lower() for m in SUBKEY_BEFORE.finditer(text or "")}
@@ -160,6 +163,52 @@ def election_kinds(text):
     return frozenset(k for k, rx in ELECTIONS_KIND if re.search(rx, t))
 
 
+GROUPS = (("male", r"\bmales?\b|\bmen\b"), ("female", r"\bfemales?\b|\bwomen\b"), ("youth", r"\byouths?\b|\byoung (?:people|voters|nigerians|persons)\b"),
+          ("elderly", r"\belderly\b|\bsenior citizens?\b"), ("students", r"\bstudents?\b"), ("disability", r"\bdisabilit(?:y|ies)\b|\bpwds?\b"),
+          ("new registrants", r"\b(?:newly|new) (?:registered|registrants?|voters)\b|\bfresh registra"), ("diaspora", r"\bdiaspora\b"),
+          ("farmers", r"\bfarmers?\b"), ("traders", r"\btraders?\b|\bbusiness ?(?:men|women|people)\b"), ("civil servants", r"\bcivil servants?\b"), ("displaced", r"\bidps?\b|\binternally displaced\b"))
+AGE_BAND = re.compile(r"\b(?:aged?|ages|between)\s*(?:of\s*)?(?:between\s*)?(\d{2})\s*(?:-|\u2013|\u2014|to|and)\s*(\d{2})\b(?! (?:per ?cent|million|billion))|\b(\d{2})\s*(?:-|\u2013|\u2014|to)\s*(\d{2})[\s-]*(?:years?|year-olds?)\b", re.I)
+AGE_OPEN = re.compile(r"\b(?:aged?|above|over)\s*(\d{2})(?: years?)?(?: and (?:above|over|older))?\b(?! (?:per ?cent|million|billion))|\b(\d{2}) years? and (?:above|over|older)\b", re.I)
+_NUM = r"(?<![\d.,])%s(?!\d|,\d)"
+
+
+def _spans(value, text):
+    v = float(value or 0)
+    if v != int(v):
+        return []
+    return [m for n in {"{:,}".format(int(v)), str(int(v))} for m in re.finditer(_NUM % re.escape(n), text or "")]
+
+
+def group_of(value, text):
+    """Which part of the population the sentence ties this number to: '' for everyone, otherwise the named groups ('age 18-34', 'female', ...).
+    A number introduced as the whole ('out of 93,469,008', 'a total of ...') is everyone even when the same sentence also talks about a group."""
+    t = text or ""
+    g = {n for n, rx in GROUPS if re.search(rx, t, re.I)}
+    g |= {"age %s-%s" % (m.group(1) or m.group(3), m.group(2) or m.group(4)) for m in AGE_BAND.finditer(t)}
+    if not any(x.startswith("age ") for x in g):
+        g |= {"age %s+" % (m.group(1) or m.group(2)) for m in AGE_OPEN.finditer(t)}
+    if not g:
+        return ""
+    for m in _spans(value, t):
+        if re.search(r"(?:\bout of|\bof (?:the|a) total(?: of)?|\ba total of|\btotal(?: number)? of|\boverall|\bof the)\s*(?:the\s*)?$", t[:m.start()], re.I):
+            return ""
+    return ",".join(sorted(g))
+
+
+def value_years(value, text):
+    """The year printed straight after the number ('37,060,399 in 2023'), when there is one: a sentence can give one figure for 2023 and another for 2027."""
+    out = set()
+    for m in _spans(value, text):
+        k = re.match(r"\s*(?:registered voters|voters|people|persons|nigerians)?\s*(?:in|for|as of|as at|by|during|ahead of(?: the)?|before(?: the)?)\s+(?:\w+\s+)?((?:19|20)\d\d)\b", (text or "")[m.end():], re.I)
+        if k:
+            out.add(k.group(1))
+    return out
+
+
+# The cover price of a gazette or a journal subscription is not election money.
+COVER_PRICE = re.compile(r"\bper copy\b|\b(?:annual )?subscription\b|\b(?:surface|air) mail\b", re.I)
+
+
 def claim_key(c):
     """The structured place, election and year of a statement, as fields (not words): country, level (national, state, sub, none), state, sub (named ward, LGA or polling unit), election type, years."""
     text = (c.get("quote") or "") + " " + (c.get("subject") or "")
@@ -170,7 +219,7 @@ def claim_key(c):
     level = "sub" if ("sub" in sc or subs) else "state" if states else "national" if "national" in sc else "none"
     country = countries[0] if countries else "nigeria"
     return {"country": country, "level": level, "state": ",".join(states), "sub": ",".join(subs), "election_type": ",".join(sorted(election_kinds(text))),
-            "years": ",".join(sorted(years((c.get("period") or "") + " " + (c.get("quote") or ""))))}
+            "years": ",".join(sorted(value_years(c.get("value"), c.get("quote")) or years((c.get("period") or "") + " " + (c.get("quote") or ""))))}
 
 
 def store_keys(db):
@@ -196,6 +245,15 @@ def comparable(a, b, ratio=3.0):
     """Can two statements be about the same thing at all? Decided on the structured key (country, level, state, named ward or unit, election type, years) that is stored for every
     statement in iv_keys, not on a fresh match of words: different countries, places, elections or years, or one far larger than the other with no place stated, mean they are not,
     and no case is opened. Returns (True, '') or (False, reason)."""
+    if a.get("url") and a.get("url") == b.get("url"):
+        return False, "both are saved copies of the same web page, so this is one document and not two"
+    if COVER_PRICE.search(a.get("quote") or "") or COVER_PRICE.search(b.get("quote") or ""):
+        return False, "a cover price or subscription price of a publication is not election money"
+    ga, gb = group_of(a.get("value"), a.get("quote")), group_of(b.get("value"), b.get("quote"))
+    if ga != gb:
+        return False, "the figures count different groups of people (%s and %s)" % (ga or "everyone", gb or "everyone")
+    if len(ga.split(",")) > 1:
+        return False, "the sentence names several groups of people and does not make clear which one the figure counts"
     ka, kb = claim_key(a), claim_key(b)
     fa, fb = _fields(ka), _fields(kb)
     if (ka["level"] == "sub" and not fa["sub"]) or (kb["level"] == "sub" and not fb["sub"]):
@@ -203,7 +261,7 @@ def comparable(a, b, ratio=3.0):
     if (ka["country"], ka["level"], ka["state"], ka["sub"]) != (kb["country"], kb["level"], kb["state"], kb["sub"]):
         return False, "the two sentences are about different places (%s and %s)" % (_place(ka), _place(kb))
     ea, eb = fa["election_type"], fb["election_type"]
-    rules = str(a.get("method") or "").startswith("rules") or str(b.get("method") or "").startswith("rules")
+    rules = any(str(x.get("method") or "").startswith(("rules", "pdf-two-readings")) for x in (a, b))      # both are fixed-rule readings
     if ea != eb and ((ea and eb) or rules):
         return False, "the two sentences are about different elections (%s and %s)" % (", ".join(sorted(ea)) or "none stated", ", ".join(sorted(eb)) or "none stated")
     ya, yb = fa["years"], fb["years"]
@@ -441,20 +499,69 @@ def buckets(claims):
     return out
 
 
+ACTIVE = ("open", "lead", "seeking", "challenged", "unresolved")
+
+
+# Only money and things can be delivered, released or spent. An age limit, a percentage, a deadline or a head count cannot, so no such question is opened for them.
+DELIVERABLE = ("budget_amount", "amount_released", "amount_spent", "contract_value", "contracts_awarded", "devices", "polling_units")
+
+
+def not_deliverable(c):
+    """Why a statement cannot open a 'where is the evidence of delivery' question, or ''."""
+    if COVER_PRICE.search(c["quote"] or ""):
+        return "a cover price or subscription price of a publication is not election money"
+    if c["metric"] not in DELIVERABLE:
+        return "a %s is not something that is delivered, released or spent" % (c["metric"] or "figure").replace("_", " ")
+    return ""
+
+
+def pair_key(a, b):
+    """One question per pair of figures: the same two numbers for the same quantity, place, election and years are one case, however many pages repeat them.
+    Pairs that can be re-checked against an archived page are kept apart from pairs that cannot, so an uncheckable pair never hides a checkable one."""
+    ks = sorted(((x["value"],) + tuple(claim_key(x)[f] for f in ("country", "level", "state", "sub", "election_type")) for x in (a, b)), key=str)
+    return (a["metric"], a["unit"] or "", bool(a["url"] and b["url"]), tuple(ks))
+
+
 def withdraw_noise(db):
-    """Cases opened before the comparability rule that no longer pass it are withdrawn with a written reason (nothing is deleted; the case and its history stay). Published cases are never touched."""
-    k = 0
-    for r in db.execute("SELECT * FROM iv_cases WHERE origin='documents_differ'").fetchall():
-        if status_of(db, r["id"]) not in ("open", "lead", "challenged", "unresolved"):
+    """Cases that do not pass the comparability rule, and repeats of a case that is already open, are withdrawn with a written reason (nothing is deleted; the case and its history stay).
+    Published cases are never touched."""
+    k, first, cases = 0, {}, []
+    for r in db.execute("SELECT * FROM iv_cases WHERE origin='documents_differ' ORDER BY opened_at, id").fetchall():
+        st = status_of(db, r["id"])
+        if st == "withdrawn":
             continue
         a, b = db.execute("SELECT * FROM iv_claims WHERE id=?", (r["claim_a"],)).fetchone(), db.execute("SELECT * FROM iv_claims WHERE id=?", (r["claim_b"],)).fetchone()
-        if not a or not b:
-            continue
-        ok, why = comparable(dict(a), dict(b))
-        if not ok:
+        if a and b:
+            cases.append((st, r, dict(a), dict(b)))
+    cases.sort(key=lambda x: x[0] in ACTIVE)                                    # a published case is always the one that stays
+    for st, r, a, b in cases:
+        why = "" if st not in ACTIVE else comparable(a, b)[1]
+        if why:
             step(db, r["id"], "verify", "withdrawn", "Withdrawn: the two statements are not comparable (%s). No discrepancy is claimed." % why)
             k += 1
+            continue
+        key = pair_key(a, b)
+        if key in first and st in ACTIVE:
+            step(db, r["id"], "verify", "withdrawn", "Withdrawn: this repeats case %s (the same two figures for the same quantity). That case stays open." % first[key])
+            k += 1
+            continue
+        first.setdefault(key, r["id"])
+    for r in db.execute("SELECT * FROM iv_cases WHERE origin='missing_evidence'").fetchall():
+        a = db.execute("SELECT * FROM iv_claims WHERE id=?", (r["claim_a"],)).fetchone()
+        if a and status_of(db, r["id"]) in ACTIVE and not_deliverable(a):
+            step(db, r["id"], "verify", "withdrawn", "Withdrawn: %s." % not_deliverable(a))
+            k += 1
     return k
+
+
+def open_pairs(db):
+    out = set()
+    for r in db.execute("SELECT * FROM iv_cases WHERE origin='documents_differ'").fetchall():
+        if status_of(db, r["id"]) != "withdrawn":
+            a, b = db.execute("SELECT * FROM iv_claims WHERE id=?", (r["claim_a"],)).fetchone(), db.execute("SELECT * FROM iv_claims WHERE id=?", (r["claim_b"],)).fetchone()
+            if a and b:
+                out.add(pair_key(dict(a), dict(b)))
+    return out
 
 
 def connect(db, d, c):
@@ -469,6 +576,8 @@ def connect(db, d, c):
     n = {"compared": 0, "agree": 0, "cases_opened": 0, "missing_evidence_opened": 0}
     n["keys_stored"] = store_keys(db)
     groups = buckets(claims)
+    n["withdrawn"] = withdraw_noise(db)                      # first, so a wrong older case never blocks a right new one
+    known = open_pairs(db)
     for group in groups.values():
         for i, a in enumerate(group):
             for b in group[i + 1:]:
@@ -484,14 +593,18 @@ def connect(db, d, c):
                 cid = "diff:" + hashlib.sha256(("%d|%d" % (min(a["id"], b["id"]), max(a["id"], b["id"]))).encode()).hexdigest()[:16]
                 if db.execute("SELECT 1 FROM iv_cases WHERE id=?", (cid,)).fetchone():
                     continue
+                pk = pair_key(a, b)
+                if pk in known:
+                    n["repeats"] = n.get("repeats", 0) + 1
+                    continue
+                known.add(pk)
                 q = "Two public documents give different figures for %s (%s): %s and %s. Why?" % (a["subject"], a["metric"].replace("_", " "), fmtv(a["value"]), fmtv(b["value"]))
                 db.execute("INSERT INTO iv_cases VALUES(?,?,?,?,?,?,?,?,?,?)", (cid, now(), "documents_differ", q, a["subject"], a["metric"], a["unit"], a["period"] or b["period"], a["id"], b["id"]))
                 step(db, cid, "connect", "open", "Engine compared %s (%s) with %s (%s): different figures." % (a["host"] or a["sha256"][:12], fmtv(a["value"]), b["host"] or b["sha256"][:12], fmtv(b["value"])),
                      {"a": a["id"], "b": b["id"], "difference": b["value"] - a["value"]})
                 n["cases_opened"] += 1
-    n["withdrawn"] = withdraw_noise(db)
     for a in claims:
-        if a["kind"] not in FORWARD or a["id"] <= last:
+        if a["kind"] not in FORWARD or a["id"] <= last or not_deliverable(a):
             continue
         cid = "missing:%d" % a["id"]
         later = [b for b in groups.get((a["metric"], a["unit"] or ""), []) if b["id"] != a["id"] and b["kind"] in BACKWARD and overlap(a["subject"], b["subject"]) >= tol]
@@ -665,8 +778,7 @@ def export(db, d):
         for i in (r["claim_a"], r["claim_b"]):
             c = claim(db, i) if i else None
             if c:
-                kr = db.execute("SELECT country, level, state, sub, election_type, years FROM iv_keys WHERE claim_id=?", (i,)).fetchone()
-                ev.append({"key": dict(kr) if kr else None, "url": c["url"], "host": c["host"], "archived": c["doc_date"], "sha256": c["sha256"], "value": c["value"], "unit": c["unit"], "period": c["period"], "kind": c["kind"], "sentence": c["quote"], "read_by": c["method"]})
+                ev.append({"key": claim_key(c), "group": group_of(c["value"], c["quote"]) or "everyone", "url": c["url"], "host": c["host"], "archived": c["doc_date"], "sha256": c["sha256"], "value": c["value"], "unit": c["unit"], "period": c["period"], "kind": c["kind"], "sentence": c["quote"], "read_by": c["method"]})
         cases.append({"id": r["id"], "opened": r["opened_at"], "origin": r["origin"], "question": r["question"], "subject": r["subject"], "metric": r["metric"],
                       "status": steps[-1]["status"] if steps else "open", "steps": steps, "evidence": ev})
     import relevance

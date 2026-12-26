@@ -5,10 +5,12 @@ import autocheck as AC
 import test_ai_reader as T
 
 
-def truth(total_used=205):
+def truth(total_used=None):
+    valid = 10 * len(AR.DEFAULT_PARTIES)
+    total_used = total_used or valid + 5
     t = {p + "|FIGURE": "10" for p in AR.DEFAULT_PARTIES}
-    t.update({"TOTAL VALID VOTES|FIGURE": "200", "REJECTED|FIGURE": "5", "TOTAL USED|FIGURE": str(total_used), "ACCREDITED|FIGURE": "210",
-              "REGISTERED|FIGURE": "500", "BALLOTS ISSUED|FIGURE": "300", "UNUSED|FIGURE": "90", "SPOILED|FIGURE": "5"})
+    t.update({"TOTAL VALID VOTES|FIGURE": str(valid), "REJECTED|FIGURE": "5", "TOTAL USED|FIGURE": str(total_used), "ACCREDITED|FIGURE": str(valid + 10),
+              "REGISTERED|FIGURE": "500", "BALLOTS ISSUED|FIGURE": "300", "UNUSED|FIGURE": str(300 - 5 - (valid + 5)), "SPOILED|FIGURE": "5"})
     return t
 
 

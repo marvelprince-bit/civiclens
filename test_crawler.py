@@ -400,6 +400,15 @@ class QuestionTests(Base):
         self.assertGreater(crawler.question_boost("https://x.org/tribunal-exhibit-12.pdf", "", qs), 0)
 
 
+class MissingRobots(unittest.TestCase):
+    def test_only_amazons_answer_for_a_missing_file_counts_as_no_robots(self):
+        import crawler as C
+        body = b"<Error><Code>AccessDenied</Code></Error>"
+        self.assertTrue(C.s3_missing(403, {"server": "AmazonS3"}, body))
+        self.assertFalse(C.s3_missing(403, {"server": "cloudflare"}, body)); self.assertFalse(C.s3_missing(403, {"Server": "AmazonS3"}, b""))
+        self.assertFalse(C.s3_missing(500, {"Server": "AmazonS3"}, body))
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -237,7 +237,7 @@ CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT,
 
 
 def open_db(d):
-    db = sqlite3.connect(os.path.join(d, "ledger.sqlite"))
+    db = sqlite3.connect(os.path.join(d, "ledger.sqlite"), timeout=60)      # several services share this file: wait for a writer instead of failing
     db.row_factory = sqlite3.Row
     db.executescript(SCHEMA)
     return db

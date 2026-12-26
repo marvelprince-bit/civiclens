@@ -62,5 +62,37 @@ class Tabulate(TA.Base):
         self.assertEqual(TB.tally(self.db()), [])
 
 
+class Widest(unittest.TestCase):
+    def test_confirmed_range_never_publishes_a_possible_sum(self):
+        from unittest.mock import patch
+        import agents, autoread
+        def check(*args, partial):
+            partial["LP"] = "2?"
+            return True, ""
+        with patch.object(agents, "confirm", check):
+            for total, publish in [(29, False), (20, False), (30, True), (19, True)]:
+                vals = {"LP": 21, "TOTAL VALID VOTES": total}
+                c = autoread._eq("party votes add up to total valid votes", [21], total)
+                good, held = autoread.confirmed_failures("", None, {}, "", vals, [c], ["LP"], allow_range=True)
+                self.assertEqual((bool(good), bool(held)), (publish, not publish))
+
+    def test_one_bad_checker_widens_the_range_but_does_not_erase_the_form(self):
+        import json, sqlite3
+        import ag_collation as COL
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE confirm_reads(file_sha256 TEXT, row TEXT, model TEXT, value TEXT, at TEXT)")
+        def put(sha, *vals):
+            for i, v in enumerate(vals):
+                db.execute("INSERT INTO confirm_reads VALUES(?,?,?,?,'t')", (sha, "APC", "m%d" % i, json.dumps(v)))
+            return {"sha": sha, "values": {"APC": 82}, "pu_code": sha}
+        self.assertEqual(COL.widest(db, put("a", 32, 82, 82), "APC"), (32, 82))
+        self.assertIsNone(COL.widest(db, put("b", 32, 33, 34), "APC"))        # no checker agrees: the form is not used
+        self.assertIsNone(COL.widest(db, put("c", 82, "?", 82), "APC"))       # a wholly unclear reading: the form is not used
+        areas = {"a": ("S", "L", "W", 900), "z": ("S", "L", "W", 700)}
+        units = {"a": [{"values": {"APC": 82}, "submission_id": None}]}
+        self.assertEqual(COL.bounds(["a", "z"], units, areas, "APC", {"a": (32, 82)})[:3], (32, 782, 1))
+        self.assertEqual(COL.bounds(["a", "z"], units, areas, "APC", {"a": None})[:3], (0, 1600, 0))
+
+
 if __name__ == "__main__":
     unittest.main()

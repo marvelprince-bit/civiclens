@@ -105,19 +105,36 @@ def confirm_area(d, db, env, units, members, row, cap):
     rs = [r for p in members if p in units for r in units[p] if r.get("sha") and r["values"].get(row) is not None]
     if len(rs) > cap:
         return None, "%d readings would have to be re-read to confirm this total (limit %d); see the confirmed findings for smaller areas" % (len(rs), cap)
-    out = set()
+    out = {}
     for r in rs:
         ok, _ = A.confirm(d, db, env, r["sha"], {row: r["values"][row]}, r.get("models") or ())
         if not ok:
-            out.add(r["pu_code"])
-    return out, "%d unit reading(s) not confirmed were treated as units without a form" % len(out)
+            rg = widest(db, r, row)
+            p = r["pu_code"]
+            out[p] = None if rg is None or (p in out and out[p] is None) else rg if p not in out else (min(rg[0], out[p][0]), max(rg[1], out[p][1]))
+    wide = sum(1 for v in out.values() if v)
+    return out, "; ".join(x for x in ("%d unit reading(s) the checking models did not all agree on were given the widest range any model read" % wide if wide else "",
+                                      "%d unit reading(s) not confirmed were treated as units without a form" % (len(out) - wide) if len(out) > wide else "") if x)
+
+
+def widest(db, r, row):
+    """The range from the smallest to the largest value any model read in this cell, for a reading the checking models did not all agree on. None (the unit then counts as having no form)
+    unless at least one checking model read a value that fits, and no reading is wholly unclear."""
+    lo, hi = addup.parse(r["values"][row])
+    got = [addup.parse(json.loads(x[0])) for x in db.execute("SELECT value FROM confirm_reads WHERE file_sha256=? AND row=?", (r["sha"], row))]
+    if hi is None or any(h is None for _, h in got) or not any(l <= hi and h >= lo for l, h in got):
+        return None
+    return min([lo] + [l for l, _ in got]), max([hi] + [h for _, h in got])
 
 
 def bounds(members, units, areas, row, skip=()):
     lo, hi, used, sids, conflict = 0, 0, 0, [], 0
     for p in members:
-        if p in units and p not in skip:
+        over = skip.get(p) if isinstance(skip, dict) else None
+        if p in units and (p not in skip or over):
             rg = unit_ranges(units[p], row)
+            if rg is not None and over:
+                rg = over
             if rg is None:
                 conflict += 1
                 reg = areas[p][3]

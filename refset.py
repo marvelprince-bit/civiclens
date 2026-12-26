@@ -21,6 +21,7 @@ import hashlib
 import json
 import os
 import sys
+import formvision
 
 ROWS_EXTRA = ["REGISTERED", "ACCREDITED", "BALLOTS ISSUED", "UNUSED", "SPOILED", "REJECTED", "TOTAL VALID VOTES", "TOTAL USED"]
 INSTRUCTIONS = """# Transcribing the reference forms
@@ -71,9 +72,8 @@ def _write_set(out, picked, seed, source, parties):
     man = []
     for i, it in enumerate(sorted(picked, key=lambda x: x["key"]), 1):
         data = open(it["path"], "rb").read()
-        if it["path"].lower().endswith(".pdf"):
-            data = AI.pdf_first_page_png(data)
-        else:
+        data, _ = formvision.prepare(data)
+        if not data.startswith(b"\x89PNG"):
             from PIL import Image
             import io
             b = io.BytesIO(); Image.open(io.BytesIO(data)).convert("RGB").save(b, "PNG"); data = b.getvalue()
@@ -102,7 +102,7 @@ def select(d, out, election, size=300, seed="civiclens-refset", cfg=None):
         db.close()
     items, od = [], os.path.join(d, "archive", "objects")
     for r in rows:
-        p = next((os.path.join(od, r[3] + e) for e in (".jpg", ".jpeg", ".png", ".webp", ".pdf") if os.path.exists(os.path.join(od, r[3] + e))), None)
+        p = next((os.path.join(od, r[3] + e) for e in formvision.EXTS + (".bin",) if os.path.exists(os.path.join(od, r[3] + e))), None)
         if p:
             items.append({"key": "%s|%d" % (r[1], r[2]), "pu_code": r[1], "election": r[0], "version": r[2], "sha": r[3], "path": p, "source": "INEC results portal (irev.py archive)"})
     if not items:
@@ -115,7 +115,7 @@ def select_folder(folder, out, size=300, seed="civiclens-refset", cfg=None):
     items = []
     for nm in sorted(os.listdir(folder)):
         p = os.path.join(folder, nm)
-        if os.path.splitext(nm)[1].lower() in (".jpg", ".jpeg", ".png", ".webp", ".pdf"):
+        if os.path.splitext(nm)[1].lower() in formvision.EXTS:
             stem = os.path.splitext(nm)[0].replace("_", "/").replace("-", "/")
             code = stem if stem.count("/") == 3 and all(x.isdigit() for x in stem.split("/")) else None
             items.append({"key": nm, "pu_code": code, "sha": hashlib.sha256(open(p, "rb").read()).hexdigest(), "path": p, "source": "folder " + os.path.basename(folder)})
@@ -193,6 +193,10 @@ def benchmark(out, cfg_path, workspace=None, workers=8, env=None):
     import autoread as AR
     env = env if env is not None else os.environ
     cfg = json.load(open(cfg_path)).get("ai_reader") or {}
+    if workspace:
+        import investigator
+        if cfg != (investigator.load_config(workspace).get("ai_reader") or {}):
+            raise ValueError("Benchmark settings must match the workspace reader")
     man = json.load(open(os.path.join(out, "manifest.json")))
     ref = json.load(open(os.path.join(out, "reference.json")))["values"]
     task = AR.task_for(cfg.get("parties") or AR.DEFAULT_PARTIES)
@@ -202,16 +206,20 @@ def benchmark(out, cfg_path, workspace=None, workers=8, env=None):
         raise SystemExit("only %d forms have reference figures; at least 50 are needed (the gate also needs 100 decided cells)" % len(forms))
 
     def work(m):
-        return AI.run(open(os.path.join(out, "forms", m["id"] + ".png"), "rb").read(), "image/png", task, dict(cfg, backups=[]), env, table_checks=False)       # the certificate is for the configured pair only
+        return AI.run(open(os.path.join(out, "forms", m["id"] + ".png"), "rb").read(), "image/png", task, dict(cfg,backups=[]), env, table_checks=False)
 
     tot = {"cells": 0, "right": 0, "wrong": 0, "abstained": 0}
     per, errors, failed, models = [], [], [], set()
+    predictions = {}
     for m, rec, err in AI.parallel(forms, work, workers):
+        if err is None and not AI.primary_record(rec, cfg):
+            err = ValueError("unapproved reader")
         if err is not None:
             k = sum(1 for v in ref[m["id"]].values() if v.get("FIGURE") is not None)
             tot["cells"] += k; tot["abstained"] += k                     # a form the AI could not read counts as unread, never as passed
             failed.append({"id": m["id"], "error": str(err)[:200]}); continue
         models |= set(AR.models_of(rec))
+        predictions[m["id"]] = rec["values"]
         res = AI.benchmark(rec, ref[m["id"]])
         for k in tot:
             tot[k] += res[k]
@@ -223,13 +231,56 @@ def benchmark(out, cfg_path, workspace=None, workers=8, env=None):
     g = AI.gate(res, cfg)
     outd = {"reference": "EC8A reference set (%d forms, %s)" % (len(forms), man["source"]), "benchmark": res, "gate": g, "models": sorted(models),
             "forms_failed": failed, "per_form": per}
+    with open(os.path.join(out, "blind_predictions.json"), "w") as fh:
+        json.dump({"reference_hash": reference_hash(ref), "values": predictions}, fh)
     json.dump(outd, open(os.path.join(out, "benchmark_result.json"), "w"), indent=1, default=str)
     if workspace:
         AI._record_gate(workspace, outd, res, g)
     return outd
 
 
+def reference_hash(ref):
+    return hashlib.sha256(json.dumps(ref, sort_keys=True).encode()).hexdigest()
+
+
+def compare_blind(out, human):
+    """Use a separate reader, never a transcriber who supplied the reference."""
+    for who in "ABC":
+        p = os.path.join(out, "transcriber_%s.csv" % who)
+        if os.path.exists(p) and os.path.samefile(p, human):
+            raise ValueError("use an independent blind reader")
+    ref = json.load(open(os.path.join(out, "reference.json")))["values"]
+    pred = json.load(open(os.path.join(out, "blind_predictions.json")))
+    if pred["reference_hash"] != reference_hash(ref):
+        raise ValueError("reference changed since benchmark")
+    rows = {}
+    with open(human, encoding="utf-8-sig") as fh:
+        for r in csv.DictReader(fh):
+            if r["id"] in rows or r["id"] not in ref:
+                raise ValueError("duplicate or unfamiliar form ID")
+            rows[r["id"]] = r
+    if set(rows) != set(ref):
+        raise ValueError("include every form ID, leaving unreadable cells blank")
+    scores = {k: dict(correct=0, wrong=0, unread=0, perfect_forms=0) for k in ("AI", "human")}
+    for fid, data in ref.items():
+        truth = {k:int(v["FIGURE"]) for k,v in data.items() if v.get("FIGURE") is not None}
+        for label, score in scores.items():
+            perfect = bool(truth)
+            for k, want in truth.items():
+                value = pred["values"].get(fid, {}).get(k, {}).get("FIGURE") if label == "AI" else rows[fid][k]
+                s = str(value).replace(",", "").strip()
+                result = "unread" if not s.isdecimal() else "correct" if int(s) == want else "wrong"
+                score[result] += 1
+                perfect &= result == "correct"
+            score["perfect_forms"] += int(perfect)
+    return scores
+
+
 def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) == 3 and args[0] == "compare":
+        print(json.dumps(compare_blind(*args[1:]), indent=2))
+        return 0
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = ap.add_subparsers(dest="cmd", required=True)
     a = s.add_parser("select"); a.add_argument("dir"); a.add_argument("out"); a.add_argument("--election", required=True); a.add_argument("--size", type=int, default=300); a.add_argument("--seed", default="civiclens-refset")

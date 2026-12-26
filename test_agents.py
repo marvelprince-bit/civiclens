@@ -508,6 +508,23 @@ class Claims(Base):
 
 
 class News(Base):
+    def test_two_models_cannot_turn_polling_units_or_reversed_scores_into_votes(self):
+        self.page("https://paper-one.ng/a","<p>Benue: APC won 12 polling units while LP won 3.</p>")
+        self.page("https://paper-two.ng/b","<p>Benue: APC and LP got 450 and 300 votes respectively.</p>")
+        def replies(prompt):
+            pairs = [("APC",12),("LP",3)] if "12 polling units" in prompt else [("LP",450),("APC",450),("LP",300)]
+            return json.dumps({"figures":[{"office":"presidential","level":"state","state":"Benue",
+                "party":party,"metric":"party_votes","value":v} for party,v in pairs]})
+        TXT["model-a"] = TXT["model-b"] = replies
+        db = self.db(); db.executescript(results.RSCHEMA)
+        self.assertEqual(self.run_agent("news")["figures_kept"],2)
+        self.assertEqual(set(map(tuple,db.execute("SELECT party,value FROM news_figures"))),{("APC",450),("LP",300)})
+        db.execute("INSERT INTO news_figures SELECT url,sha256,host,at,office,election,level,state,'LP',metric,450 FROM news_figures WHERE party='APC'")
+        db.commit()
+        self.run_agent("news")
+        with open(os.path.join(self.d,"public","agents","reported_figures.csv")) as f:
+            self.assertEqual(len(list(csv.reader(f))),3)
+
     def page(self, url, html):
         data = html.encode(); sha = hashlib.sha256(data).hexdigest()
         od = os.path.join(self.d, "archive", "objects"); os.makedirs(od, exist_ok=True)
