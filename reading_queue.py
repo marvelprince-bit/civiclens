@@ -4,6 +4,8 @@ import sqlite3
 import sys
 from pathlib import Path
 
+import ai_reader as AI
+
 
 def exceptions(db):
     tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type IN ('table','view')")}
@@ -45,8 +47,11 @@ def exceptions(db):
                 rec = json.loads(record or "{}")
                 if status == "read" and not rec.get("values"):
                     reasons.append("no values")
+                empty = set(rec.get("empty") or [])
                 for row, cols in rec.get("values", {}).items():
-                    if type(cols.get("FIGURE")) is not int:
+                    if row in AI.OPTIONAL_ROWS and row + "|FIGURE" not in (rec.get("disputed") or []):
+                        continue                              # the ballot-paper boxes are often left blank and no check needs them
+                    if type(cols.get("FIGURE")) is not int and row + "|FIGURE" not in empty:
                         reasons.append("unread: " + row)
                 if (rec.get("form") or {}).get("error"):
                     reasons.append("form details failed")

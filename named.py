@@ -28,6 +28,7 @@ import os
 import re
 import sys
 
+import human_queue as HQ
 import investigator as inv
 import providers as PV
 import results as R
@@ -106,10 +107,13 @@ def _norm(s):
     return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", s.lower())).strip()
 
 
-def _names(text, doc):
+def _names(text, doc, unclear=None):
+    """Names the document itself prints. Anything else goes on `unclear` for a person: (words, reason)."""
+    unclear = unclear if unclear is not None else []
     try:
         j = json.loads(text[text.index("{"): text.rindex("}") + 1])
     except ValueError:
+        unclear.append(("A saved report", "The AI's answer about names in this report could not be read, so a person has to read the report."))
         return []
     body, out = _norm(doc), []
     for p in j.get("people") or []:
@@ -117,6 +121,9 @@ def _names(text, doc):
             continue
         n = V.txt(str(p.get("name") or ""), 120)
         if len(n.split()) < 2 or _norm(n) not in body:
+            if n:
+                unclear.append(("%s: %s" % (n, V.txt(str(p.get("what") or ""), 300)), "Only one name is given, so it could be anyone." if _norm(n) in body else
+                                "This name is NOT printed in the report as the AI wrote it. It may be a misspelling or a mistake. Read the report."))
             continue
         out.append({"name": n, "role": V.txt(str(p.get("role") or ""), 120), "place": V.txt(str(p.get("place") or ""), 160), "what": V.txt(str(p.get("what") or ""), 300)})
     return out
@@ -146,7 +153,11 @@ def extract(d, limit=20, gateway=None):
                 continue
             db.commit()
             text, prov = gw.complete("Document:\n" + doc + "\n\n" + SHAPE, SYSTEM, max_tokens=1500)
-            names = _names(text, doc)
+            unclear = []
+            names = _names(text, doc, unclear)
+            for what, why in unclear:
+                HQ.send(db, "named", what, why, sha256=r["sha256"], url=r["url"] or "")
+            st["skipped_not_in_text"] += len(unclear)
             st["documents_read"] += 1
             for n in names:
                 db.execute("INSERT INTO named_candidates(sha256,source_id,source_url,person,role,place,what,found_at,provider,status) VALUES(?,?,?,?,?,?,?,?,?,'pending')",

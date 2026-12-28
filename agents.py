@@ -50,9 +50,9 @@ import capture as CP
 import investigator as inv
 from evidence_workflow import require
 
-ORDER = ["integrity", "reuse", "challenges", "claims", "tabulate", "crosscheck", "collation", "sheets", "audit", "patterns", "forensics", "gaps", "news", "coverage", "record", "cases", "bulletin", "broadcast"]
+ORDER = ["integrity", "reuse", "challenges", "claims", "tabulate", "crosscheck", "collation", "sheets", "ladder", "audit", "patterns", "forensics", "gaps", "news", "coverage", "record", "cases", "bulletin", "broadcast"]
 MODULES = {"integrity": "agents", "reuse": "ag_crosscheck", "crosscheck": "ag_crosscheck", "collation": "ag_collation", "challenges": "ag_claims",
-           "claims": "ag_claims", "tabulate": "tabulate", "sheets": "ag_sheets", "audit": "rla", "patterns": "patterns", "forensics": "docforensics", "gaps": "gaps", "record": "record", "news": "ag_news", "coverage": "ag_coverage", "cases": "ag_cases", "bulletin": "ag_bulletin", "broadcast": "ag_broadcast"}
+           "claims": "ag_claims", "tabulate": "tabulate", "sheets": "ag_sheets", "ladder": "ladder", "audit": "rla", "patterns": "patterns", "forensics": "docforensics", "gaps": "gaps", "record": "record", "news": "ag_news", "coverage": "ag_coverage", "cases": "ag_cases", "bulletin": "ag_bulletin", "broadcast": "ag_broadcast"}
 BANNED = ("winner", "winning", "won ", "declared", "leading", "ahead", "fraud", "rigged", "rigging", "manipulat", "stole", "stolen", "cheat", "criminal", "guilty", "illegal")
 NOT_CAUSE = "not a statement about cause"
 SCHEMA = """
@@ -137,7 +137,11 @@ def publish(db, d, agent, key, kind, text):
     """The only way an agent publishes. Returns True if a new public line was written."""
     if db.execute("SELECT 1 FROM agent_published WHERE key=?", (key,)).fetchone():
         return False
-    text = guard(text)
+    try:
+        text = guard(text)
+    except Exception as e:                                        # never published, never lost: a person sees the line and the word that stopped it
+        hold(db, agent, key, kind, text, str(e))
+        return False
     h = halted(d)
     if h:
         db.execute("INSERT OR IGNORE INTO agent_held(key,agent,at,kind,text,why) VALUES(?,?,?,?,?,?)", (key, agent, inv.now(), kind, text, "halted: " + str(h.get("reason"))[:200]))

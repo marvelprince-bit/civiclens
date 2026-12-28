@@ -4,6 +4,7 @@ DATA=/var/lib/civiclens; APP=/opt/civiclens
 echo "Address:   https://$(cat /etc/civiclens/domain 2>/dev/null)"
 echo "Version:   $(git -C $APP/src log -1 --format='%h %s (%cr)')"
 echo "Service:   capture $(systemctl is-active civiclens-capture), AI reader $(systemctl is-active civiclens-autoread), agents $(systemctl is-active civiclens-agents), investigator $(systemctl is-active civiclens-runner), INEC collector $(systemctl is-active civiclens-inec), Caddy $(systemctl is-active caddy)"
+echo "Working:"; ( cd $APP/src && sudo -u civiclens "$APP/venv/bin/python" health.py $DATA | sed "s/^/   /" ) || true
 echo "Health:    $(curl -fsS http://127.0.0.1:8090/healthz 2>/dev/null || echo DOWN)"
 sudo -u civiclens "$APP/venv/bin/python" - <<PY
 import sys, os; sys.path.insert(0, "$APP/src")
@@ -26,6 +27,12 @@ print("Agents:    %s; accuracy gate %s; published %s; held %d; photos kept out %
 for k, v in sorted(s["agents"].items()):
     if v["status"] != "ok":
         print("   agent %s: %s" % (k, v["error"]))
+try:
+    import human_queue as HQ
+    q = AG.open_db(d); c = HQ.counts(q); q.commit(); q.close()
+    print("For you:   %d things waiting for a person, %d settled and kept" % (c["waiting"], c["settled_and_kept"]))
+except Exception as e:
+    print("For you:   list not available (%s)" % e)
 try:
     import json
     a = json.load(open(os.path.join(d, "public", "intelligence_activity.json")))

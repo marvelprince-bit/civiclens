@@ -199,7 +199,7 @@ fi
 
 echo "== checks before start"
 echo "selfcheck: $(sudo -u civiclens "$APP/venv/bin/python" "$APP/src/investigator.py" selfcheck | grep -c MISSING) files missing"
-( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_read_recovery test_savings test_agents test_rla test_tabulate test_forensics test_record test_sheets test_refset test_investigate test_home test_election_data test_livefeed test_figbind test_reported_totals test_twin test_irev test_irev_auto test_earlywarning test_named test_named_cases test_rigger test_partners test_listener 2>&1 | tail -1 )
+( cd "$APP/src" && sudo -u civiclens HOME=/tmp "$APP/venv/bin/python" -m unittest -q test_capture test_tribunal test_ai_reader test_read_recovery test_savings test_agents test_rla test_tabulate test_forensics test_record test_sheets test_refset test_investigate test_home test_election_data test_livefeed test_figbind test_reported_totals test_twin test_irev test_irev_auto test_earlywarning test_named test_named_cases test_rigger test_partners test_listener test_human_queue test_ladder test_broadcast test_health 2>&1 | tail -1 )
 
 systemctl daemon-reload
 systemctl enable --now civiclens-capture civiclens-autoread civiclens-agents civiclens-backup.timer

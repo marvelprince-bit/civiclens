@@ -21,6 +21,7 @@ import ag_collation as COL
 import agents as A
 import contests as CT
 import figbind as FB
+import human_queue as HQ
 import investigate as IV
 import parties as PT
 import reported_totals as RT
@@ -71,7 +72,7 @@ HEADS = [("ward", re.compile(r"\bRA\s*:\s*(?P<name>[A-Z][A-Za-z/'’‘.\- ]{1,3
          ("ward", re.compile(r"\b(?:Ward|WARD)\s*(?P<no>\d{1,3})\s*[—–,:-]\s*(?P<name>[A-Z][A-Za-z/'’‘.\- ]{1,34}?(?:\s\d)?)%s" % STOP_AT)),
          ("lga", re.compile(r"\b(?:LGA?|Local Government(?: Area)?)\s*:\s*(?P<name>%s)(?=\s+(?:RA\b|Area\b|Ward\b|Location\b)|%s)" % (NAME, STOP_AT[3:-1]))),
          ("lga", re.compile(r"(?P<name>[A-Z][A-Za-z/'’-]+(?:\s[A-Z][A-Za-z/'’-]+){0,3})\s+(?:LGA|(?:LOCAL|Local)\s+(?:GOVERNMENT|Government)(?:\s+(?:AREA|Area))?)\b"))]
-UNIT_MARK = re.compile(r"\bPU\s*:?\s*\d|\bPolling [Uu]nit\s*:?\s*\d|\d{1,2}[/-]\d{1,2}[/-]\d{1,2}[/-]\d{3}")
+UNIT_MARK = re.compile(r"\bPU\s*:?\s*\d|\b[Pp]olling [Uu]nit\s*:?\s*\d|\d{1,2}[/-]\d{1,2}[/-]\d{1,2}[/-]\d{3}")
 FILLER = re.compile(r"\b(?:area|local|government|lga?|collation|centre|center|results?|total|final|votes?|declared|by|inec|as|the|for|governorship|presidential|election|state|of|number|party|location|office)\b|[^A-Za-z]", re.I)
 
 
@@ -88,7 +89,7 @@ def _headers(t):
     return out
 
 
-def list_blocks(t):
+def list_blocks(t, unclear=None):
     """One dict per printed results list: level, ward, ward_no, lga, figures, quote, span. A block runs from its heading to the next heading, or to the first name printed a second time."""
     hs = _headers(t)
     groups = []
@@ -124,6 +125,8 @@ def list_blocks(t):
             if len(vals) == 1:
                 figs[name if name in RT.METRICS else "votes for " + name] = next(iter(vals))
         if len([k for k in figs if k.startswith("votes for")]) < 3:
+            if len([k for k in figs if k.startswith("votes for")]) == 2:
+                _unclear(unclear, quote, "A list with only two parties' figures: it may be part of a result.")
             continue
         _, ends = FB.tokens(quote)
         if ends:
@@ -135,6 +138,7 @@ def list_blocks(t):
         lead = body[:first_num or 0]
         first_name = min([x[0] for x in ts if x[2] != "num"] + [first_num or 0])
         if UNIT_MARK.search(t[start:body_at + (first_num or 0) + 4]):
+            _unclear(unclear, quote, "This is one polling unit's result, not a ward total.")
             continue                                              # one polling unit's result, not a ward total
         if wards:
             w = max(wards, key=lambda h: (bool(h[3]), h[0]))
@@ -144,37 +148,49 @@ def list_blocks(t):
     return out
 
 
-def prose_candidates(text):
+def _unclear(out, quote, why):
+    if out is not None:
+        out.append((quote, why))
+
+
+def prose_candidates(text, unclear=None):
     """A ward sentence with two or more party scores. In speech the ward is often named in one sentence and the scores read in the next, so such a pair is joined (only when the first one has no scores)."""
     out = []
     ss = sentences(text)
     for i, s in enumerate(ss):
         name = _ward_name(s)
         if not name or len(s) > 900 or UNIT_MARK.search(s):
+            if (name or UNIT_MARK.search(s)) and len([k for k in _figures(s) if k.startswith("votes for")]) >= 2:
+                _unclear(unclear, s, "The sentence is too long to be sure which figures belong to which ward." if len(s) > 900 else "This is one polling unit's result, not a ward total.")
             continue
         figs = _figures(s)
         quote = s
         if not [k for k in figs if k.startswith("votes for")] and i + 1 < len(ss) and not _ward_name(ss[i + 1]) and not FB.bind(s):
             figs, quote = _figures(ss[i + 1]), s + " " + ss[i + 1]
         if len(re.findall(r"\b[Ww]ard\b", quote)) > 1 and len({RT.norm_area(x) for x in re.findall(r"([A-Z][\w'’\-/]*)\s+[Ww]ard\b", quote)}) > 1:
+            if [k for k in figs if k.startswith("votes for")]:
+                _unclear(unclear, quote, "Two wards are named together, so it is not certain whose figures these are.")
             continue                                              # two wards in one sentence: whose figures they are is not certain
         if len([k for k in figs if k.startswith("votes for")]) >= 2:
             out.append({"level": "ward", "ward": name, "ward_no": None, "state": "", "lga": "", "figures": figs, "quote": quote})
     return out
 
 
-def rule_candidates(text, parties=PARTIES):
-    blocks = list_blocks(text)
+def rule_candidates(text, parties=PARTIES, unclear=None):
+    blocks = list_blocks(text, unclear)
     rest, last = [], 0
     for b in blocks:
         rest.append(text[last:b["span"][0]]); last = b["span"][1]
     rest.append(text[last:])
-    return blocks + [c for part in rest for c in prose_candidates(part)]
+    return blocks + [c for part in rest for c in prose_candidates(part, unclear)]
 
 
-def ai_candidates(prov, text, d=None):
+def ai_candidates(prov, text, d=None, unclear=None):
     t = IV.metered(d, prov, PROMPT + "\n\nPAGE:\n" + text[:60000], 4000)
-    rows = (IV.parse_json(t) or {}).get("reports") or []
+    j = IV.parse_json(t)
+    if j is None:
+        raise ValueError("the AI's answer could not be read")           # not the same as "nothing found": the page is read again
+    rows = j.get("reports") or []
     out = []
     for r in rows:
         f = {}
@@ -182,6 +198,7 @@ def ai_candidates(prov, text, d=None):
             try:
                 v = float(str(v).replace(",", ""))
             except ValueError:
+                _unclear(unclear, r.get("quote") or json.dumps(r)[:800], "The figure given for %s is not a number: %s" % (k, v))
                 continue
             k = "A" if str(k).strip().upper() in ("A", "ACCORD", "ACCORD PARTY") else k
             f[k if k in ("valid", "registered", "accredited", "rejected", "votes_cast") else "votes for " + str(k).upper()] = int(v)
@@ -400,20 +417,24 @@ def _file(db, d, election, sha, url, c, hit, source_kind, by, n):
     except Exception as e:
         n["refused"] += 1
         n["refused_why"].append(str(e)[:160])
+        n["to_a_person"] += HQ.send(db, "ward_report", c["quote"] + "  Figures read: " + json.dumps(c["figures"], sort_keys=True), str(e), election=election, place=", ".join(x for x in reversed(hit) if x), sha256=sha, url=url)
 
 
 def ingest_page(db, d, election, sha, url, text, source_kind="news", prov=None, by="livefeed", decide=None, title=""):
     """Files what one page reports. `election` is given when a person has said which election a recording or sheet is about (listener.py). When it is None, `decide(candidate)` must
     return (election, reason) for each result; a result with no election is held, not filed."""
     db.executescript(SCHEMA)
-    n = {"candidates": 0, "added": 0, "already_filed": 0, "unmatched": 0, "refused": 0, "held": 0, "unmatched_names": [], "refused_why": [], "held_reasons": {}, "no_unit_list": False, "ai_failed": False}
-    cands, filed = rule_candidates(text), set()
+    n = {"candidates": 0, "added": 0, "already_filed": 0, "unmatched": 0, "refused": 0, "held": 0, "unmatched_names": [], "refused_why": [], "held_reasons": {}, "no_unit_list": False, "ai_failed": False, "to_a_person": 0}
+    doubt = []
+    cands, filed = rule_candidates(text, unclear=doubt), {}
     if prov:
         try:
-            cands += ai_candidates(prov, text, d)
+            cands += ai_candidates(prov, text, d, doubt)
         except Exception:
             n["ai_failed"] = True                                 # the rules' results are still filed; the page is read again later
     n["candidates"] = len(cands)
+    for q, why in doubt:
+        n["to_a_person"] += HQ.send(db, "ward_report", q, why, election=election or "", sha256=sha, url=url)
     indexes = {}
     for c in cands:
         el, why = (election, "") if election else decide(c)
@@ -432,14 +453,20 @@ def ingest_page(db, d, election, sha, url, text, source_kind="news", prov=None, 
         if not hit:
             n["unmatched"] += 1
             n["unmatched_names"].append((c["ward"] or c.get("lga") or c.get("state") or ("ward %s" % c.get("ward_no")))[:60])
+            n["to_a_person"] += HQ.send(db, "ward_report", c["quote"] + "  Figures read: " + json.dumps(c["figures"], sort_keys=True), why, election=el, place=n["unmatched_names"][-1], sha256=sha, url=url)
             continue
         if el == "gov2027" and not CT.governorship(next((s for s in CT.HOUSE if RT.norm_area(s) == RT.norm_area(hit[0])), "FCT" if "fct" in RT.norm_area(hit[0]) or "capital" in RT.norm_area(hit[0]) else hit[0])):
             _hold(db, sha, url, c, "%s does not elect its governor in this election" % hit[0].title(), n)
             continue
         if c.get("ai") and (el, c["level"]) + tuple(hit) in filed:
+            rule = filed[(el, c["level"]) + tuple(hit)]
+            off = {k: v for k, v in c["figures"].items() if rule.get(k) != v}
+            if off:
+                n["to_a_person"] += HQ.send(db, "ward_report", c["quote"], "The AI reader and the fixed rules read this area differently. AI: %s. Rules: %s." % (json.dumps(off, sort_keys=True), json.dumps({k: rule.get(k) for k in off}, sort_keys=True)),
+                                            election=el, place=", ".join(x for x in reversed(hit) if x), sha256=sha, url=url)
             continue                                              # the fixed rules already read this area on this page
         _file(db, d, el, sha, url, c, hit, source_kind, by, n)
-        filed.add((el, c["level"]) + tuple(hit))
+        filed.setdefault((el, c["level"]) + tuple(hit), c["figures"])
     return n
 
 
@@ -505,6 +532,8 @@ def run(d, env=None, db=None):
             if not again and left:
                 tries = MAX_TRIES                                 # read properly; only a new list, election or rule makes it worth reading again
             db.execute("INSERT OR REPLACE INTO lf_state VALUES(?,?,?,?,?,?)", (sha, key, 1 if left else 0, tries, IV.now(), "AI failed" if n["ai_failed"] else "no unit list" if n["no_unit_list"] else ""))
+            if n["ai_failed"] and tries >= MAX_TRIES:
+                HQ.send(db, "page", facts["title"] or r[3] or "A saved page", "The AI reader failed on this page %d times. Only the fixed rules have read it." % tries, key="livefeed:" + sha, sha256=sha, url=r[3] or "")
             if not again:
                 db.execute("INSERT OR REPLACE INTO lf_done VALUES(?,?,?)", (sha, IV.now(), n["added"]))
             total["pages"] += 1

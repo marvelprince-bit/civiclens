@@ -12,28 +12,47 @@ and sign a checkpoint of the public history. Every stage is optional and says wh
 Settings (sources.json), all optional:
   "runner": {"phase": "election", "online": true, "elections": ["pres-2027"], "saved_dirs": [{"path": "C:/civiclens/saved", "election": "pres-2027"}], "archive_limit": 200, "read_limit": 500}
 The signing key for checkpoints comes from the environment variable CIVICLENS_SIGNING_KEY. If it is not set the checkpoint stage is skipped and says so. Nothing here logs in to any site.
-Only one cycle runs at a time (runner.lock). Detection delay is whatever the interval and the sources allow; it is measured and reported, not promised.
+Only one cycle runs at a time (runner.lock). In `loop`, each cycle is a process of its own: if a stage hangs, crashes or runs out of memory, only that cycle ends, the stage is left out for
+a while and everything else goes on. Detection delay is whatever the interval and the sources allow; it is measured and reported, not promised.
 """
 import argparse
 import json
 import os
+import subprocess
 import sys
 import time
 import traceback
 
 import investigator as inv
 
-LOCK = "runner.lock"
-STALE = 6 * 3600
+try:
+    import fcntl
+except ImportError:                                               # Windows
+    fcntl = None
+    import msvcrt
+
+LOCK, STAGE, TROUBLE = "runner.lock", "runner_stage.json", "runner_trouble.json"
+HELD, NOW = {}, {}
 
 
 def _stage(name, fn, log):
     t0 = time.time()
+    d, bad = NOW.get("d"), NOW.get("trouble") or {}
+    if (bad.get(name) or {}).get("skip", 0) > 0:
+        bad[name]["skip"] -= 1
+        _write(os.path.join(d, TROUBLE), bad)
+        _skip(name, "left out this time: %s on %s. It is tried again soon." % (bad[name].get("why"), (bad[name].get("at") or "")[:16]), log)
+        return
+    if d:
+        _write(os.path.join(d, STAGE), {"stage": name, "since": t0, "cycle": NOW.get("started")})
     try:
         r = fn()
         log.append({"stage": name, "ok": True, "seconds": round(time.time() - t0, 2), "result": r})
     except (Exception, SystemExit) as e:
         log.append({"stage": name, "ok": False, "seconds": round(time.time() - t0, 2), "error": ("%s: %s" % (type(e).__name__, e))[:300], "trace": traceback.format_exc()[-600:]})
+    if name in bad and log[-1]["ok"]:                             # it finished, so it is trusted again
+        del bad[name]
+        _write(os.path.join(d, TROUBLE), bad)
 
 
 def _skip(name, why, log):
@@ -60,6 +79,7 @@ def cycle(d, now=None):
     conf = inv.load_config(d)
     rc = conf.get("runner") or {}
     log, started = [], now or inv.now()
+    NOW.update(d=d, started=started, trouble=trouble(d))
     have_ai = bool((conf.get("reader") or {}).get("providers") or (conf.get("reader") or {}).get("backend"))
 
     phase = rc.get("phase", "election")
@@ -135,6 +155,8 @@ def cycle(d, now=None):
             _stage("private documentary proof (%s)" % el, lambda el=el,target=target: {k:v for k,v in integrity_workspace.run(d,el,target).items() if k != "private_output"}, log)
     else:
         _skip("private documentary proofs", "runner.integrity_proofs is not enabled", log)
+    import human_queue
+    _stage("put everything that is not clear on the list for a person (private, nothing discarded)", lambda: human_queue.run(d), log)
     import named_cases
     _stage("publish approved named cases and approved private-store items", lambda: {"cases": named_cases.export(named_cases.open_db(d), d), "items": holdings.export(holdings.open_db(d), d)}, log)
     import civiclens_site
@@ -152,37 +174,34 @@ def cycle(d, now=None):
 
     rec = {"started": started, "finished": inv.now(), "failed": [x["stage"] for x in log if not x["ok"]], "stages": log}
     p = os.path.join(d, "public", "cycles.json")
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    old = []
-    if os.path.exists(p):
-        try:
-            old = json.load(open(p, encoding="utf-8"))
-        except ValueError:
-            old = []
-    with open(p, "w", encoding="utf-8") as fh:
-        json.dump((old + [rec])[-100:], fh, indent=1, ensure_ascii=False, default=str)
+    _write(p, (_read(p, []) + [rec])[-100:])
+    NOW.clear()
+    if os.path.exists(os.path.join(d, STAGE)):
+        os.remove(os.path.join(d, STAGE))
     return rec
 
 
 def _lock(d):
-    # Atomic acquisition. A stale lock is never silently broken: an operator
-    # must verify the previous process has stopped before removing it.
+    """Only one cycle at a time. The lock belongs to the running process and the system lets go of it when that process ends, however it ends, so a crash, a restart or a reused process
+    number can never leave the investigator locked out."""
     p = os.path.join(d, LOCK)
+    fh = open(p, "a+")
     try:
-        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    except FileExistsError:
-        try:                                   # a lock left by a process that no longer exists (a restart or crash) is removed, then taken
-            pid = int(open(p).read().strip() or 0)
-            os.kill(pid, 0)
-            return False
-        except ProcessLookupError:
-            os.remove(p)
-            return _lock(d)
-        except (ValueError, PermissionError, OSError):
-            return False
-    with os.fdopen(fd, "w") as fh:
-        fh.write(str(os.getpid()))
+        if fcntl:
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        else:
+            fh.seek(0); msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError:
+        fh.close()
+        return False
+    HELD[d] = fh
     return True
+
+
+def _unlock(d):
+    fh = HELD.pop(d, None)
+    if fh:
+        fh.close()
 
 
 def once(d):
@@ -191,10 +210,81 @@ def once(d):
     try:
         return cycle(d)
     finally:
+        _unlock(d)
+
+
+# ------------------------------------------------------------------ the loop looks after itself
+def _read(p, default):
+    try:
+        with open(p, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return default
+
+
+def _write(p, obj):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p + ".tmp", "w", encoding="utf-8") as fh:
+        json.dump(obj, fh, indent=1, ensure_ascii=False, default=str)
+    os.replace(p + ".tmp", p)
+
+
+def trouble(d):
+    return _read(os.path.join(d, TROUBLE), {})
+
+
+def _blame(d, why, certain=True):
+    """Called when a cycle ended without finishing. The stage it was in is written down and left out of the next cycles (1, then 2, 4 ... at most 24), so one bad document or
+    website cannot stop everything else. A plain restart counts only when it hits the same stage twice in a row."""
+    p = os.path.join(d, STAGE)
+    st = _read(p, {})
+    if not st.get("stage"):
+        return None
+    t = trouble(d)
+    x = t.setdefault(st["stage"], {"times": 0, "skip": 0, "suspect": 0})
+    x["suspect"] += 1
+    if certain or x["suspect"] >= 2:
+        x.update(times=x["times"] + 1, suspect=0)
+        x["skip"] = min(24, 2 ** (x["times"] - 1))
+    x.update(why=why, at=inv.now())
+    _write(os.path.join(d, TROUBLE), t)
+    os.remove(p)
+    old = _read(os.path.join(d, "public", "cycles.json"), [])
+    _write(os.path.join(d, "public", "cycles.json"), (old + [{"started": st.get("cycle"), "finished": inv.now(), "stopped": True, "failed": ["%s (stopped: %s)" % (st["stage"], why)], "stages": []}])[-100:])
+    return st["stage"]
+
+
+def watch(d, stage_minutes=90, argv=None, poll=2.0):
+    """Runs one cycle in a process of its own and stops it if one stage takes too long. Returns what happened."""
+    _blame(d, "the service was restarted while this was running", certain=False)
+    p = subprocess.Popen(argv or [sys.executable, os.path.abspath(__file__), "once", d], start_new_session=True)
+    why = None
+    try:
+        while p.poll() is None:
+            st = _read(os.path.join(d, STAGE), {})
+            if st.get("since") and time.time() - st["since"] > stage_minutes * 60:
+                why = "it took more than %g minutes" % stage_minutes
+                _end(p)
+                break
+            time.sleep(poll)
+    except BaseException:
+        _end(p)
+        raise
+    if why is None and p.returncode:
+        why = "it ran out of memory or was killed" if p.returncode in (-9, 137) else "it crashed (%s)" % p.returncode
+    stage = _blame(d, why) if why else None
+    return {"stopped": stage or "before the first stage", "why": why} if why else {"ok": True}
+
+
+def _end(p):
+    if os.name == "nt":
+        p.kill()
+    else:
         try:
-            os.remove(os.path.join(d, LOCK))
-        except OSError:
+            os.killpg(p.pid, 9)                                    # its helpers (PDF tools, ffmpeg) go with it
+        except ProcessLookupError:
             pass
+    p.wait()
 
 
 def status(d):
@@ -216,8 +306,8 @@ def main(argv=None):
             print("%-60s %s" % (s["stage"], "ok" if s["ok"] and not s.get("skipped") else ("skipped: " + s["skipped"] if s.get("skipped") else "FAILED: " + s["error"])))
     elif x.cmd == "loop":
         while True:
-            r = once(x.dir)
-            print(inv.now(), "failed stages:", r.get("failed", r), flush=True)
+            limit = float((inv.load_config(x.dir).get("runner") or {}).get("stage_minutes", 90))
+            print(inv.now(), watch(x.dir, limit), flush=True)
             time.sleep(x.every)
     else:
         for r in status(x.dir)[-5:]:

@@ -20,6 +20,8 @@ WorkingDirectory=$SRC
 ExecStart=$APP/venv/bin/python $SRC/runner.py loop $DATA --every 600
 Restart=always
 RestartSec=30
+MemoryMax=60%
+OOMPolicy=continue
 Nice=5
 NoNewPrivileges=true
 ProtectSystem=strict
@@ -68,6 +70,32 @@ ReadWritePaths=$DATA
 [Install]
 WantedBy=multi-user.target
 UNIT
+# The broadcast listener records and reads live collation broadcasts on election days. It sleeps until channels are listed and switched on (settings: broadcast).
+command -v ffmpeg >/dev/null || (apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q ffmpeg) >/tmp/civiclens-ffmpeg.log 2>&1 || echo "WARNING: ffmpeg could not be installed; broadcasts cannot be recorded"
+cat > /etc/systemd/system/civiclens-listener.service <<UNIT
+[Unit]
+Description=CivicLens broadcast listener: records live collation broadcasts and writes down the announced figures
+After=network-online.target civiclens-capture.service
+Wants=network-online.target
+
+[Service]
+User=civiclens
+Group=civiclens
+EnvironmentFile=$ETC/civiclens.env
+WorkingDirectory=$SRC
+ExecStart=$APP/venv/bin/python $SRC/broadcast.py run $DATA
+Restart=always
+RestartSec=15
+MemoryMax=1G
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=$DATA
+
+[Install]
+WantedBy=multi-user.target
+UNIT
 for f in civiclens-update civiclens-status civiclens-backup civiclens-acceptance; do
   [ -f "$SRC/deploy/$f" ] && install -m 755 "$SRC/deploy/$f" /usr/local/bin/$f
 done
@@ -77,5 +105,8 @@ systemctl enable --now civiclens-runner >/dev/null 2>&1
 systemctl restart civiclens-runner
 systemctl enable --now civiclens-inec >/dev/null 2>&1 || true
 systemctl restart civiclens-inec || true
+systemctl enable --now civiclens-listener >/dev/null 2>&1 || true
+systemctl restart civiclens-listener || true
 echo "investigator service: $(systemctl is-active civiclens-runner)"
 echo "INEC collector service: $(systemctl is-active civiclens-inec || true)"
+echo "broadcast listener service: $(systemctl is-active civiclens-listener || true)"

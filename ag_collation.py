@@ -145,7 +145,7 @@ def bounds(members, units, areas, row, skip=()):
             sids += [r["submission_id"] for r in units[p] if r.get("submission_id") is not None]
             cap, reg = rg[1], areas[p][3]
             if reg is not None:
-                cap = reg if cap is None else (cap if row == "REGISTERED" else min(cap, reg))
+                cap = reg if cap is None else (cap if row == "REGISTERED" else max(rg[0], min(cap, reg)))   # a form that shows more votes than registered voters still counts for what it shows
             hi = None if (hi is None or cap is None) else hi + cap
         else:
             reg = areas[p][3]

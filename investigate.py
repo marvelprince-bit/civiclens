@@ -37,6 +37,7 @@ import sqlite3
 import sys
 import time
 
+import human_queue as HQ
 import investigator as inv
 
 SCHEMA = """
@@ -318,7 +319,9 @@ def metered(d, prov, prompt, max_tokens):
 
 def ai_claims(prov, text, d=None):
     t = metered(d, prov, EXTRACT_PROMPT % (", ".join(METRICS), ", ".join(KINDS)) + text[:60000], 4000)
-    j = parse_json(t) or {}
+    j = parse_json(t)
+    if j is None:
+        raise ValueError("the AI's answer could not be read")
     return j.get("claims") or []
 
 
@@ -425,6 +428,9 @@ def understand(db, d, env, limit, provs):
             k = keep_claim(c, text)
             if not k:
                 n["claims_refused"] += 1
+                if method.startswith("ai:") and isinstance(c, dict):
+                    HQ.send(db, "statement", "%s: %s = %s. Words given: %s" % (c.get("subject"), c.get("metric"), c.get("value"), c.get("quote") or "none"),
+                            "The figure or the words could not be found in the document as the AI gave them.", sha256=doc["sha256"], url=doc["url"] or "")
                 continue
             db.execute("INSERT OR IGNORE INTO iv_claims(sha256,url,host,doc_date,at,actor,subject,metric,value,unit,period,kind,quote,method) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                        (doc["sha256"], doc["url"], host, doc["date"], now(), k["actor"], k["subject"], k["metric"], k["value"], k["unit"], k["period"], k["kind"], k["quote"], method))
@@ -739,6 +745,10 @@ def advance(db, d, env, c, provs):
         if pub:
             step(db, r["id"], "publish", "published", text)
             n["published"] += 1
+        else:
+            h = db.execute("SELECT why FROM agent_held WHERE key=?", ("iv:" + r["id"],)).fetchone()
+            if h and h[0].startswith("wording refused"):
+                step(db, r["id"], "publish", "lead", "Not published, waiting for a person: %s." % h[0][:200])
     # remember: a published difference where a newer document on the same quantity now agrees with the other side
     tolo = float(c.get("min_subject_overlap", 0.6))
     for r in db.execute("SELECT * FROM iv_cases WHERE origin='documents_differ'").fetchall():

@@ -217,6 +217,10 @@
         var pt = $('#party'); pt.textContent = '';
         (conf.parties || []).forEach(function (k) { pt.appendChild(el('option', { value: k }, k)); });
         cp.onchange = function () { $('#partyBox').hidden = cp.value !== 'party_agent'; };
+        // A link can open the page ready to use: /capture?form=EC8B&area=13/02/03&as=party_agent&election=pres2027
+        var q = new URLSearchParams(location.search), pick = function (sel, v) { if (v && Array.prototype.some.call(sel.options, function (o) { return o.value === v; })) { sel.value = v; if (sel.onchange) sel.onchange(); } };
+        pick(s, q.get('election')); pick(ft, q.get('form')); pick(cp, q.get('as'));
+        if (/^(NG|\d{1,2}(\/\d{1,2}){0,2}(\/\d{1,4})?)$/.test(q.get('area') || '')) $('#pu').value = q.get('area');
         var h = $('#how'); h.textContent = '';
         Object.keys(conf.how_seen).forEach(function (k) { var l = el('label'), i = el('input', { type: 'radio', name: 'how', value: k }); l.appendChild(i); l.appendChild(document.createTextNode(conf.how_seen[k])); h.appendChild(l); });
       });

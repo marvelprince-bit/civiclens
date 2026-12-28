@@ -22,7 +22,7 @@ STYLE = ("body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;
 
 def _wrap(title, body):
     return ("<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>%s</title><style>%s</style></head>"
-            "<body><p class=m><a href='/records'>Public records</a> &middot; <a href='/unit'>My polling unit</a> &middot; <a href='/contests'>2027 contests</a> &middot; "
+            "<body><p class=m><a href='/records'>Public records</a> &middot; <a href='/unit'>My polling unit</a> &middot; <a href='/contests'>2027 contests</a> &middot; <a href='/ladder'>Collation ladder</a> &middot; "
             "<a href='/check'>Check or challenge</a></p>%s<p class=m>Arithmetic and comparisons only, not a statement about cause. Only INEC returns candidates.</p></body></html>"
             % (E(title), STYLE, body))
 

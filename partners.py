@@ -17,6 +17,7 @@ import re
 import sys
 
 import agents as A
+import human_queue as HQ
 import imgfp
 import investigate as IV
 import reported_totals as RT
@@ -81,7 +82,7 @@ def add_post(db, d, spec, by="intake"):
 
 
 def add_partner_sheet(db, d, election, label, kind, csv_text, by="intake"):
-    """Columns: state, lga, ward, valid, and one column per party (APC, LP, PDP...). Rows that cannot be filed are listed, never guessed."""
+    """Columns: state, lga, ward, valid, and one column per party (APC, LP, PDP...). Rows that cannot be filed are never guessed: they go to a person (human_queue.py)."""
     require(kind in ("party", "observer", "social"), "a partner sheet is a party, an observer or a social-platform sheet")
     _store(d, csv_text.encode("utf-8"), ".csv")                                  # the sheet exactly as handed over
     rows = list(csv.reader(io.StringIO(csv_text)))
@@ -114,6 +115,7 @@ def add_partner_sheet(db, d, election, label, kind, csv_text, by="intake"):
             n["filed"] += 1
         except Exception as e:
             n["refused"].append({"row": quote[:80], "why": str(e)[:100]})
+            HQ.send(db, "partner_row", quote, str(e), election=election, place=", ".join(x for x in (r.get("ward"), r.get("lga"), r.get("state")) if x), sha256=sha)
     db.execute("INSERT INTO in_items(election,channel,label,url,text_sha256,added_at,added_by) VALUES(?,?,?,?,?,?,?)", (election, "partner_sheet:" + kind, label, public_url, sha, IV.now(), by))
     db.commit()
     return n

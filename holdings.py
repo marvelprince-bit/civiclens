@@ -16,6 +16,7 @@ import sys
 import time
 
 import agents as A
+import human_queue as HQ
 import investigate as IV
 import investigator as inv
 from evidence_workflow import require
@@ -77,19 +78,31 @@ def LFsentences(text):
 
 def ai_items(prov, text, d=None):
     t = IV.metered(d, prov, PROMPT + "\n\nDOCUMENT:\n" + text[:60000], 4000)
-    return [dict(i, category=i.get("category") or "other") for i in ((IV.parse_json(t) or {}).get("items") or []) if i.get("kind") in KINDS]
+    j = IV.parse_json(t)
+    if j is None:
+        raise ValueError("the AI's answer could not be read")
+    return [dict(i, category=i.get("category") or "other") for i in (j.get("items") or []) if isinstance(i, dict)]
 
 
 def collect_text(db, d, sha, url, text, prov=None, by="collector"):
     n = {"found": 0, "stored": 0, "refused": 0}
-    cands = ai_items(prov, text, d) if prov else rule_items(text)
+    try:
+        cands = ai_items(prov, text, d) if prov else rule_items(text)
+    except ValueError as e:                                        # an answer that is not readable; a model that is down still stops the pass, and the page waits for the next one
+        cands = rule_items(text)
+        HQ.send(db, "page", "A saved document", "Names and places: %s. Only the fixed rules have read it." % e, key="store:" + sha, sha256=sha, url=url)
     for c in cands:
         n["found"] += 1
         try:
             add_item(db, d, dict(c, source_url=url, source_sha256=sha), by)
             n["stored"] += 1
-        except Exception:
+        except Exception as e:
             n["refused"] += 1
+            if c.get("minor") or LOOKS_LIKE_NUMBER.search("%s | %s" % (c.get("value") or "", c.get("role") or "")):
+                n["never_stored"] = n.get("never_stored", 0) + 1          # a minor, or a phone, ID or account number: kept nowhere, not even here
+            else:
+                HQ.send(db, "store", "%s%s. Words given: %s" % (c.get("value") or "(no name)", " (%s)" % c["role"] if c.get("role") else "", c.get("quote") or "none"), str(e),
+                        place=", ".join(x for x in (c.get("ward"), c.get("lga"), c.get("state")) if x), sha256=sha, url=url)
     return n
 
 

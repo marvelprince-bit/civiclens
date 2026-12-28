@@ -400,5 +400,33 @@
    "min_free_gb": 20,
    "rehearse": []
   }
+ },
+ "anchor": {
+  "_note": "Independent clocks that sign the fingerprint of each checkpoint. Only a 32 byte fingerprint is sent.",
+  "tsa_urls": [
+   "https://freetsa.org/tsr"
+  ]
+ },
+ "broadcast": {
+  "_note": "Records live collation broadcasts and writes down announced figures. Off until channels are listed. See broadcast.py.",
+  "enabled": false,
+  "days": [
+   [
+    "2027-01-16",
+    "2027-01-20"
+   ],
+   [
+    "2027-02-06",
+    "2027-02-10"
+   ]
+  ],
+  "piece_seconds": 60,
+  "max_minutes_per_day": 480,
+  "speech": {
+   "url": "https://api.groq.com/openai/v1/audio/transcriptions",
+   "model": "whisper-large-v3-turbo",
+   "key_env": "GROQ_API_KEY"
+  },
+  "channels": []
  }
 }

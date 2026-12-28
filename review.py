@@ -7,6 +7,7 @@ It prints an address with a private token. Open that address in your browser. Th
 request without the token, and refuses requests whose Host is not this computer.
 
 What you see and can do:
+  Waiting for you: everything the machine was not sure about (human_queue.py). Answer yes, no or cannot tell. Nothing on it is ever deleted.
   Submissions waiting: the unit, category, what the person wrote, the link they gave, the files' fingerprints and the form INEC published for that unit.
      Publish (with the public wording you choose), Hold, or Reject. A file opens only when you click Show file, and only images are shown on the page.
   Reviewed submissions and kept pages: Post to the press page with a headline and a note.
@@ -25,6 +26,7 @@ import sys
 import re
 import urllib.parse
 
+import human_queue as HQ
 import intake
 import investigator as inv
 import press
@@ -35,6 +37,7 @@ import suspect
 
 E = html.escape
 MIME = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+SOUND = {".mp3": "audio/mpeg"}
 CSS = ("body{font:16px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:12px;background:#f6f7f4;color:#1d302d}h1{font-size:24px}h2{font-size:19px;margin-top:28px}"
        "article{border:1px solid #d5ddd6;background:#fff;border-radius:8px;padding:10px 14px;margin:10px 0}textarea,input{width:100%;box-sizing:border-box;font:inherit;padding:6px;border:1px solid #9fb0a8;border-radius:6px}"
        "button{font:inherit;font-weight:700;padding:7px 14px;border:0;border-radius:6px;margin:6px 6px 0 0;color:#fff;background:#14532d}button.h{background:#78350f}button.r{background:#991b1b}"
@@ -168,6 +171,56 @@ def parse_parties(text):
     return out
 
 
+def desk_db(d):
+    import agents as A
+    return A.open_db(d)
+
+
+PER_PAGE = 50
+
+
+def waiting_page(d, token, page=0, source="", who="", msg=""):
+    db = desk_db(d)
+    try:
+        c = HQ.counts(db)
+        rows = HQ.waiting(db, PER_PAGE, page * PER_PAGE, source if source in HQ.SOURCES else None)
+        last = {r["key"]: HQ.item(db, r["key"])["answers"] for r in rows}
+    finally:
+        db.close()
+    link = lambda s, p: "/waiting?t=%s&s=%s&p=%d&who=%s" % (E(token), E(s), p, E(urllib.parse.quote(who)))
+    out = "<h1>Waiting for you: %d</h1><p><a href=\"/?t=%s\">Back to the review desk</a></p>" % (c["waiting"], E(token)) + ("<p class=ok>%s</p>" % E(msg) if msg else "")
+    out += "<div class=warn>Private. The machine was not sure about these, so it did not use them. Read each one and answer. Your answer is kept with your name. Nothing is deleted, and nothing is published by answering.</div>"
+    out += "<p><a href=\"%s\">Show all</a></p><ul>%s</ul>" % (link("", 0), "".join("<li><a href=\"%s\">%s</a>: %d</li>" % (link(k, 0), E(HQ.SOURCES[k][0]), n) for k, n in sorted(c["waiting_by_kind"].items(), key=lambda x: HQ.SOURCES[x[0]][1])))
+    for r in rows:
+        ev = ""
+        if r["sha256"]:
+            p, ext = evidence_path(d, r["sha256"])
+            ev = ("<p><a href=\"/evidence?k=%s&t=%s\">%s</a></p>" % (E(urllib.parse.quote(r["key"], safe="")), E(token), "Listen to the recording" if ext in SOUND else "Show the picture") if ext else "") + "<p class=m>Fingerprint %s</p>" % E(r["sha256"][:16])
+        src = "<p>Source: <span class=m>%s</span></p>" % E(r["url"]) if r["url"] else ""
+        before = "".join("<p><small>%s, %s: %s%s</small></p>" % (E(a["at"][:16].replace("T", " ")), E(a["by"]), E(HQ.ANSWERS.get(a["answer"], a["answer"])), (". " + E(a["note"])) if a["note"] else "") for a in last[r["key"]])
+        out += ("<article><b>%s</b>%s%s<p>%s</p><p><b>Why it is here:</b> %s</p>%s%s%s"
+                "<form method=post action=/answer><input type=hidden name=t value=\"%s\"><input type=hidden name=key value=\"%s\"><input type=hidden name=p value=%d><input type=hidden name=s value=\"%s\">"
+                "<label>Your name</label><input name=by required value=\"%s\"><label>Note (optional)</label><input name=note>"
+                "<button name=answer value=yes>Yes, it is right</button><button class=r name=answer value=no>No, it is wrong</button><button class=h name=answer value=unsure>Cannot tell</button></form></article>") % (
+            E(HQ.SOURCES[r["source"]][0]), " &middot; " + E(r["place"]) if r["place"] else "", " &middot; " + E(r["election"]) if r["election"] else "", E(r["what"]), E(r["why"]), src, ev, before,
+            E(token), E(r["key"], quote=True), page, E(source, quote=True), E(who, quote=True))
+    if not rows:
+        out += "<p>Nothing waiting here.</p>"
+    out += "<p>%s%s</p>" % ("<a href=\"%s\">Earlier</a> " % link(source, page - 1) if page else "", "<a href=\"%s\">Next</a>" % link(source, page + 1) if len(rows) == PER_PAGE else "")
+    out += "<p><small>Settled and kept: %d. Received since the start: %d.</small></p>" % (c["settled_and_kept"], c["ever_received"])
+    return doc("Waiting for a person", out)
+
+
+def evidence_path(d, sha):
+    if not re.fullmatch(r"[0-9a-f]{64}", sha or ""):
+        return None, None
+    for ext in list(MIME) + list(SOUND):
+        p = os.path.join(d, "archive", "objects", sha + ext)
+        if os.path.exists(p):
+            return p, ext
+    return None, None
+
+
 def dashboard(d, token, msg=""):
     db = intake.open_db(d)
     ids = [r[0] for r in db.execute("SELECT id FROM submissions WHERE status IN ('received','held') ORDER BY id")]
@@ -180,6 +233,12 @@ def dashboard(d, token, msg=""):
         waiting = db2.execute("SELECT COUNT(*) FROM form_status WHERE reading IN ('disagree','disputed','agreed','unreadable')").fetchone()[0]
     finally:
         db2.close()
+    db3 = desk_db(d)
+    try:
+        hq = HQ.counts(db3)["waiting"]
+    finally:
+        db3.close()
+    out += "<p><a href=\"/waiting?t=%s\"><b>Waiting for you: %d things the machine was not sure about</b></a></p>" % (E(token), hq)
     out += "<p><a href=\"/forms?t=%s\"><b>Forms desk: %d forms waiting for a person</b></a></p>" % (E(token), waiting)
     out += "<p><a href=\"/suspicions?t=%s\"><b>Suspicions (private): %d waiting for a check</b></a></p>" % (E(token), len(suspect.read(d, "open")))
     out += "<div class=warn>This desk is only on your computer. Publishing shows records only. Files and page copies stay in the private archive.</div>"
@@ -224,7 +283,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; frame-ancestors 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; form-action 'self'; frame-ancestors 'none'")
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         self.end_headers()
@@ -252,6 +311,28 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send(200, dashboard(d, self.server.token, (q.get("m") or [""])[0][:120]), extra=ck)
         elif u.path == "/forms":
             self.send(200, forms_queue(d, self.server.token), extra=ck)
+        elif u.path == "/waiting":
+            pg = (q.get("p") or ["0"])[0]
+            self.send(200, waiting_page(d, self.server.token, int(pg) if pg.isdigit() and len(pg) < 7 else 0, (q.get("s") or [""])[0], (q.get("who") or [""])[0][:80], (q.get("m") or [""])[0][:120]), extra=ck)
+        elif u.path == "/evidence":
+            db = desk_db(d)
+            try:
+                it = HQ.item(db, (q.get("k") or [""])[0])
+            finally:
+                db.close()
+            p, ext = evidence_path(d, it["sha256"]) if it else (None, None)
+            if not p:
+                self.send(404, doc("Not found", "<h1>Not found</h1>"))
+            elif (q.get("raw") or [""])[0] == "1":
+                with open(p, "rb") as fh:
+                    self.send(200, fh.read(), MIME.get(ext) or SOUND[ext])
+            elif ext in SOUND:
+                self.send(200, doc("Recording", "<h1>Recording</h1><p>%s</p><p><b>Why it is here:</b> %s</p><audio controls style='width:100%%' src=\"/evidence?raw=1&k=%s&t=%s\"></audio><p>Listen, then go back and answer: are these the figures that were read out?</p><p><a href=\"/waiting?t=%s\">Back to the list</a></p>" % (
+                    E(it["what"]), E(it["why"]), E(urllib.parse.quote(it["key"], safe="")), E(self.server.token), E(self.server.token))))
+            else:
+                self.send(200, doc("Picture", ("<h1>Picture</h1><div class=warn>If it shows a child in an illegal way, close this page, do not publish it, and report it to the authorities.</div><p>%s</p>"
+                    "<img style='max-width:100%%' src=\"/evidence?raw=1&k=%s&t=%s\" alt=\"evidence\"><p><a href=\"/waiting?t=%s\">Back to the list</a></p>") % (
+                    E(it["what"]), E(urllib.parse.quote(it["key"], safe="")), E(self.server.token), E(self.server.token))))
         elif u.path == "/suspicions":
             self.send(200, suspicions_queue(d, self.server.token), extra=ck)
         elif u.path == "/suspicion":
@@ -301,7 +382,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urllib.parse.urlparse(self.path).path
-        if not self.host_ok() or path not in ("/do", "/enter", "/check"):
+        if not self.host_ok() or path not in ("/do", "/enter", "/check", "/answer"):
             self.send(403, doc("Refused", "<h1>Refused</h1>"))
             return
         n = int(self.headers.get("Content-Length") or 0)
@@ -311,6 +392,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send(403, doc("Refused", "<h1>Refused</h1>"))
             return
         d, act, msg = self.server.d, f.get("action"), ""
+        if path == "/answer":
+            db = desk_db(d)
+            try:
+                HQ.answer(db, f.get("key", ""), f.get("answer", ""), f.get("by", ""), f.get("note", ""))
+                db.commit()
+                msg = "Saved. The item and your answer are kept."
+            except ValueError as e:
+                msg = "Not saved: %s" % e
+            finally:
+                db.close()
+            pg = f.get("p", "0")
+            self.send(303, b"", extra={"Location": "/waiting?t=%s&s=%s&p=%s&who=%s&m=%s" % (self.server.token, urllib.parse.quote(f.get("s", "")), pg if pg.isdigit() else "0", urllib.parse.quote(f.get("by", "")), urllib.parse.quote(msg))})
+            return
         if path == "/check":
             try:
                 suspect.check(d, f.get("id", ""), f.get("checker", ""), f.get("verdict", ""), f.get("note", ""))
@@ -358,6 +452,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("dir"); ap.add_argument("--port", type=int, default=8090)
     a = ap.parse_args(argv)
+    HQ.run(a.dir)                                                # everything held back so far is on the list before the page opens
     srv = Desk(a.dir, a.port)
     print("Review desk (this computer only). Open:  http://127.0.0.1:%d/?t=%s   Ctrl+C to stop." % (srv.server_address[1], srv.token))
     try:

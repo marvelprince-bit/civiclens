@@ -18,6 +18,7 @@ import urllib.parse
 
 import agents as A
 import figbind as FB
+import human_queue as HQ
 import investigator as inv
 import providers as PV
 import triage
@@ -78,7 +79,8 @@ def printed(value, text):
     return any(re.search(r"(?<![\d.,])" + re.escape(f) + r"(?![\d]|[.,]\d)", text) for f in forms)
 
 
-def extract(providers, text):
+def extract(providers, text, unclear=None):
+    """Figures both readers gave and the page prints. The rest go on `unclear` for a person: (figure, reason)."""
     lists, models = [], []
     for p in providers:
         raw, _, _ = p.call(None, None, PROMPT + text[:30000], max_tokens=4000)
@@ -88,9 +90,20 @@ def extract(providers, text):
         lists.append({_key(c): c for c in (clean(x) for x in (j.get("figures") or []) if isinstance(x, dict)) if c})
         models.append(p.model)
     both = [lists[0][k] for k in lists[0] if k in lists[1]]
+    say = lambda f: "%s %s %s %s: %s" % (f["office"], f["state"] or "national", f["party"], f["metric"].replace("_", " "), f["value"])
+    doubt = [(say(f), "Only one of the two readers saw this figure.") for a, b in ((lists[0], lists[1]), (lists[1], lists[0])) for k, f in a.items() if k not in b]
     linked = FB.bind(text[:30000], {f["party"] for f in both if f["party"]})
-    return [f for f in both if printed(f["value"], text[:30000]) and
-            (f["metric"] != "party_votes" or f["value"] in linked.get(f["party"],set()))], models
+    good = []
+    for f in both:
+        if not printed(f["value"], text[:30000]):
+            doubt.append((say(f), "Both readers gave this figure but the page does not print it."))
+        elif f["metric"] == "party_votes" and f["value"] not in linked.get(f["party"], set()):
+            doubt.append((say(f), "The page prints this figure, but not clearly beside this party."))
+        else:
+            good.append(f)
+    if unclear is not None:
+        unclear.extend(doubt)
+    return good, models
 
 
 def _object(d, sha):
@@ -138,12 +151,17 @@ def news(d, db, env):
     for url, sha in todo:
         p, ext = _object(d, sha)
         if not p:
-            db.execute("INSERT INTO news_pages VALUES(?,?,?,?,?,?,?)", (url, sha, inv.now(), "missing", 0, None, "page copy not found")); continue
+            db.execute("INSERT INTO news_pages VALUES(?,?,?,?,?,?,?)", (url, sha, inv.now(), "missing", 0, None, "page copy not found"))
+            HQ.send(db, "page", "A news page", "The saved copy was not found.", key="news:" + str(sha), sha256=sha, url=url); continue
         text = triage.page_text(ext, open(p, "rb").read(), p, limit=60000)
+        unclear = []
         try:
-            figs, models = extract(ps, text)
+            figs, models = extract(ps, text, unclear)
         except Exception as e:
-            db.execute("INSERT INTO news_pages VALUES(?,?,?,?,?,?,?)", (url, sha, inv.now(), "failed", 0, None, str(e)[:300])); continue
+            db.execute("INSERT INTO news_pages VALUES(?,?,?,?,?,?,?)", (url, sha, inv.now(), "failed", 0, None, str(e)[:300]))
+            HQ.send(db, "page", "A news page", "The AI reader could not read it: %s" % str(e)[:200], key="news:" + str(sha), sha256=sha, url=url); continue
+        for what, why in unclear:
+            HQ.send(db, "news", what, why, sha256=sha, url=url)
         host = urllib.parse.urlparse(url).hostname or ""
         for f in figs:
             db.execute("INSERT OR IGNORE INTO news_figures VALUES(?,?,?,?,?,?,?,?,?,?,?)",

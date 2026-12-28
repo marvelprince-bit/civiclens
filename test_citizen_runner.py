@@ -1,5 +1,8 @@
 import json
 import os
+import sys
+import time
+import unittest
 
 import citizen as CZ
 import coverage as CV
@@ -110,10 +113,43 @@ class Runner(Base):
             self.assertFalse(sc.get("skipped"))
         finally:
             del os.environ["CIVICLENS_SIGNING_KEY"]
-        open(os.path.join(self.d, RN.LOCK), "w").write(str(os.getpid()))          # a live process holds the lock
-        self.assertIn("skipped", RN.once(self.d))
-        open(os.path.join(self.d, RN.LOCK), "w").write("999999999")                # left behind by a process that is gone
+        self.assertTrue(RN._lock(self.d)); self.assertIn("skipped", RN.once(self.d)); RN._unlock(self.d)
+        open(os.path.join(self.d, RN.LOCK), "w").write(str(os.getppid()))         # an old lock file whose number now belongs to another live process
         self.assertNotIn("skipped", RN.once(self.d))
+
+
+class Watch(unittest.TestCase):
+    """The investigator stopped for 58 hours in December 2026 and nobody was told. Each way that can happen is acted out here."""
+    def setUp(self):
+        import tempfile, shutil
+        self.d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, self.d, True)
+        json.dump({"publisher": "t", "sources": []}, open(os.path.join(self.d, "sources.json"), "w"))
+
+    def cycle(self, body, minutes=90):
+        here = os.path.dirname(os.path.abspath(RN.__file__))
+        code = ("import sys,os,time;sys.path.insert(0,%r);import runner as R;d=%r\n"
+                "def cycle(d):\n log=[];R.NOW.update(d=d,started='s',trouble=R.trouble(d))\n R._stage('good',lambda:open(d+'/good','a').write('x'),log)\n R._stage('bad',lambda:%s,log)\n R._stage('after',lambda:open(d+'/after','a').write('x'),log)\n"
+                " os.path.exists(d+'/'+R.STAGE) and os.remove(d+'/'+R.STAGE)\n return {}\nR.cycle=cycle;R.once(d)") % (here, self.d, body)
+        return RN.watch(self.d, minutes, [sys.executable, "-c", code], poll=.05)
+
+    def ran(self, f):
+        p = os.path.join(self.d, f); return len(open(p).read()) if os.path.exists(p) else 0
+
+    def test_a_stage_that_hangs_is_stopped_and_left_out_so_the_rest_goes_on(self):
+        r = self.cycle("time.sleep(60)", minutes=.03); self.assertEqual(r["stopped"], "bad"); self.assertEqual(self.ran("after"), 0)
+        self.assertEqual(self.cycle("time.sleep(60)", minutes=.03), {"ok": True}); self.assertEqual(self.ran("after"), 1)      # left out once
+        self.cycle("time.sleep(60)", minutes=.03); self.assertEqual(RN.trouble(self.d)["bad"]["skip"], 2)                       # still bad: left out for longer
+        self.cycle("1"); self.cycle("1"); self.cycle("1"); self.assertNotIn("bad", RN.trouble(self.d))                          # it works again: trusted again
+        self.assertIn("bad (stopped", RN.status(self.d)[0]["failed"][0])
+
+    def test_a_crash_or_no_memory_does_not_lock_the_investigator_out(self):
+        self.assertIn("memory", self.cycle("os.kill(os.getpid(),9)")["why"]); self.assertEqual(self.cycle("1"), {"ok": True}); self.assertEqual(self.ran("good"), 2)
+
+    def test_a_restart_blames_a_stage_only_the_second_time(self):
+        for want in (0, 1):
+            RN._write(os.path.join(self.d, RN.STAGE), {"stage": "bad", "since": time.time(), "cycle": "s"}); RN._blame(self.d, "restart", certain=False)
+            self.assertEqual(RN.trouble(self.d)["bad"]["skip"], want)
+
 
 class CitizenV13(Citizen):
     def test_partial_photo_is_not_a_full_match(self):

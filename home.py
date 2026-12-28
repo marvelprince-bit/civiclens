@@ -46,15 +46,15 @@ ul.feed{list-style:none;padding:0;margin:0}ul.feed li{padding:10px 0;border-top:
 @media(max-width:1080px){.lay{grid-template-columns:minmax(0,1fr) 280px}.side{order:3;grid-column:1/-1;position:static;columns:3}.side h4{break-after:avoid}}
 @media(max-width:760px){.lay{grid-template-columns:1fr}.side{columns:2}.strip .w{gap:12px}.top nav{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap}}
 """
-ROUTES = ("/", "/capture", "/records", "/contests", "/check")
-SIDE = [("Elections", [("#elections", "Election centre"), ("/election_night.html", "Election night"), ("/results.html", "Results"), ("/contests", "Contests"), ("/live.html", "Live figures"), ("/irev.html", "INEC result forms"),
+ROUTES = ("/", "/capture", "/records", "/contests", "/check", "/ladder", "/status")
+SIDE = [("Elections", [("#elections", "Election centre"), ("/ladder", "Collation ladder"), ("/election_night.html", "Election night"), ("/results.html", "Results"), ("/contests", "Contests"), ("/live.html", "Live figures"), ("/irev.html", "INEC result forms"),
                        ("/coverage.html", "Coverage"), ("/register.html", "Voter register totals"), ("/pvc.html", "PVC collection"), ("/unitdir.html", "Polling units"), ("/dates.html", "Key dates")]),
         ("Investigate", [("#live", "Live investigations"), ("#discoveries", "Discoveries"), ("/investigations.html", "All cases"), ("/hypotheses.html", "Open questions"),
                          ("/flags.html", "Flags"), ("/discrepancies.html", "Discrepancies")]),
         ("Money", [("#money", "Financial intelligence"), ("/procurement.html", "Procurement"), ("/commitments.html", "Commitments"), ("/announced.html", "Announcements"), ("/disclosures.html", "Disclosures")]),
         ("Evidence", [("#archive", "Evidence archive"), ("/data.html", "Documents"), ("/evidence.html", "Evidence pages"), ("/records", "Public history"), ("/checkpoints.html", "Signed checkpoints"),
                       ("/verify.html", "Verify it yourself"), ("/corrections.html", "Corrections")]),
-        ("About", [("/method.html", "Method"), ("/charter.html", "Charter"), ("/legal.html", "Legal basis"), ("/press.html", "Press"), ("/index.html", "All pages")])]
+        ("About", [("/status", "Is it working?"), ("/method.html", "Method"), ("/charter.html", "Charter"), ("/legal.html", "Legal basis"), ("/press.html", "Press"), ("/index.html", "All pages")])]
 ELECTIONS = (("2027-01-16", "Presidential and National Assembly"), ("2027-02-06", "Governorship and State Assembly"))
 
 
@@ -171,7 +171,7 @@ def election_card(d, db):
         out += ['<li>%s<div class="m">%s &middot; <a href="/records">in the public history</a></div></li>' % (E(p["text"]), E(when(p["at"]))) for p in pub]
         out.append("</ul>")
     out.append('<p style="margin:14px 0 6px"><a class="cta" href="/capture">Photograph a result form</a></p><p class="m" style="margin-bottom:0">No account and no name needed. %s</p></section>'
-               % links(d, [("/election_night.html", "Election night"), ("/contests", "Contests"), ("/coverage.html", "Coverage"), ("/live.html", "Live figures"), ("/results.html", "Results")]))
+               % links(d, [("/ladder", "Collation ladder: where do the figures stop adding up?"), ("/election_night.html", "Election night"), ("/contests", "Contests"), ("/coverage.html", "Coverage"), ("/live.html", "Live figures"), ("/results.html", "Results")]))
     return "".join(out)
 
 
@@ -203,7 +203,7 @@ def home_page(d):
     elif age <= 25:
         pulse = '<span class="dot"></span>investigator live &middot; last pass %d min ago' % max(age, 0)
     else:
-        pulse = '<span class="dot w8"></span>last pass %d min ago' % age
+        pulse = '<span class="dot w8"></span>last pass %s' % ("%d min ago" % age if age < 180 else "%d hours ago" % (age // 60) if age < 2880 else "%d days ago: the investigator has stopped" % (age // 1440))
     hosts = _rows(db, "SELECT origin_group AS g, COUNT(*) AS n FROM sources WHERE origin_group IS NOT NULL AND origin_group<>'' GROUP BY origin_group ORDER BY n DESC") if db else []
     docs = act.get("documents_collected", _q(db, "SELECT COUNT(*) FROM versions") if db else 0)
     live_n = len([c for c in cases if c.get("status") in LIVE])

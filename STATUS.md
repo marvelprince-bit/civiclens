@@ -2,6 +2,26 @@
 
 The attached code adds durable retries, release-managed provider settings and primary-reader checks. See READING.md and test_read_recovery.py. This is not a deployment or an accuracy certificate.
 
+## 28 Dec 2026: collation ladder, sealed sums, who gains, broadcast listener, and an investigator that cannot stop in silence
+
+- Collation ladder (ladder.py, page /ladder, agent `ladder`): every ward, local government, state and national figure beside the sum of the sheets under it, and the first step that does not add up. What is said depends on where the figure came from (sheet, recording, reported, not obtained). Missing sheets are counted, never estimated. A break is called out only after other models re-read the cells behind it.
+- Sealed sums: a ward's sum is fingerprinted and put in the signed history before any ward figure reaches CivicLens. Only fingerprints are public until the reading test is passed. Check a batch with `python ladder.py verify FILE`. Independent timestamps are now on by default (settings: anchor, freetsa.org; only a fingerprint is sent).
+- Who gains (lean.py): counts whether changed sheets keep helping one party, with a test that may be looked at after every sheet. One sheet is never labelled. A one-sided pattern goes to a person first.
+- Broadcast listener (broadcast.py, service civiclens-listener): records live streams, reconnects, writes down announced local government and state figures. OFF until channels are listed and `broadcast.enabled` is true. A heard figure that does not fit is shown only if the party votes add up to the total read out, a second channel gave the same, or a person listened. YouTube and social pages are refused (their terms); it needs the station's own stream or radio address. Try it on old recordings: `python broadcast.py file DIR CHANNEL FILE`.
+- The investigator on the test server did not finish a round for 58 hours from 26 Dec 06:42 UTC. The cause is not known yet (needs the server's log). Now each round runs in its own process with a time limit per stage; a stage that hangs, crashes or runs out of memory is left out for a while and the rest goes on; a leftover lock cannot block it.
+- /status says in plain words whether each part is working; /health answers 503 when something has stopped, for an uptime monitor.
+- Fixed: election night totals (twin.py) did not use the new form readings; a unit form showing more votes than registered voters could make a correct ward total look too high.
+- Not proven: the listener on real Nigerian audio; the reading test on real sheets, ward sheets included.
+- Not built: the settlement map check (GRID3) and violence reports (ACLED). Both need data to be downloaded first.
+
+## 26 Dec 2026: nothing unclear is thrown away
+
+- Rule (Emmanuel): what is not obvious goes to a person for validation and is never discarded. human_queue.py is the one private list; review.py shows it as "Waiting for you"; deploy/CivicLens-Review.cmd opens it from Windows.
+- These used to be counted and then lost, and now wait for a person: reported results whose ward cannot be placed or whose figures do not match the quote, single polling-unit results in the news, unusable rows in partner sheets, names whose source is doubtful, news figures only one reader saw, AI statements that do not match their document, unreadable AI answers, and findings stopped by the wording guard.
+- Rule (Emmanuel): people are named for what they did, never for how they voted. A person known only from a picture or a tip is not named until a source confirms who it is. Naming still goes through named_cases.py and the approver.
+- Kept nowhere, by design: phone, ID and account numbers, and anything about a minor.
+- An answer on the list publishes nothing by itself.
+
 ## 26 Dec 2026: cheaper reading, and the election leads the front page
 
 - Paid reader changed from gpt-4o-mini (shut down 14 Jan 2027) to gpt-6-luna. Free reader named exactly: gemini-3.5-flash-lite. Investigation checker is Groq.

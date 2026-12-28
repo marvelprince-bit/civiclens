@@ -56,6 +56,26 @@ def unit_forms(db, election):
     return out
 
 
+def read_forms(d, db, election):
+    """INEC figures loaded for the units, plus, once the reading test is passed, the uploads the readers have read (tabulate.py). Only figures read clearly count."""
+    out = unit_forms(db, election)
+    if not A.gate_ok(d):
+        return out
+    try:
+        import tabulate as TB
+        rows = TB.tally(db, election)
+    except Exception:
+        return out
+    n = lambda v: v if type(v) is int else None
+    fixed = {"TOTAL VALID VOTES": "valid", "REJECTED": "rejected", "ACCREDITED": "accredited", "TOTAL USED": "votes_cast"}
+    skip = set(fixed) | {"REGISTERED", "BALLOTS ISSUED", "UNUSED", "SPOILED"}
+    for r in rows:
+        f = {v: n(r["values"].get(k)) for k, v in fixed.items()}
+        f.update(parties={k: n(v) for k, v in r["values"].items() if k not in skip}, status="ok", seen_at=None)
+        out[r["pu_code"]] = f
+    return out
+
+
 def witness_units(db, election):
     try:
         return {r["pu_code"] for r in A.readings(db, election)}
@@ -243,7 +263,7 @@ def run(d, db=None, election=None, now=None, cfg=None):
             areas = COL.unit_areas(db, el)
             if not areas:
                 continue
-            forms = unit_forms(db, el)
+            forms = read_forms(d, db, el)
             nodes = build_nodes(areas, forms, witness_units(db, el))
             flags = compare_announced(db, el, nodes)
             clock = missing_clock(areas, forms, (conf.get("polls_close_utc") or {}).get(el), t)
